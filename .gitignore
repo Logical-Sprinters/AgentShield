@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+runs/
+data/zones/outbox/*
+data/zones/sink/*
+!data/zones/outbox/.gitkeep
+!data/zones/sink/.gitkeep
+
+# deploy / local
+.vercel/
+*.zip
+.DS_Store
