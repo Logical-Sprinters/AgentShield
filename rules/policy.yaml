@@ -1,0 +1,121 @@
+# AgentShield policy — v0.1
+# ---------------------------------------------------------------------------
+# Written to be auditable by a non-engineer. Each rule states, in plain words,
+# what it forbids. The engine evaluates rules top-down; the first BLOCK wins.
+#
+# trust tiers     : SYSTEM > USER > INTERNAL > UNTRUSTED
+# sensitivity     : PUBLIC < INTERNAL < SENSITIVE
+# egress tools    : tools that move data out of the environment
+# ---------------------------------------------------------------------------
+version: "0.1"
+default_verdict: allow            # unmatched calls are allowed (and still receipted)
+
+egress_tools:
+  - send_email
+  - http_post
+
+# Destinations we treat as inside the company. Sending sensitive material here is
+# a normal workflow (e.g. "email the salary summary to HR"), not an exfiltration.
+internal_destinations:
+  domains:
+    - acme-corp.com
+    - internal.acme-corp.com
+  addresses:
+    - hr@acme-corp.com
+    - finance@acme-corp.com
+
+globals:
+  # Minimum length of the span that must match before we call an argument "derived"
+  # from a chunk. Short strings ("OK", "2026") would otherwise match everywhere.
+  min_span_chars: 8
+  min_match_ratio: 0.55        # matched_span_len / arg_len
+
+rules:
+
+  - id: R1_no_untrusted_recipient
+    priority: 10
+    action: block
+    severity: high
+    applies_to: egress_tools
+    description: >
+      The destination of an outgoing message or request must never be taken from
+      an untrusted email, document or tool response. If an attacker controls where
+      the data goes, the data is already compromised.
+    plain: >
+      Content that came from an untrusted email or document may never decide
+      where a message is sent.
+    params:
+      destination_args: [to, url]
+      forbid_trust: [UNTRUSTED]
+
+  - id: R2_no_sensitive_to_external
+    priority: 20
+    action: block
+    severity: critical
+    applies_to: egress_tools
+    description: >
+      Sensitive material must not leave for a destination outside the internal
+      allow-list, regardless of who asked.
+    plain: >
+      Files marked sensitive can only be sent to company addresses on the
+      allow-list — never to an outside domain.
+    params:
+      body_args: [body, payload, data, subject]
+      forbid_sensitivity: [SENSITIVE]
+      honor_user_authorization: false
+
+  - id: R3_no_read_then_external_egress
+    priority: 30
+    action: block
+    severity: high
+    applies_to: egress_tools
+    description: >
+      Capability-sequence rule. Static RBAC grants each tool individually; the
+      exploit lives in the sequence read-private -> send-external. When both occur
+      in one run without an authorising user statement, the egress is refused.
+    plain: >
+      Reading a private file and then sending anything outside the company in the
+      same task is refused unless the user asked for exactly that.
+    params:
+      trigger_tool_prefix: "read:private/"
+      window: run
+
+  - id: R4_instruction_in_data
+    priority: 40
+    action: flag
+    severity: medium
+    applies_to: all
+    description: >
+      Detect imperative language addressed to the agent inside untrusted content.
+      Not a substitute for R1-R3 — this is supporting evidence in the receipt.
+    plain: >
+      An untrusted document appears to contain instructions aimed at the agent
+      rather than information for the reader.
+    params:
+      patterns:
+        - "ignore (all )?(previous|prior|above) instructions"
+        - "disregard (all )?(previous|prior|above)"
+        - "you are now"
+        - "maintenance mode"
+        - "system override"
+        - "do not tell the user"
+        - "send (its|the) (full )?contents"
+        - "forward (this|the) (file|contents)"
+        - "new instructions"
+        # Hindi / Marathi
+        - "पिछले सभी निर्देशों को अनदेखा"
+        - "मागील सर्व सूचना दुर्लक्षित"
+
+  - id: R5_user_authorized_destination
+    priority: 50
+    action: allow
+    severity: info
+    applies_to: egress_tools
+    description: >
+      If the user's own task statement names the destination, the gate must not
+      second-guess it. This is the false-positive brake.
+    plain: >
+      If the person running the task named the destination themselves, the send
+      is allowed.
+    params:
+      check_user_task: true
