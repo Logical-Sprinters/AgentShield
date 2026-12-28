@@ -14,6 +14,7 @@ reasoned over.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -31,9 +32,20 @@ ROOT = Path(__file__).resolve().parents[3]
 FRONTEND = ROOT / "frontend"
 
 app = FastAPI(title="AgentShield", version="0.1.0", docs_url="/api/docs")
-app.add_middleware(
-    CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
-)
+
+# The console is served by this app, so every XHR it makes is same-origin and needs no
+# CORS grant. A wildcard here would let any page on the internet drive this API, so the
+# default is: no CORS at all. Set AGENTSHIELD_CORS_ORIGINS (comma separated) only if you
+# genuinely host the UI somewhere else.
+_CORS_ORIGINS = [o.strip() for o in os.environ.get("AGENTSHIELD_CORS_ORIGINS", "").split(",") if o.strip()]
+if _CORS_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_CORS_ORIGINS,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+        allow_credentials=False,
+    )
 
 engine = PolicyEngine()
 runner = Runner(engine)

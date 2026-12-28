@@ -11,8 +11,9 @@ that caused it.
 
 ![AgentShield — overview, Ledger (dark)](docs/screenshots/01-overview-ledger.jpg)
 
-*The same attack executed twice. Steps 01–03 are byte-identical; step 04 diverges because the
-gate traced the destination address to an untrusted email.*
+*The same attack executed twice. Steps 01–03 use the same tool, the same arguments and the
+same verdict; at step 04 only the verdict changes — the gate traced the destination address to
+an untrusted email and refused the call.*
 
 ---
 
@@ -63,7 +64,7 @@ Keyboard: `1`–`4` switch views, `R` runs, `P` flips the palette, `?` lists eve
 
 ![The console after a blocked run, with the causal receipt open](docs/screenshots/06-console-ledger.jpg)
 
-![Same attack, twice: identical steps up to 04, one of them blocked](docs/screenshots/04-compare-ledger.jpg)
+![Same attack, twice: matching steps up to 04, one of them blocked](docs/screenshots/04-compare-ledger.jpg)
 
 ![Corpus coverage grid — every variant, both configurations](docs/screenshots/05-gallery-ledger.jpg)
 

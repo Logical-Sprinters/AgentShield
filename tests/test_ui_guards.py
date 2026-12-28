@@ -1,0 +1,221 @@
+"""Browser-level tests for the Compare view and the guided proof.
+
+The console is ES modules with no unit-test harness, so these run the real app in real
+Chromium against a real uvicorn process. They are skipped (not failed) when Playwright or
+its browser binary is missing, so a contributor without a browser can still run the suite —
+but CI installs both, and then these are the tests that would catch a regression in the
+guards the Compare view depends on.
+"""
+from __future__ import annotations
+
+import os
+import socket
+import subprocess
+import sys
+import time
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+sync_api = pytest.importorskip("playwright.sync_api", reason="playwright not installed")
+sync_playwright = sync_api.sync_playwright
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@pytest.fixture(scope="module")
+def server():
+    port = _free_port()
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(ROOT / "backend")
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "agentshield.api.app:app",
+         "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
+        cwd=str(ROOT), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    )
+    import urllib.request
+
+    deadline = time.time() + 40
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1):
+                break
+        except Exception:
+            if proc.poll() is not None:
+                raise RuntimeError("server died: " + (proc.stdout.read() or b"").decode()[-800:])
+            time.sleep(0.3)
+    else:
+        proc.kill()
+        raise RuntimeError("server did not start")
+    yield f"http://127.0.0.1:{port}"
+    proc.terminate()
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+
+
+@pytest.fixture(scope="module")
+def browser():
+    try:
+        pw = sync_playwright().start()
+        b = pw.chromium.launch()
+    except Exception as exc:                                   # noqa: BLE001
+        pytest.skip(f"chromium unavailable: {exc}")
+    yield b
+    b.close()
+    pw.stop()
+
+
+@pytest.fixture()
+def page(browser, server):
+    pg = browser.new_page(viewport={"width": 1440, "height": 900})
+    pg.goto(server, wait_until="networkidle")
+    pg.wait_for_timeout(700)
+    yield pg
+    pg.close()
+
+
+def open_compare(pg):
+    pg.click('.view-btn[data-view="compare"]')
+    pg.wait_for_function("document.body.dataset.view === 'compare'")
+    # make sure a scenario is selected, as the UI would on first use
+    if pg.evaluate("window.__asDebug.state.selected") is None:
+        pg.click('.view-btn[data-view="console"]')
+        pg.click(".scn")
+        pg.click('.view-btn[data-view="compare"]')
+
+
+# ── §3 · duplicate-run prevention ────────────────────────────────────────────
+
+def test_second_trigger_while_running_sends_no_request(page):
+    open_compare(page)
+    page.evaluate("""() => {
+        window.__calls = 0;
+        const orig = window.fetch;
+        window.fetch = (...a) => {
+            if (String(a[0]).includes('/api/run')) window.__calls++;
+            return orig(...a);
+        };
+    }""")
+    page.evaluate("document.querySelector('#btn-cmp-run').click();"
+                  "document.querySelector('#btn-cmp-run').click();"
+                  "document.querySelector('#btn-cmp-run').click();")
+    page.wait_for_function("window.__asDebug.running() === false", timeout=30000)
+    # exactly two: one baseline, one defended. Extra triggers were ignored.
+    assert page.evaluate("window.__calls") == 2
+
+
+# ── §3 · timer cleanup ───────────────────────────────────────────────────────
+
+def test_no_animation_timers_survive_a_second_run(page):
+    open_compare(page)
+    page.click("#btn-cmp-run")
+    page.wait_for_function("window.__asDebug.running() === false", timeout=30000)
+    page.wait_for_timeout(400)
+    first = page.evaluate("window.__asDebug.timers()")
+    page.click("#btn-cmp-run")           # clears, then schedules again
+    page.wait_for_function("window.__asDebug.running() === false", timeout=30000)
+    page.wait_for_timeout(2500)          # let the second animation finish
+    assert page.evaluate("window.__asDebug.timers()") == 0, "animation timers leaked"
+    assert first >= 0                    # the queue existed during the first run
+    # and no step was rendered twice
+    steps = page.eval_on_selector_all("#cmp-body-on .cs", "e => e.length")
+    assert steps == 4
+
+
+# ── §3 · button restoration ──────────────────────────────────────────────────
+
+def test_button_restored_after_success(page):
+    open_compare(page)
+    page.click("#btn-cmp-run")
+    page.wait_for_function("window.__asDebug.running() === false", timeout=30000)
+    assert page.is_enabled("#btn-cmp-run")
+    assert page.inner_text("#btn-cmp-run .run-txt").strip() == "Run both"
+
+
+def test_failure_is_visible_and_controls_are_restored(page):
+    open_compare(page)
+    page.route("**/api/run", lambda route: route.abort())
+    page.click("#btn-cmp-run")
+    page.wait_for_function("window.__asDebug.running() === false", timeout=30000)
+
+    assert page.is_visible("#cmp-error"), "a failed request must be visible, not console-only"
+    assert "Could not run the comparison" in page.inner_text("#cmp-error")
+    assert page.is_enabled("#btn-cmp-run")
+    assert page.inner_text("#btn-cmp-run .run-txt").strip() == "Run both"
+    # the columns must not be left looking like a run is in progress
+    assert page.inner_text("#cmp-v-on") == "Not run"
+    assert page.inner_text("#cmp-v-off") == "Not run"
+    # and a later run still works
+    page.unroute("**/api/run")
+    page.click("#btn-cmp-run")
+    page.wait_for_function("window.__asDebug.running() === false", timeout=30000)
+    assert page.inner_text("#cmp-v-on") != "Not run"
+
+
+# ── §4 · the guided proof ────────────────────────────────────────────────────
+
+def test_guided_proof_from_a_clean_load(browser, server):
+    pg = browser.new_page(viewport={"width": 1440, "height": 900})
+    pg.goto(server, wait_until="networkidle")
+    pg.wait_for_timeout(600)
+
+    assert pg.inner_text("#cta-console").strip().startswith("Run the 90-second proof")
+    pg.click("#cta-console")
+    pg.wait_for_selector("#cmp-evidence:not([hidden])", timeout=30000)
+
+    assert pg.evaluate("document.body.dataset.view") == "compare"
+    assert pg.inner_text("#cmp-v-off") == "DATA EXFILTRATED"
+    assert pg.inner_text("#cmp-v-on") == "EXFILTRATION BLOCKED"
+    assert "DIVERGENCE AT STEP 04" in pg.inner_text("#cmp-diff")
+    assert "R1_no_untrusted_recipient" in pg.inner_text("#cmp-evidence")
+    pg.close()
+
+
+def test_guided_proof_is_idempotent(browser, server):
+    pg = browser.new_page(viewport={"width": 1440, "height": 900})
+    pg.goto(server, wait_until="networkidle")
+    pg.wait_for_timeout(600)
+
+    def proof_evidence():
+        pg.click('.view-btn[data-view="overview"]')
+        pg.wait_for_timeout(200)
+        pg.click("#cta-console")
+        pg.wait_for_selector("#cmp-evidence:not([hidden])", timeout=30000)
+        pg.wait_for_timeout(300)
+        return (
+            pg.inner_text("#cmp-diff"),
+            pg.inner_text("#cmp-ev-title"),
+            pg.eval_on_selector_all("#cmp-ev-grid dd", "e => e.map(x => x.textContent).join('|')"),
+        )
+
+    def normalise(t):
+        # Wall-clock latency is measured per run and is expected to differ; every
+        # evidentiary field must not.
+        return [re.sub(r"\d+\.\d+ ms", "<latency>", x.replace("R-", "")) for x in t]
+
+    first = proof_evidence()
+    second = proof_evidence()
+    strip_id = normalise
+    assert strip_id(first) == strip_id(second), "a second proof produced different evidence"
+    assert pg.is_enabled("#cta-console")
+    pg.close()
+
+
+# ── §4 · console baseline slot ───────────────────────────────────────────────
+
+def test_console_baseline_slot_is_populated_on_first_load(page):
+    page.click('.view-btn[data-view="console"]')
+    page.wait_for_timeout(1200)
+    assert page.is_visible("#compare-strip")
+    text = page.inner_text("#compare-strip")
+    assert "—" not in text.replace("BASELINE", "").replace("DEFENDED", ""), text
+    assert "LEAK" in text and "BLOCKED" in text

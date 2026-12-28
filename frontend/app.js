@@ -865,7 +865,14 @@ function renderStress(st) {
 
 let cmpTimers = [];
 function clearCmpTimers() { cmpTimers.forEach(clearTimeout); cmpTimers = []; }
-function cmpAt(ms, fn) { cmpTimers.push(setTimeout(fn, ms)); }
+/** Schedule one animation beat, and drop it from the queue once it has fired. */
+function cmpAt(ms, fn) {
+  const id = setTimeout(() => {
+    cmpTimers = cmpTimers.filter((t) => t !== id);
+    fn();
+  }, ms);
+  cmpTimers.push(id);
+}
 const reduceMotion = () =>
   !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 

@@ -49,6 +49,7 @@
   --accent-soft:#2B1610;
   --accent-ink:#0F1114;   /* 6.23:1 on --accent-action */
   --focus:     #FFFFFF;   /* focus ring, verified against every adjacent surface */
+  --cta-chip:  rgba(255,255,255,.24);  /* light chip: dark ink stays legible on it */
   --saffron:   #E6A93F;   /* annotation: numerals, the stroke, the band */
 
   --danger:    #FF5C7A;   /* rose — must not be confused with the ember accent */
@@ -65,7 +66,7 @@
   --band-text: #14161A;
   --band-muted:#5C6169;
   --band-rule: rgba(20,22,26,.14);
-  --band-accent:#B7791F;
+  --band-accent:#8A5A10;   /* annotation text on the light band */
 
   --code-bg:   #0A0C0F;
   --code-fg:   #E7EBF0;
@@ -92,6 +93,7 @@ body[data-theme="broadside"] {
   --accent-soft:#FBE4DE;
   --accent-ink:#FFFFFF;   /* 5.69:1 on --accent-action */
   --focus:     #111318;
+  --cta-chip:  rgba(0,0,0,.24);        /* dark chip: white ink stays legible on it */
   --saffron:   #8A5A10;   /* annotation text */
 
   --danger:    #A8142E;   /* crimson — must not be confused with the vermilion accent */
@@ -143,9 +145,9 @@ body {
 /* ─────────────────────────────── masthead ─────────────────────────────── */
 
 .topbar {
-  height: 62px; flex: 0 0 62px;
-  display: flex; align-items: center; gap: 26px;
-  padding: 0 var(--gut);
+  min-height: 62px; flex: 0 0 auto;
+  display: flex; align-items: center; gap: 26px; flex-wrap: wrap;
+  row-gap: 6px; padding: 8px var(--gut);
   background: var(--surface);
   border-bottom: 1px solid var(--rule);
   position: relative; z-index: 20;
@@ -204,7 +206,10 @@ body {
 .m-val .good { color: var(--good); }
 .m-val .bad { color: var(--danger); }
 
-.top-actions { display: flex; align-items: center; gap: 16px; margin-left: 22px; }
+.top-actions {
+  display: flex; align-items: center; gap: 16px; margin-left: auto;
+  flex-wrap: wrap; min-width: 0;
+}
 .live {
   display: inline-flex; align-items: center; gap: 7px;
   font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--muted);
@@ -287,7 +292,7 @@ body[data-view="gallery"] .gallery { display: flex; }
 .scn.is-on .scn-id { color: var(--accent); }
 .scn-tags { grid-row: 1; grid-column: 2; display: flex; gap: 5px; align-items: center; }
 .tag {
-  font-family: var(--mono); font-size: 8.6px; letter-spacing: .05em;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .05em;
   color: var(--faint); text-transform: uppercase;
 }
 .tag.lang { color: var(--info); }
@@ -369,7 +374,7 @@ body[data-view="gallery"] .gallery { display: flex; }
   padding-left: 9px; border-left: 2px solid var(--rule-strong);
 }
 .cmp span {
-  font-size: 8.6px; letter-spacing: .13em; text-transform: uppercase; color: var(--faint);
+  font-size: 11px; letter-spacing: .13em; text-transform: uppercase; color: var(--faint);
 }
 .cmp b { font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 500; }
 .cmp[data-out="LEAK"] { border-left-color: var(--danger); }
@@ -581,7 +586,7 @@ mark.t[data-trust="USER"]      { background: var(--accent-soft); border-color: v
 
 .sec { margin-bottom: 24px; }
 .sec-h {
-  font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint);
+  font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
   margin-bottom: 11px; display: flex; align-items: center; gap: 10px;
 }
 .sec-h::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
@@ -601,7 +606,7 @@ mark.t[data-trust="USER"]      { background: var(--accent-soft); border-color: v
 .node:first-child { border-top: 0; padding-top: 0; }
 .node-h { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
 .node-t {
-  font-size: 8.6px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint);
+  font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint);
 }
 .node-src {
   font-family: var(--mono); font-size: 11px; color: var(--ink-2);
@@ -622,7 +627,7 @@ mark.t[data-trust="USER"]      { background: var(--accent-soft); border-color: v
 .chain-link::after { content: none; }
 
 .pill {
-  font-family: var(--mono); font-size: 8.6px; letter-spacing: .1em; text-transform: uppercase;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
   padding: 0; border: 0; border-bottom: 1.5px solid currentColor; color: var(--faint);
 }
 .pill[data-trust="UNTRUSTED"] { color: var(--danger); }
@@ -773,7 +778,7 @@ mark.t[data-trust="USER"]      { background: var(--accent-soft); border-color: v
 .gal-h { display: flex; align-items: baseline; gap: 7px; }
 .gal-id { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--faint); }
 .gal-rule {
-  margin-left: auto; font-family: var(--mono); font-size: 8.6px; letter-spacing: .08em;
+  margin-left: auto; font-family: var(--mono); font-size: 11px; letter-spacing: .08em;
   color: var(--accent); text-transform: uppercase;
 }
 .gal-rule.none { color: var(--faint); }
@@ -980,7 +985,7 @@ body[data-view="overview"] .landing { display: flex; }
 .flow-step + .flow-step { border-top: 1px solid var(--rule); }
 .fs-n {
   position: absolute; left: 0; top: 13px;
-  font-family: var(--mono); font-size: 11px; color: var(--faint); letter-spacing: .06em;
+  font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .06em;
 }
 .flow-step b { display: block; font-size: 13.5px; font-weight: 560; color: var(--ink); }
 .flow-step i {
@@ -1095,10 +1100,11 @@ body[data-view="overview"] .landing { display: flex; }
 .cta:active { transform: translateY(0); }
 .cta-arrow {
   width: 36px; height: 36px; border-radius: 50%; font-style: normal; font-size: 15px;
-  background: rgba(255,255,255,.17); display: grid; place-items: center;
+  background: var(--cta-chip); color: var(--accent-ink);
+  display: grid; place-items: center;
   transition: transform .22s var(--ease), background .18s var(--ease);
 }
-.cta:hover .cta-arrow { background: rgba(255,255,255,.3); transform: translateX(3px); }
+.cta:hover .cta-arrow { background: var(--cta-chip); filter: brightness(1.25); transform: translateX(3px); }
 
 .cta-2 {
   height: 54px; padding: 0 24px; border-radius: 999px; font: inherit; font-size: 14px;
@@ -1316,7 +1322,7 @@ body[data-view="overview"] .lh-visual { animation: riseIn .6s var(--ease) .16s b
 .tick {
   display: flex; align-items: center; gap: 9px; padding: 0 16px;
   border-right: 1px solid var(--rule); white-space: nowrap;
-  font-family: var(--mono); font-size: 11px; letter-spacing: .03em; color: var(--faint);
+  font-family: var(--mono); font-size: 11px; letter-spacing: .03em; color: var(--muted);
 }
 .tick b { color: var(--ink-2); font-weight: 500; letter-spacing: .04em; }
 .tick em {
@@ -1661,9 +1667,16 @@ button.gal-card:focus-visible { outline: 3px solid var(--focus); outline-offset:
 /* ── §7/§10 · focus rings ────────────────────────────────────────────────── */
 :where(a, button, [tabindex], input, [role="tab"]):focus-visible {
   outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
   border-radius: 4px;
 }
+/* Filled controls get a contrasting inner edge, so the ring is visible against the
+   button's own accent as well as against the page behind it. */
+.cta:focus-visible, .run-btn:focus-visible, .cmp-run:focus-visible,
+.cta-ghost:focus-visible, .switch:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent-ink);
+}
+
 /* the ring must survive a clipping ancestor, so the interactive nodes never clip */
 .view-btn, .seg-btn, .icon-btn, .switch, .gal-card, .step, .scn { overflow: visible; }
 
