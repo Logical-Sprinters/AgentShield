@@ -1,0 +1,7 @@
+services:
+  agentshield:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      AGENTSHIELD_PLANNER: scripted

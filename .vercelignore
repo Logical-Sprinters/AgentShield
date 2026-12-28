@@ -1,0 +1,9 @@
+# Never ship a developer's local artefacts to a public deployment.
+runs/
+data/zones/outbox/
+data/zones/sink/
+**/__pycache__/
+.pytest_cache/
+tests/
+docs/screenshots/
+*.zip
