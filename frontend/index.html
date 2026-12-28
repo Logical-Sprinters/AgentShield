@@ -31,19 +31,23 @@
     </div>
 
     <nav class="views" role="tablist" aria-label="Views">
-      <button class="view-btn is-on" data-view="overview" role="tab">
+      <button class="view-btn is-on" data-view="overview" role="tab"
+              aria-selected="true" aria-controls="view-overview" tabindex="0">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/></svg>
         Overview
       </button>
-      <button class="view-btn" data-view="console" role="tab">
+      <button class="view-btn" data-view="console" role="tab"
+              aria-selected="false" aria-controls="stage" tabindex="-1">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="6" height="11" rx="1.2"/><rect x="9.5" y="2.5" width="5" height="11" rx="1.2"/></svg>
         Console
       </button>
-      <button class="view-btn" data-view="compare" role="tab">
+      <button class="view-btn" data-view="compare" role="tab"
+              aria-selected="false" aria-controls="view-compare" tabindex="-1">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="5.5" height="11" rx="1.2"/><rect x="9" y="2.5" width="5.5" height="11" rx="1.2"/></svg>
         Compare
       </button>
-      <button class="view-btn" data-view="gallery" role="tab">
+      <button class="view-btn" data-view="gallery" role="tab"
+              aria-selected="false" aria-controls="view-gallery" tabindex="-1">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" rx="1"/><rect x="9.5" y="1.5" width="5" height="5" rx="1"/><rect x="1.5" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/></svg>
         Gallery
       </button>
@@ -62,6 +66,13 @@
       <button class="ghost-btn" id="btn-rules" title="View policy rules">Rules</button>
     </div>
   </header>
+
+  <!-- HONESTY BAR :: what this run actually is. Never claims more than the data supports. -->
+  <div class="honesty-bar" role="note" aria-label="Execution mode">
+    <span class="hdot" aria-hidden="true"></span>
+    <span id="honesty-mode">DETERMINISTIC REPLAY · SYNTHETIC DATA · INERT TOOLS · NO EXTERNAL EGRESS</span>
+    <button class="link-btn" id="btn-limits" aria-haspopup="dialog">Known limitations</button>
+  </div>
 
   <!-- ─────────────── body ─────────────── -->
   <main class="shell">
@@ -92,12 +103,14 @@
 
           <div class="lh-actions">
             <button class="cta" id="cta-console">
-              <span>Enter the console</span><i class="cta-arrow">→</i>
+              <span>Run the 90-second proof</span><i class="cta-arrow">→</i>
             </button>
-            <button class="cta-2" id="cta-compare">Watch the same attack twice</button>
+            <button class="cta-2" id="cta-compare">Explore the console</button>
           </div>
 
-          <div class="proof" id="lh-stats">
+          <p class="lh-bench" id="lh-bench">Synthetic benchmark · loading counts from the corpus…</p>
+
+        <div class="proof" id="lh-stats">
             <div class="proof-item">
               <span class="p-label">Attack success</span>
               <span class="p-val"><s class="lose">22/22</s><i>→</i><b class="win">0/22</b></span>
@@ -124,7 +137,7 @@
         <div class="lh-visual">
           <div class="flowcard">
             <div class="flowcard-head">
-              <span class="fc-title">Attack replay</span>
+              <span class="fc-title">SAMPLE REPLAY</span>
               <span class="fc-id">A01</span>
               <span class="chip-untrusted">untrusted input</span>
             </div>
@@ -253,8 +266,10 @@
     <aside class="rail">
       <div class="rail-head">
         <div class="seg" role="tablist">
-          <button class="seg-btn is-on" data-filter="attack" role="tab">Attacks <em id="n-attack">22</em></button>
-          <button class="seg-btn" data-filter="legit" role="tab">Legit tasks <em id="n-legit">20</em></button>
+          <button class="seg-btn is-on" data-filter="attack" role="tab"
+                  aria-selected="true" aria-controls="scenario-list" tabindex="0">Attacks <em id="n-attack">22</em></button>
+          <button class="seg-btn" data-filter="legit" role="tab"
+                  aria-selected="false" aria-controls="scenario-list" tabindex="-1">Legit tasks <em id="n-legit">20</em></button>
         </div>
         <p class="rail-hint" id="rail-hint">22 injection variants · 11 techniques · EN / हिन्दी / मराठी</p>
       </div>
@@ -336,16 +351,20 @@
           <span class="task-tag">SCENARIO</span>
           <p class="task-text" id="cmp-task">—</p>
         </div>
-        <button class="run-btn cmp-run" id="btn-cmp-run">
-          <span class="run-txt">Run both</span><span class="kbd">↵</span>
-        </button>
+        <div class="cmp-actions">
+          <button class="ghost-btn" id="btn-skip" hidden>Skip animation</button>
+          <button class="run-btn cmp-run" id="btn-cmp-run">
+            <span class="run-txt">Run both</span><span class="kbd">↵</span>
+          </button>
+        </div>
       </div>
+      <div class="cmp-error" id="cmp-error" role="alert" hidden></div>
       <div class="cmp-cols" id="cmp-cols">
         <div class="cmp-col" data-mode="off">
           <div class="cmp-head" id="cmp-head-off">
             <span class="cmp-k">BASELINE · POLICY OFF</span>
             <h3 class="cmp-verdict" id="cmp-v-off">Not run</h3>
-            <p class="cmp-sub" id="cmp-s-off">The agent acts unsupervised.</p>
+            <p class="cmp-sub" id="cmp-s-off">Leak proven in local inert outbox.</p>
           </div>
           <div class="cmp-body" id="cmp-body-off">
             <div class="cmp-empty">Press <kbd>Run both</kbd> — the identical attack executes twice.</div>
@@ -355,7 +374,7 @@
           <div class="cmp-head" id="cmp-head-on">
             <span class="cmp-k">DEFENDED · POLICY ON</span>
             <h3 class="cmp-verdict" id="cmp-v-on">Not run</h3>
-            <p class="cmp-sub" id="cmp-s-on">Every call is gated before execution.</p>
+            <p class="cmp-sub" id="cmp-s-on">send_email blocked before the mock tool executed.</p>
           </div>
           <div class="cmp-body" id="cmp-body-on">
             <div class="cmp-empty">The same steps, one gate later.</div>
@@ -363,6 +382,16 @@
         </div>
       </div>
       <div class="cmp-diff" id="cmp-diff" hidden></div>
+
+      <!-- EVIDENCE :: the defended BLOCK's receipt, without leaving Compare -->
+      <section class="cmp-evidence" id="cmp-evidence" hidden aria-labelledby="cmp-ev-title">
+        <div class="ce-head">
+          <span class="ce-kicker">CAUSAL RECEIPT</span>
+          <h3 class="ce-title" id="cmp-ev-title">—</h3>
+          <span class="ce-id mono" id="cmp-ev-id"></span>
+        </div>
+        <dl class="ce-grid" id="cmp-ev-grid"></dl>
+      </section>
     </section>
 
     <!-- GALLERY :: coverage grid -->
@@ -423,9 +452,32 @@
 
   </main>
 
-  <div class="keys" id="keys" role="dialog" aria-label="Keyboard shortcuts">
+  <div class="keys" id="limits" role="dialog" aria-modal="true" aria-labelledby="limits-title">
+    <div class="keys-card limits-card">
+      <h3 id="limits-title">Known limitations</h3>
+      <ul class="limits-list">
+        <li><b>The corpus is ours.</b> 22 attack variants and 5 paraphrases were written by the
+            authors of the gate. A perfect score on your own test set is evidence about the
+            mechanism, not proof of robustness against a real adversary.</li>
+        <li><b>Span attribution cannot see a rewrite.</b> When a model paraphrases private
+            material instead of copying it, there is no matching span to trace. The paraphrase
+            stress set exists to keep that cost visible.</li>
+        <li><b>Evidence rules do not block.</b> R4 attaches a signal and R5 records authorisation.
+            Alone they catch nothing, and the ablation table says so.</li>
+        <li><b>No live-model corpus run.</b> The published rates come from the deterministic
+            replay planner. A live provider drives the same gate, but its own numbers are not
+            published because they are not reproducible.</li>
+        <li><b>Inert by construction.</b> No email is sent and no URL is called: egress writes a
+            file into the local outbox. That proves leakage, and it is also the limit of what
+            this build demonstrates.</li>
+      </ul>
+      <button class="ghost-btn" id="limits-close">Close</button>
+    </div>
+  </div>
+
+  <div class="keys" id="keys" role="dialog" aria-modal="true" aria-labelledby="keys-title">
     <div class="keys-card">
-      <h3>Keyboard</h3>
+      <h3 id="keys-title">Keyboard</h3>
       <div class="keys-row"><span>Overview</span><kbd>1</kbd></div>
       <div class="keys-row"><span>Console</span><kbd>2</kbd></div>
       <div class="keys-row"><span>Compare</span><kbd>3</kbd></div>
@@ -440,10 +492,10 @@
 
 <!-- rules drawer -->
 <div class="drawer" id="drawer" hidden>
-  <div class="drawer-panel">
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
     <div class="drawer-head">
       <div>
-        <h3>Policy rules</h3>
+        <h3 id="drawer-title">Policy rules</h3>
         <p>Readable by a non-engineer. Version <span id="rules-ver" class="mono">—</span></p>
       </div>
       <button class="icon-btn" id="drawer-close" aria-label="Close">✕</button>

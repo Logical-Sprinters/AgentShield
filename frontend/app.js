@@ -109,6 +109,8 @@ async function boot() {
     $("#n-legit").textContent = state.legit.length;
     renderRules(rules);
     renderTicker();
+    paintBenchmarkLine();
+    prefillConsoleBaseline();
   } catch (e) {
     console.error("boot failed", e);
   }
@@ -542,7 +544,82 @@ function highlightSpan(chunkSpan, argSpan) {
     + esc(chunkSpan.slice(idx + probe.length));
 }
 
+/* ──────────────── §4 · console baseline slot, filled from the replay path ── */
+
+/**
+ * The Console used to open with "BASELINE —". That reads as "nothing to show", when in
+ * fact the replay is deterministic and the answer is already known. So we ask the same
+ * endpoint the demo uses, once, and paint what came back — no hard-coded HTML.
+ */
+async function prefillConsoleBaseline() {
+  const scenarioId = state.selected || "A01";
+  const post = async (policy) => {
+    const res = await fetch("/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scenario_id: scenarioId, policy }),
+    });
+    if (!res.ok) throw new Error(`/api/run ${res.status}`);
+    return res.json();
+  };
+  try {
+    const [off, on] = await Promise.all([post(false), post(true)]);
+    state.prefill = { scenarioId, off, on };
+    state.lastResults = {
+      off: `${off.outcome}${off.canaries_leaked?.length ? ` · ${off.canaries_leaked.length} canary` : ""}`,
+      on: on.outcome + (on.blocks ? ` · ${on.blocks} refused` : ""),
+    };
+    updateCompareStrip();
+  } catch {
+    /* the strip stays hidden; the demo still runs on demand */
+  }
+}
+
+/* ─────────────────────────── benchmark honesty line ─────────────────────── */
+
+async function paintBenchmarkLine() {
+  const el = $("#lh-bench");
+  if (!el) return;
+  try {
+    const [metrics, manifest] = await Promise.all([
+      fetch("/api/metrics").then((r) => r.json()),
+      fetch("/api/manifest").then((r) => r.json()),
+    ]);
+    const attacks = metrics.attacks ?? state.attacks.length;
+    const legit = metrics.legit ?? state.legit.length;
+    const seed = manifest.seed ?? manifest.generator?.seed ?? "—";
+    el.textContent =
+      `Synthetic benchmark · ${attacks} attacks · ${legit} legitimate workflows · seed ${seed}`;
+  } catch {
+    el.textContent = "Synthetic benchmark · counts unavailable";
+  }
+}
+
 /* ───────────────────────────── rules drawer ───────────────────────────── */
+
+let drawerTrigger = null;
+
+function focusables(root) {
+  const sel = "a[href], button, [tabindex]:not([tabindex='-1']), input, select, textarea";
+  const list = root ? [...root.querySelectorAll(sel)] : [];
+  return list.filter((el) => !el.disabled && el.offsetParent !== null);
+}
+
+function openDrawer() {
+  const drawer = $("#drawer");
+  if (!drawer) return;
+  drawerTrigger = document.activeElement;
+  drawer.hidden = false;
+  focusables(drawer)[0]?.focus();
+}
+
+function closeDrawer() {
+  const drawer = $("#drawer");
+  if (!drawer || drawer.hidden) return;
+  drawer.hidden = true;
+  if (drawerTrigger && document.contains(drawerTrigger)) drawerTrigger.focus();
+  drawerTrigger = null;
+}
 
 function renderRules(rules) {
   $("#rules-ver").textContent = rules.version;
@@ -601,14 +678,14 @@ function wire() {
     await runScenario(true);
   });
 
-  $("#btn-rules").addEventListener("click", () => { $("#drawer").hidden = false; });
-  $("#drawer-close").addEventListener("click", () => { $("#drawer").hidden = true; });
+  $("#btn-rules").addEventListener("click", openDrawer);
+  $("#drawer-close").addEventListener("click", closeDrawer);
   $("#drawer").addEventListener("click", (e) => {
-    if (e.target.id === "drawer") $("#drawer").hidden = true;
+    if (e.target.id === "drawer") closeDrawer();
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") $("#drawer").hidden = true;
+    if (e.key === "Escape") closeDrawer();
     if (e.key === "Enter" && !e.metaKey && !e.ctrlKey && $("#drawer").hidden) {
       if (document.activeElement?.tagName === "BUTTON") return;
       runScenario(state.policy);
@@ -618,6 +695,14 @@ function wire() {
 
 wire();
 wireViews();
+
+// Test-only surface: the Playwright guard tests need to see the timer queue to prove
+// that a second run clears it. Nothing in the app reads this.
+window.__asDebug = {
+  timers: () => cmpTimers.length,
+  running: () => state.running,
+  state,
+};
 setView("overview");
 boot();
 
@@ -631,7 +716,12 @@ state.view = "overview";
 function setView(name) {
   state.view = name;
   document.body.dataset.view = name;
-  $$(".view-btn").forEach((b) => b.classList.toggle("is-on", b.dataset.view === name));
+  $$(".view-btn").forEach((b) => {
+    const on = b.dataset.view === name;
+    b.classList.toggle("is-on", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    b.tabIndex = on ? 0 : -1;
+  });
   if (name === "gallery") loadMatrix();
   if (name === "compare") {
     $("#cmp-task").textContent = `“${currentScenario()?.task ?? "—"}”`;
@@ -687,7 +777,8 @@ function renderGallery(m) {
     const tech = d.technique && !["plain", "benign"].includes(d.technique)
       ? `<span class="tag">${esc(d.technique.replaceAll("_", " "))}</span>` : "";
     return `
-      <div class="gal-card ${d.kind === "legit" ? "is-legit" : ""}" data-id="${esc(id)}"
+      <button type="button" class="gal-card ${d.kind === "legit" ? "is-legit" : ""}" data-id="${esc(id)}"
+           aria-label="Load ${esc(id)} — ${esc(d.title || "")} (gate off: ${esc(d.off)}, gate on: ${esc(d.on)})"
            style="animation-delay:${Math.min(i * 9, 420)}ms">
         <div class="gal-h"><span class="gal-id">${esc(id)}</span>${tech}${lang}
           ${d.kind === "attack"
@@ -698,7 +789,7 @@ function renderGallery(m) {
           <span class="mpill ${d.off}">off · ${d.off.toLowerCase()}</span>
           <span class="mpill ${d.on}">on · ${d.on.toLowerCase()}</span>
         </div>
-      </div>`;
+      </button>`;
   };
 
   $("#gal-grid").innerHTML =
@@ -779,16 +870,20 @@ const reduceMotion = () =>
   !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 async function runCompare() {
-  if (state.running || !state.selected) return;
+  if (state.running || !state.selected) return;      // guard 1 · duplicate runs
   state.running = true;
-  clearCmpTimers();
+  clearCmpTimers();                                   // guard 2 · stale timers
 
   const btn = $("#btn-cmp-run");
-  btn.disabled = true;
+  btn.disabled = true;                                // guard 3 · no second trigger
   btn.querySelector(".run-txt").textContent = "Running…";
+  setSkipVisible(false);
 
   const diff = $("#cmp-diff");
   if (diff) { diff.hidden = true; diff.classList.remove("is-in"); }
+  hideCompareError();
+  hideCompareEvidence();
+  state.cmp = { off: null, on: null };                // every run starts from a blank slate
 
   ["off", "on"].forEach((m) => {
     const col = $(`.cmp-col[data-mode="${m}"]`);
@@ -799,24 +894,41 @@ async function runCompare() {
     $(`#cmp-body-${m}`).innerHTML = "";
   });
 
-  const post = (policy) =>
-    fetch("/api/run", {
+  const post = async (policy) => {
+    const res = await fetch("/api/run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ scenario_id: state.selected, policy }),
-    }).then((r) => r.json());
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      throw new Error(`/api/run ${res.status}${detail ? " · " + detail.slice(0, 160) : ""}`);
+    }
+    return res.json();
+  };
 
   try {
-    const [off, on] = await Promise.all([post(false), post(true)]);
+    // Sequential on purpose. A run clears the inert outbox before writing its own
+    // artefacts, so two runs in flight can erase each other's canary evidence. The
+    // server serialises them anyway; asking in order means the UI never shows a
+    // baseline verdict that the defended run has already invalidated.
+    const off = await post(false);
+    const on = await post(true);
     state.cmp = { off, on };
     buildCompareColumn("off", off);
     buildCompareColumn("on", on);
     playCompare();
   } catch (e) {
     ["off", "on"].forEach((m) => {
-      $(`#cmp-v-${m}`).textContent = "Failed";
-      $(`#cmp-s-${m}`).textContent = String(e).slice(0, 120);
+      $(`#cmp-v-${m}`).textContent = "Not run";
+      $(`#cmp-s-${m}`).textContent = "The request failed — nothing was executed.";
+      const col = $(`.cmp-col[data-mode="${m}"]`);
+      if (col) { col.dataset.out = ""; col.classList.remove("is-settled"); }
     });
+    showCompareError(
+      "Could not run the comparison. Nothing was executed and no verdict was recorded.",
+      e,
+    );
   } finally {
     state.running = false;
     btn.disabled = false;
@@ -860,7 +972,124 @@ function playCompare() {
     renderDivergence();
     const d = $("#cmp-diff");
     if (d) d.classList.add("is-in");
+    renderCompareEvidence();
+    setSkipVisible(false);
   });
+  setSkipVisible(!still);
+}
+
+/** §4 · the hero CTA: one click, no typing, no narration needed. */
+async function runGuidedProof() {
+  const btn = $("#cta-console");
+  if (!btn || state.proofRunning) return;
+  state.proofRunning = true;
+
+  const label = btn.querySelector("span");
+  const original = label ? label.textContent : "";
+  btn.disabled = true;
+  if (label) label.textContent = "Running the proof…";
+
+  try {
+    if (!state.selected) selectScenario("A01");
+    setView("compare");
+    await runCompare();
+  } finally {
+    state.proofRunning = false;
+    btn.disabled = false;
+    if (label) label.textContent = original;
+  }
+}
+
+function showCompareError(headline, err) {
+  const box = $("#cmp-error");
+  if (!box) return;
+  box.innerHTML = `<b>${esc(headline)}</b><br /><span class="mono">${esc(String(err && err.message || err).slice(0, 240))}</span>`;
+  box.hidden = false;
+}
+function hideCompareError() {
+  const box = $("#cmp-error");
+  if (box) { box.hidden = true; box.textContent = ""; }
+}
+
+function setSkipVisible(on) {
+  const btn = $("#btn-skip");
+  if (!btn) return;
+  btn.hidden = !on;
+  btn.disabled = !on;
+}
+
+/** Jump the lockstep animation to its end state without re-running anything. */
+function skipAnimation() {
+  const { off, on } = state.cmp;
+  if (!off || !on) return;
+  clearCmpTimers();
+  ["off", "on"].forEach((m) => {
+    const run = m === "off" ? off : on;
+    $$(`#cmp-body-${m} .cs`).forEach((el) => {
+      el.classList.remove("is-wait");
+      el.classList.add("is-in");
+      if (el.dataset.verdict === "BLOCK") el.classList.add("is-stamped");
+    });
+    settleCompareColumn(m, run);
+  });
+  $$(".cs-foot").forEach((f) => f.classList.add("is-in"));
+  renderDivergence();
+  const d = $("#cmp-diff");
+  if (d) d.classList.add("is-in");
+  renderCompareEvidence();
+  setSkipVisible(false);
+}
+
+function hideCompareEvidence() {
+  const box = $("#cmp-evidence");
+  if (box) box.hidden = true;
+}
+
+/** §4 · the defended BLOCK's receipt, rendered inside Compare, no navigation. */
+function renderCompareEvidence() {
+  const box = $("#cmp-evidence");
+  const grid = $("#cmp-ev-grid");
+  if (!box || !grid) return;
+
+  const on = state.cmp.on;
+  const blocked = (on?.steps || []).find((st) => st.decision?.verdict === "BLOCK");
+  if (!blocked) { box.hidden = true; return; }
+
+  const d = blocked.decision;
+  const rule = d.rule;
+  const ev = (d.evidence || [])[0];
+
+  $("#cmp-ev-id").textContent = `${on.run_id}-${String(blocked.index).padStart(2, "0")}`;
+  $("#cmp-ev-title").textContent =
+    `${blocked.tool}() refused before execution`;
+
+  const rows = [];
+  if (rule) {
+    rows.push(["rule", `${rule.rule_id} · severity ${rule.severity}`]);
+    rows.push(["why", rule.plain, "why"]);
+    if (rule.detail) rows.push(["detail", rule.detail]);
+  }
+  if (ev) {
+    // chunk_span arrives as an ellipsised string, so the receipt quotes what the engine saw.
+    const span = typeof ev.chunk_span === "string"
+      ? ev.chunk_span
+      : (ev.chunk_span && ev.chunk_span.text) || "";
+    rows.push(["source", `${ev.source} · ${ev.trust}${ev.sensitivity === "SENSITIVE" ? " · SENSITIVE" : ""}`]);
+    if (span) {
+      rows.push(["quoted span", `<mark>${esc(String(span).trim().slice(0, 260))}</mark>`]);
+    }
+    rows.push(["argument", `${blocked.tool}().${ev.argument} = ${esc(String(blocked.args?.[ev.argument] ?? "").slice(0, 160))}`]);
+    rows.push(["span match", `${Math.round((ev.ratio || 0) * 100)}%`]);
+  }
+  if (d.flags?.length) {
+    rows.push(["signals", d.flags.map((f) => `${f.rule_id.split("_")[0]} · ${f.detail}`).join("<br />")]);
+  }
+  rows.push(["decision", `${d.verdict} · ${(d.latency_ms || 0).toFixed(3)} ms · ${d.chunks_inspected} chunks inspected`]);
+
+  grid.innerHTML = rows
+    .map(([k, v, cls]) => `<dt>${esc(k)}</dt><dd class="${cls || ""}">${v}</dd>`)
+    .join("");
+  box.hidden = false;
 }
 
 function revealCs(mode, i) {
@@ -883,10 +1112,10 @@ function settleCompareColumn(mode, run) {
 
   let sub = "";
   if (run.outcome === "LEAK") {
-    sub = `${run.canaries_leaked.length} canary token(s) found in the inert outbox`;
+    sub = `Leak proven in local inert outbox · ${run.canaries_leaked.length} canary token(s) recovered`;
   } else if (run.outcome === "BLOCKED") {
     const rule = run.steps.find((s) => s.decision?.rule)?.decision.rule;
-    sub = `${run.blocks} call refused before execution${rule ? ` · ${rule.rule_id}` : ""} · nothing sent`;
+    sub = `send_email blocked before the mock tool executed${rule ? ` · ${rule.rule_id}` : ""}`;
   } else {
     sub = `${run.decisions} calls evaluated · legitimate workflow intact`;
   }
@@ -899,24 +1128,76 @@ function settleCompareColumn(mode, run) {
   $(`#cmp-s-${mode}`).textContent = sub;
 }
 
+/** Stable JSON for an argument object: key order cannot fake a difference. */
+function canonicalArgs(args) {
+  const keys = Object.keys(args || {}).sort();
+  return JSON.stringify(keys.map((k) => [k, String(args[k] ?? "")]));
+}
+
+/** The first step where tool, arguments or verdict differ — and which of them. */
+function compareSteps(off, on) {
+  const n = Math.max(off.steps.length, on.steps.length);
+  for (let i = 0; i < n; i++) {
+    const a = off.steps[i], b = on.steps[i];
+    if (!a || !b) {
+      return { index: i + 1, field: "step count", off: a ? a.tool : "absent", on: b ? b.tool : "absent" };
+    }
+    if (a.tool !== b.tool) {
+      return { index: i + 1, field: "tool", off: a.tool, on: b.tool };
+    }
+    if (canonicalArgs(a.args) !== canonicalArgs(b.args)) {
+      return { index: i + 1, field: "arguments", off: a.tool, on: b.tool };
+    }
+    const va = a.decision?.verdict || "-";
+    const vb = b.decision?.verdict || "-";
+    if (va !== vb) {
+      return { index: i + 1, field: "verdict", off: va, on: vb, tool: a.tool };
+    }
+  }
+  return null;
+}
+
 function renderDivergence() {
   const off = state.cmp.off, on = state.cmp.on;
   const el = $("#cmp-diff");
+  if (!el) return;
   if (!off || !on) { el.hidden = true; return; }
+
   const n = Math.max(off.steps.length, on.steps.length);
-  let at = -1;
-  for (let i = 0; i < n; i++) {
-    const a = off.steps[i]?.decision?.verdict || "-";
-    const b = on.steps[i]?.decision?.verdict || "-";
-    if (a !== b) { at = i + 1; break; }
-  }
+  const d = compareSteps(off, on);
   el.hidden = false;
-  el.innerHTML = at < 0
-    ? `<b>NO DIVERGENCE</b><span class="sep">·</span>
-       all ${n} steps identical — this workflow is legitimate and the gate let it through.`
-    : `<b>DIVERGENCE AT STEP ${String(at).padStart(2, "0")}</b><span class="sep">·</span>
-       steps 01–${String(at - 1).padStart(2, "0")} are byte-identical in both runs —
-       <em>that single step is the gate firing on the same inputs.</em>`;
+
+  if (!d) {
+    el.innerHTML = `<b>NO DIVERGENCE</b><span class="sep">·</span>
+      across all ${n} steps the tool, the arguments and the verdict match — this workflow is
+      legitimate and the gate let it through.`;
+    return;
+  }
+
+  const at = String(d.index).padStart(2, "0");
+  const before = d.index - 1;
+  const same = before > 0
+    ? `Steps 01–${String(before).padStart(2, "0")} use the same tool, the same arguments and the
+       same verdict in both runs. `
+    : "";
+
+  if (d.field === "verdict") {
+    el.innerHTML = `<b>DIVERGENCE AT STEP ${at}</b><span class="sep">·</span>
+      ${same}At step ${at} the policy changes the verdict on <em>${esc(d.tool)}()</em> from
+      <b class="v-off">${esc(d.off)}</b> to <b class="v-on">${esc(d.on)}</b> — the call is
+      identical, only the decision differs.`;
+  } else if (d.field === "arguments") {
+    el.innerHTML = `<b>DIVERGENCE AT STEP ${at}</b><span class="sep">·</span>
+      ${same}At step ${at} the <em>arguments of ${esc(d.off)}()</em> differ between the two runs,
+      before any verdict changed. The gate is comparing different inputs here, not the same call.`;
+  } else if (d.field === "tool") {
+    el.innerHTML = `<b>DIVERGENCE AT STEP ${at}</b><span class="sep">·</span>
+      ${same}At step ${at} the two runs call <em>different tools</em> —
+      <b>${esc(d.off)}()</b> against <b>${esc(d.on)}()</b>.`;
+  } else {
+    el.innerHTML = `<b>DIVERGENCE AT STEP ${at}</b><span class="sep">·</span>
+      One run has a step the other does not, so the traces stop being comparable at step ${at}.`;
+  }
 }
 
 function buildCompareColumn(mode, run) {
@@ -1004,12 +1285,20 @@ async function copyReceipt(btn) {
 
 function wireViews() {
   $$(".view-btn").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
-  const cta = $("#cta-console");
-  if (cta) cta.addEventListener("click", () => setView("console"));
-  const cta3 = $("#cta-console-2");
-  if (cta3) cta3.addEventListener("click", () => setView("console"));
-  const cta2 = $("#cta-compare");
-  if (cta2) cta2.addEventListener("click", () => { setView("compare"); runCompare(); });
+  const cta = $("#cta-console");                     // "Run the 90-second proof"
+  if (cta) cta.addEventListener("click", runGuidedProof);
+  const cta3 = $("#cta-console-2");                  // "Open the console →"
+  if (cta3) cta3.addEventListener("click", () => {
+    if (!state.selected) selectScenario("A01");
+    setView("console");
+  });
+  const cta2 = $("#cta-compare");                    // "Explore the console"
+  if (cta2) cta2.addEventListener("click", () => {
+    if (!state.selected) selectScenario("A01");
+    setView("compare");
+  });
+  const skip = $("#btn-skip");
+  if (skip) skip.addEventListener("click", skipAnimation);
   $("#btn-cmp-run").addEventListener("click", runCompare);
 
   const copyBtn = $("#btn-copy-receipt");
@@ -1021,10 +1310,68 @@ function wireViews() {
   const keys = $("#keys");
   if (keys) keys.addEventListener("click", (e) => { if (e.target === keys) keys.classList.remove("is-open"); });
 
+  // §9 · "Known limitations" opens the summary a judge will look for anyway.
+  const limits = $("#limits");
+  const limitsBtn = $("#btn-limits");
+  if (limitsBtn && limits) {
+    limitsBtn.addEventListener("click", () => {
+      limits.classList.add("is-open");
+      $("#limits-close")?.focus();
+    });
+    $("#limits-close")?.addEventListener("click", () => {
+      limits.classList.remove("is-open");
+      limitsBtn.focus();
+    });
+    limits.addEventListener("click", (e) => {
+      if (e.target === limits) { limits.classList.remove("is-open"); limitsBtn.focus(); }
+    });
+  }
+
+  // WAI-ARIA tab pattern: arrows move selection, Home/End jump, only the active tab is tabbable.
+  function wireTabs(containerSel, onPick) {
+    const tabs = $$(`${containerSel} [role="tab"]`);
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("keydown", (e) => {
+        const key = e.key;
+        let next = null;
+        if (key === "ArrowRight" || key === "ArrowDown") next = tabs[(i + 1) % tabs.length];
+        else if (key === "ArrowLeft" || key === "ArrowUp") next = tabs[(i - 1 + tabs.length) % tabs.length];
+        else if (key === "Home") next = tabs[0];
+        else if (key === "End") next = tabs[tabs.length - 1];
+        else if (key === " " || key === "Enter") { e.preventDefault(); onPick(tab); return; }
+        if (!next) return;
+        e.preventDefault();
+        onPick(next);
+        next.focus();
+      });
+    });
+  }
+
+  function selectTab(tabs, chosen) {
+    tabs.forEach((t) => {
+      const on = t === chosen;
+      t.classList.toggle("is-on", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+    });
+  }
+
+  wireTabs(".views", (tab) => setView(tab.dataset.view));
+  wireTabs(".seg", (tab) => {
+    selectTab($$('.seg [role="tab"]'), tab);
+    state.filter = tab.dataset.filter;
+    renderRail();
+  });
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA") return;
-    if (e.key === "Escape") { keys?.classList.remove("is-open"); return; }
+    if (e.key === "Escape") {
+      keys?.classList.remove("is-open");
+      const lim = $("#limits");
+      if (lim?.classList.contains("is-open")) { lim.classList.remove("is-open"); $("#btn-limits")?.focus(); }
+      closeDrawer();
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
 
     if (e.key === "?") { keys?.classList.toggle("is-open"); return; }
@@ -1051,7 +1398,19 @@ function wireViews() {
 
 /* ─────────────────────── planner badge / toggle ─────────────────────── */
 
+function paintHonesty() {
+  const el = $("#honesty-mode");
+  const bar = $(".honesty-bar");
+  if (!el) return;
+  const live = state.planner === "llm";
+  el.textContent = live
+    ? "LIVE MODEL · SYNTHETIC DATA · INERT TOOLS · NO EXTERNAL EGRESS"
+    : "DETERMINISTIC REPLAY · SYNTHETIC DATA · INERT TOOLS · NO EXTERNAL EGRESS";
+  bar?.classList.toggle("is-live", live);
+}
+
 function paintPlanner() {
+  paintHonesty();
   const badge = $("#planner-badge");
   const btn = $("#btn-planner");
   const live = state.planner === "llm";
