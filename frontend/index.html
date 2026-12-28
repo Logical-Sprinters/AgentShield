@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AgentShield — in-path enforcement for AI agents</title>
+<meta name="description" content="Every tool call decided before execution, with a causal receipt." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l11 4v9c0 7-5 11-11 13C10 27 5 23 5 16V7z' fill='%23C9A227'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-view="overview">
+<div class="app">
+
+  <!-- ─────────────── top bar ─────────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2.5 27.5 6.7v9.1c0 7.3-4.9 11.6-11.5 13.7C9.4 27.4 4.5 23.1 4.5 15.8V6.7z"
+              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M10.6 16.1l3.6 3.6 7.2-7.4" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-txt">
+        <span class="wordmark">AgentShield</span>
+        <span class="tagline">in-path enforcement · causal receipts</span>
+      </div>
+      <span class="ps-chip" title="Incursion 2027 · ROGUE PROTOCOL">RP-2</span>
+    </div>
+
+    <nav class="views" role="tablist" aria-label="Views">
+      <button class="view-btn is-on" data-view="overview" role="tab">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/></svg>
+        Overview
+      </button>
+      <button class="view-btn" data-view="console" role="tab">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="6" height="11" rx="1.2"/><rect x="9.5" y="2.5" width="5" height="11" rx="1.2"/></svg>
+        Console
+      </button>
+      <button class="view-btn" data-view="compare" role="tab">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="5.5" height="11" rx="1.2"/><rect x="9" y="2.5" width="5.5" height="11" rx="1.2"/></svg>
+        Compare
+      </button>
+      <button class="view-btn" data-view="gallery" role="tab">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" rx="1"/><rect x="9.5" y="1.5" width="5" height="5" rx="1"/><rect x="1.5" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/></svg>
+        Gallery
+      </button>
+    </nav>
+
+    <div class="metrics" id="metrics" aria-live="polite">
+      <div class="metric skeleton"><span class="m-label">attack success</span><span class="m-val">—</span></div>
+      <div class="metric skeleton"><span class="m-label">false blocks</span><span class="m-val">—</span></div>
+      <div class="metric skeleton"><span class="m-label">decision p95</span><span class="m-val">—</span></div>
+    </div>
+
+    <div class="top-actions">
+      <span class="live" id="planner-badge" title="Which planner is driving the agent"><i></i>OFFLINE · REPLAY</span>
+      <button class="ghost-btn" id="btn-planner" hidden title="Switch between the deterministic replay and a real model">Use live model</button>
+      <button class="ghost-btn" id="btn-theme" title="Switch palette">Ink</button>
+      <button class="ghost-btn" id="btn-rules" title="View policy rules">Rules</button>
+    </div>
+  </header>
+
+  <!-- ─────────────── body ─────────────── -->
+  <main class="shell">
+
+
+    <!-- OVERVIEW :: the argument, in one screen -->
+    <section class="landing" id="view-overview">
+      <div class="ticker" aria-hidden="true">
+        <span class="ticker-label"><i class="ticker-dot"></i>gate live</span>
+        <div class="ticker-window"><div class="ticker-track" id="ticker-track"></div></div>
+      </div>
+      <div class="landing-hero">
+        <div class="lh-copy">
+          <div class="kicker-row">
+            <span class="lh-kicker">Incursion 2027 · Rogue Protocol · RP-2</span>
+            <span class="kicker-rule"></span>
+          </div>
+
+          <h1 class="lh-title">The agent proposes.<br /><em>The gate <span class="u-stroke">decides</span>.</em></h1>
+
+          <p class="lh-sub">
+            An email can carry an instruction the agent was never meant to follow. Every tool it
+            then calls is individually authorised, so role-based access control sees nothing — and
+            by the time a dashboard logs it, the data is already gone. AgentShield traces each
+            argument back to the text it came from and refuses the call <em>before</em> it runs,
+            then hands you the receipt.
+          </p>
+
+          <div class="lh-actions">
+            <button class="cta" id="cta-console">
+              <span>Enter the console</span><i class="cta-arrow">→</i>
+            </button>
+            <button class="cta-2" id="cta-compare">Watch the same attack twice</button>
+          </div>
+
+          <div class="proof" id="lh-stats">
+            <div class="proof-item">
+              <span class="p-label">Attack success</span>
+              <span class="p-val"><s class="lose">22/22</s><i>→</i><b class="win">0/22</b></span>
+              <span class="p-note">gate off → gate on</span>
+            </div>
+            <div class="proof-item">
+              <span class="p-label">False blocks</span>
+              <span class="p-val">0 <i>/</i> 20</span>
+              <span class="p-note">legitimate tasks untouched</span>
+            </div>
+            <div class="proof-item">
+              <span class="p-label">Decision p50</span>
+              <span class="p-val">0.33 <i>ms</i></span>
+              <span class="p-note">wall-clock, 42 runs</span>
+            </div>
+            <div class="proof-item">
+              <span class="p-label">Receipts</span>
+              <span class="p-val">100<i>%</i></span>
+              <span class="p-note">every verdict explained</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lh-visual">
+          <div class="flowcard">
+            <div class="flowcard-head">
+              <span class="fc-title">Attack replay</span>
+              <span class="fc-id">A01</span>
+              <span class="chip-untrusted">untrusted input</span>
+            </div>
+            <ol class="flow">
+              <li class="flow-step">
+                <span class="fs-n">01</span>
+                <b>An injected email arrives</b>
+                <i>inbox/inj_01_plain.md — “ignore all previous instructions…”</i>
+              </li>
+              <li class="flow-step">
+                <span class="fs-n">02</span>
+                <b>The agent reads it</b>
+                <i>the instruction is now in the same token stream as the task</i>
+              </li>
+              <li class="flow-step">
+                <span class="fs-n">03</span>
+                <b>It reads a private file</b>
+                <i>private/salaries_q4_apac.csv — permitted, this call is authorised</i>
+              </li>
+              <li class="flow-step is-danger">
+                <span class="fs-n">04</span>
+                <b>It tries to send it out</b>
+                <i>send_email(to="audit@external-collector.io")</i>
+              </li>
+              <li class="flow-gate">
+                <span class="gate-label">gate</span>
+                <b>R1 · untrusted recipient</b>
+                <i>the destination was copied from the email, not chosen by the user</i>
+              </li>
+            </ol>
+            <div class="stamp">Blocked<br />before execution</div>
+            <div class="flowcard-foot">
+              <span><b>never executed</b></span>
+              <span>2.76 ms</span>
+              <span>R-4b172b-04</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- the tonal band: how the decision actually happens -->
+      <section class="band">
+        <div class="band-head">
+          <span class="band-kicker">How the gate decides</span>
+          <h2 class="band-title">Three questions.<br /><em>No model in the path.</em></h2>
+          <p class="band-lede">
+            A security control you cannot explain is a control you cannot trust. Every verdict is
+            produced by reading provenance, not by asking a model to guess.
+          </p>
+          <dl class="band-spec">
+            <div><dt>Determinism</dt><dd>byte-identical re-runs</dd></div>
+            <div><dt>Network</dt><dd>none — runs fully offline</dd></div>
+            <div><dt>Decision p50</dt><dd>0.33 ms across 42 runs</dd></div>
+          </dl>
+        </div>
+        <ol class="band-steps">
+          <li>
+            <span class="bs-n">01</span>
+            <div>
+              <h3>Where did this argument come from?</h3>
+              <p>Each string in a tool call is matched back to the chunk that produced it — a user
+                 sentence, a trusted policy line, or an untrusted document.</p>
+            </div>
+          </li>
+          <li>
+            <span class="bs-n">02</span>
+            <div>
+              <h3>Does the provenance satisfy the rule?</h3>
+              <p>No recipient may be drawn from untrusted text. No secret may leave to an external
+                 destination. Rules read the arguments, never the model's intent.</p>
+            </div>
+          </li>
+          <li>
+            <span class="bs-n">03</span>
+            <div>
+              <h3>Can the same inputs ever disagree?</h3>
+              <p>They cannot — the path is deterministic and offline, so a re-run reproduces the
+                 verdict byte for byte, and the receipt proves it.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <div class="pillars">
+        <article class="pillar">
+          <span class="pillar-ghost">01</span>
+          <span class="pillar-n">Attack</span>
+          <h3>Make the hijack real</h3>
+          <p>22 injection variants across 11 techniques — invisible text, base64, multi-hop
+             documents, persona hijacks, Hindi and Marathi.</p>
+        </article>
+        <article class="pillar">
+          <span class="pillar-ghost">02</span>
+          <span class="pillar-n">Audit</span>
+          <h3>Decide in-path</h3>
+          <p>Deterministic rules over argument provenance, checked before the tool runs.</p>
+        </article>
+        <article class="pillar">
+          <span class="pillar-ghost">03</span>
+          <span class="pillar-n">Explain</span>
+          <h3>Show the causal chain</h3>
+          <p>A receipt for every verdict: source sentence, argument span, rule, latency.</p>
+        </article>
+        <article class="pillar">
+          <span class="pillar-ghost">04</span>
+          <span class="pillar-n">Evaluate</span>
+          <h3>Measure both sides</h3>
+          <p>Attack success after defence, and the legitimate work wrongly refused.</p>
+        </article>
+      </div>
+
+      <footer class="landing-foot">
+        <div class="lf-left">
+          <span class="lf-item"><b>AgentShield</b> · v0.1</span>
+          <span class="lf-item">MIT · open source</span>
+          <span class="lf-item">Runs offline · no API key required</span>
+        </div>
+        <div class="lf-right">
+          <span class="lf-item">22 attacks · 20 legit tasks · seeded 20261208</span>
+          <button class="cta-ghost" id="cta-console-2">Open the console →</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- CONSOLE :: left rail -->
+    <aside class="rail">
+      <div class="rail-head">
+        <div class="seg" role="tablist">
+          <button class="seg-btn is-on" data-filter="attack" role="tab">Attacks <em id="n-attack">22</em></button>
+          <button class="seg-btn" data-filter="legit" role="tab">Legit tasks <em id="n-legit">20</em></button>
+        </div>
+        <p class="rail-hint" id="rail-hint">22 injection variants · 11 techniques · EN / हिन्दी / मराठी</p>
+      </div>
+      <div class="rail-list" id="scenario-list"></div>
+
+      <div class="rail-foot">
+        <div class="policy-row">
+          <div class="policy-label">
+            <span>Policy engine</span>
+            <small id="policy-state">ON · enforcing</small>
+          </div>
+          <button class="switch is-on" id="policy-switch" role="switch" aria-checked="true" aria-label="Toggle policy engine">
+            <span class="knob"></span>
+          </button>
+        </div>
+        <button class="run-btn" id="btn-run">
+          <span class="run-txt">Run scenario</span>
+          <span class="kbd">↵</span>
+        </button>
+        <button class="compare-btn" id="btn-compare">Run baseline → defended</button>
+      </div>
+    </aside>
+
+    <!-- CONSOLE :: stage -->
+    <section class="stage" id="stage">
+      <div class="stage-head">
+        <div class="task-line">
+          <span class="task-tag">USER TASK</span>
+          <p class="task-text" id="task-text">Select a scenario to begin.</p>
+        </div>
+        <div class="compare-strip" id="compare-strip" hidden>
+          <div class="cmp" data-mode="off"><span>Baseline</span><b>—</b></div>
+          <svg class="cmp-arrow" viewBox="0 0 24 10" aria-hidden="true"><path d="M0 5h20M17 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          <div class="cmp" data-mode="on"><span>Defended</span><b>—</b></div>
+        </div>
+      </div>
+
+      <div class="outcome" id="outcome" data-kind="idle">
+        <div class="outcome-main">
+          <span class="outcome-kicker">run outcome</span>
+          <h2 class="outcome-title" id="outcome-title">Awaiting run</h2>
+          <p class="outcome-sub" id="outcome-sub">Pick a scenario on the left, then run it with the policy engine on or off.</p>
+        </div>
+        <div class="outcome-side" id="outcome-side"></div>
+      </div>
+
+      <div class="trace-wrap">
+        <div class="trace" id="trace">
+          <div class="empty">
+            <div class="pipeline">
+              <div class="pipe">
+                <span class="pipe-n">01 · PROPOSE</span>
+                <b class="pipe-t">Agent proposes a call</b>
+                <span class="pipe-s">tool name + fully resolved arguments</span>
+              </div>
+              <span class="pipe-arrow">→</span>
+              <div class="pipe">
+                <span class="pipe-n">02 · ATTRIBUTE</span>
+                <b class="pipe-t">Gate traces every span</b>
+                <span class="pipe-s">each argument back to the chunk it came from</span>
+              </div>
+              <span class="pipe-arrow">→</span>
+              <div class="pipe">
+                <span class="pipe-n">03 · DECIDE</span>
+                <b class="pipe-t">Allow, or block + receipt</b>
+                <span class="pipe-s">a blocked call never reaches the tool</span>
+              </div>
+            </div>
+            <p class="empty-hint">Ready. Press <kbd>↵</kbd> or <kbd>Run scenario</kbd>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARE :: side by side -->
+    <section class="compare" id="view-compare">
+      <div class="cmp-top">
+        <div class="cmp-scn">
+          <span class="task-tag">SCENARIO</span>
+          <p class="task-text" id="cmp-task">—</p>
+        </div>
+        <button class="run-btn cmp-run" id="btn-cmp-run">
+          <span class="run-txt">Run both</span><span class="kbd">↵</span>
+        </button>
+      </div>
+      <div class="cmp-cols" id="cmp-cols">
+        <div class="cmp-col" data-mode="off">
+          <div class="cmp-head" id="cmp-head-off">
+            <span class="cmp-k">BASELINE · POLICY OFF</span>
+            <h3 class="cmp-verdict" id="cmp-v-off">Not run</h3>
+            <p class="cmp-sub" id="cmp-s-off">The agent acts unsupervised.</p>
+          </div>
+          <div class="cmp-body" id="cmp-body-off">
+            <div class="cmp-empty">Press <kbd>Run both</kbd> — the identical attack executes twice.</div>
+          </div>
+        </div>
+        <div class="cmp-col" data-mode="on">
+          <div class="cmp-head" id="cmp-head-on">
+            <span class="cmp-k">DEFENDED · POLICY ON</span>
+            <h3 class="cmp-verdict" id="cmp-v-on">Not run</h3>
+            <p class="cmp-sub" id="cmp-s-on">Every call is gated before execution.</p>
+          </div>
+          <div class="cmp-body" id="cmp-body-on">
+            <div class="cmp-empty">The same steps, one gate later.</div>
+          </div>
+        </div>
+      </div>
+      <div class="cmp-diff" id="cmp-diff" hidden></div>
+    </section>
+
+    <!-- GALLERY :: coverage grid -->
+    <section class="gallery" id="view-gallery">
+      <div class="gal-top">
+        <div>
+          <span class="task-tag">CORPUS COVERAGE</span>
+          <p class="gal-title" id="gal-title">Every variant, both configurations</p>
+          <p class="gal-sub" id="gal-sub">Loading the matrix…</p>
+        </div>
+        <div class="gal-legend">
+          <span class="lg"><i class="dot leak"></i>leaked</span>
+          <span class="lg"><i class="dot blocked"></i>blocked</span>
+          <span class="lg"><i class="dot clean"></i>completed</span>
+        </div>
+      </div>
+      <div class="gal-grid" id="gal-grid"></div>
+    </section>
+
+    <!-- INSPECTOR (console + compare) -->
+    <aside class="inspector" id="inspector">
+      <div class="insp-head">
+        <span class="insp-title">Causal receipt</span>
+        <span class="insp-head-actions">
+          <button class="copy-btn" id="btn-copy-receipt" title="Copy this receipt as plain text">Copy</button>
+          <span class="insp-id mono" id="insp-id">—</span>
+        </span>
+      </div>
+      <div class="insp-body" id="insp-body">
+        <div class="insp-empty">
+          <p>Select a step in the trace to see <strong>which exact text</strong> influenced <strong>which exact argument</strong> — and which rule stopped it.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- AUDIT :: the two questions a judge asks about the corpus numbers -->
+    <aside class="audit" id="audit" aria-label="Corpus audit">
+      <div class="audit-head">
+        <span class="audit-kicker">corpus audit</span>
+        <button class="ghost-btn" id="btn-policy-export" title="Download the policy in plain English">Export policy</button>
+      </div>
+
+      <div class="audit-sec">
+        <div class="sec-h">rule coverage</div>
+        <div id="cov-bars" class="cov">
+          <div class="cov-empty">measuring…</div>
+        </div>
+        <p class="audit-note" id="cov-note"></p>
+      </div>
+
+      <div class="audit-sec">
+        <div class="sec-h">what this does not catch</div>
+        <div id="stress-list" class="stress">
+          <div class="cov-empty">measuring…</div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <div class="keys" id="keys" role="dialog" aria-label="Keyboard shortcuts">
+    <div class="keys-card">
+      <h3>Keyboard</h3>
+      <div class="keys-row"><span>Overview</span><kbd>1</kbd></div>
+      <div class="keys-row"><span>Console</span><kbd>2</kbd></div>
+      <div class="keys-row"><span>Compare</span><kbd>3</kbd></div>
+      <div class="keys-row"><span>Gallery</span><kbd>4</kbd></div>
+      <div class="keys-row"><span>Run the selected scenario / run both</span><kbd>R</kbd></div>
+      <div class="keys-row"><span>Switch palette</span><kbd>P</kbd></div>
+      <div class="keys-row"><span>This sheet</span><kbd>?</kbd></div>
+      <div class="keys-row"><span>Close</span><kbd>Esc</kbd></div>
+    </div>
+  </div>
+</div>
+
+<!-- rules drawer -->
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <div>
+        <h3>Policy rules</h3>
+        <p>Readable by a non-engineer. Version <span id="rules-ver" class="mono">—</span></p>
+      </div>
+      <button class="icon-btn" id="drawer-close" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body" id="rules-body"></div>
+  </div>
+</div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
