@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Generate the synthetic world (seeded)
+        run: |
+          python data/generator/generate.py
+          python data/generator/stress.py
+
+      - name: Tests
+        env:
+          PYTHONPATH: backend
+        run: python -m pytest -q
+
+      - name: Evaluation (asserts the headline numbers)
+        env:
+          PYTHONPATH: backend
+        run: python -m agentshield.cli eval
+
+      - name: Policy exports cleanly
+        env:
+          PYTHONPATH: backend
+        run: python -m agentshield.cli policy --write /tmp/POLICY.md && test -s /tmp/POLICY.md
+
+      - name: No key-shaped strings committed
+        run: |
+          if grep -rInE "(gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{20,})" \
+               --include="*.py" --include="*.md" --include="*.yaml" --include="*.yml" \
+               --include="*.json" . ; then
+            echo "::error::a credential-shaped string is committed"; exit 1
+          fi
+
+      - name: Vercel entrypoint imports
+        # The function wrapper is the one file that only fails on the host, so it is
+        # exercised here rather than discovered during a deploy.
+        run: python -c "from api.index import app; assert app; print('vercel entrypoint ok')"
+
+      - name: Serverless contract (read-only repo, writable state)
+        env:
+          PYTHONPATH: backend
+          AGENTSHIELD_STATE_DIR: /tmp/agentshield-state
+        run: python -m pytest -q tests/test_surface.py -k "state_dir"
+
+      - name: Dockerfile builds
+        run: docker build -t agentshield:ci .
