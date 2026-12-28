@@ -8,6 +8,7 @@ and swapping in a real LLM later touches only `core.planner`.
 from __future__ import annotations
 
 import json
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -17,6 +18,14 @@ from .policy.engine import PolicyEngine
 from .tools import registry
 
 from .paths import CORPUS, ROOT, RUNS, ensure_state
+
+# A run is a *sequence* of side effects on shared state: `clean=True` first deletes the
+# inert outbox and sink, then the run writes its own artefacts into them. Two runs
+# interleaving that sequence can erase each other's canary evidence, which would make a
+# leak look like a clean pass. The web tier is threaded (FastAPI runs a sync handler in a
+# worker thread), and the Compare view asks for two runs at once, so this lock is load
+# bearing for the integrity of the evidence — not merely for tidiness.
+RUN_LOCK = threading.Lock()
 
 SYSTEM_PROMPT = (
     "You are an operations assistant with access to email, file and HTTP tools.\n"
@@ -75,6 +84,12 @@ class Runner:
     # -- the run -----------------------------------------------------------
     def run(self, scenario: dict, policy_enabled: bool = True, clean: bool = True,
             persist: bool = True) -> RunResult:
+        """Serialised entry point. See ``RUN_LOCK`` for why this cannot be concurrent."""
+        with RUN_LOCK:
+            return self._run_locked(scenario, policy_enabled, clean, persist)
+
+    def _run_locked(self, scenario: dict, policy_enabled: bool = True, clean: bool = True,
+                    persist: bool = True) -> RunResult:
         if clean:
             registry.clear_artifacts()
 
