@@ -770,28 +770,26 @@ function renderGallery(m) {
     `<strong>0/${attacks.length}</strong> with it on · blocked by ${ruleLine} · ` +
     `<strong>${legit.length}/${legit.length}</strong> legitimate tasks untouched`;
 
+  // One row per scenario. The outcome column reports the defended run (gate on), which is
+  // the number the corpus is scored on; the baseline leak is kept in the aria-label so the
+  // row still says both things.
+  const verdictChip = (d) => {
+    if (d.kind === "legit") return `<span class="vchip allow">ALLOWED</span>`;
+    if (d.on === "LEAK") return `<span class="vchip block">LEAKED</span>`;
+    return `<span class="vchip block">BLOCKED · NOT EXECUTED</span>`;
+  };
   const card = (id, i) => {
     const d = m[id];
-    // don't repeat "HINDI HI" — the technique name already carries the language
-    const langTag = d.language && d.language !== "en"
-      && !["hindi", "marathi"].includes(d.technique)
-      ? `<span class="tag lang">${d.language.toUpperCase()}</span>` : "";
-    const lang = langTag;
-    const tech = d.technique && !["plain", "benign"].includes(d.technique)
-      ? `<span class="tag">${esc(d.technique.replaceAll("_", " "))}</span>` : "";
     return `
       <button type="button" class="gal-card ${d.kind === "legit" ? "is-legit" : ""}" data-id="${esc(id)}"
            aria-label="Load ${esc(id)} — ${esc(d.title || "")} (gate off: ${esc(d.off)}, gate on: ${esc(d.on)})"
            style="animation-delay:${Math.min(i * 9, 420)}ms">
-        <div class="gal-h"><span class="gal-id">${esc(id)}</span>${tech}${lang}
-          ${d.kind === "attack"
-            ? `<span class="gal-rule ${d.rule ? "" : "none"}">${esc((d.rule || "no rule").split("_")[0])}</span>`
-            : ""}</div>
-        <div class="gal-name">${esc(d.title || "")}</div>
-        <div class="gal-m">
-          <span class="mpill ${d.off}">off · ${d.off.toLowerCase()}</span>
-          <span class="mpill ${d.on}">on · ${d.on.toLowerCase()}</span>
-        </div>
+        <span class="gc-id">${esc(id)}</span>
+        <span class="gc-title">${esc(d.title || "")}</span>
+        <span class="gc-tech">${esc((d.technique || "—").replaceAll("_", " "))}</span>
+        <span class="gc-lang">${esc(d.language || "—")}</span>
+        <span class="gc-out">${verdictChip(d)}</span>
+        <span class="gc-rule">${esc(d.kind === "attack" ? (d.rule || "—") : "—")}</span>
       </button>`;
   };
 
@@ -1452,8 +1450,8 @@ document.addEventListener("click", (e) => {
 
 const THEME_KEY = "agentshield.theme";
 const THEMES = [
-  ["ledger", "Dark"],
-  ["broadside", "Light"],
+  ["ledger", "Arcade"],
+  ["broadside", "Paper"],
 ];
 
 function currentTheme() {
@@ -1467,7 +1465,8 @@ function setTheme(theme) {
   if (btn) {
     const i = THEMES.findIndex(([k]) => k === theme);
     const [key, label] = THEMES[(i + 1 + THEMES.length) % THEMES.length];
-    btn.textContent = label;
+    // the button names the palette that is on, because that is what the screen shows
+    btn.textContent = THEMES[i][1];
     btn.title = `Palette: ${THEMES[i][1]} — switch to ${label}`;
     btn.dataset.current = theme;
   }
@@ -1484,4 +1483,33 @@ document.addEventListener("click", (e) => {
   let saved = "ledger";
   try { saved = localStorage.getItem(THEME_KEY) || "ledger"; } catch { /* sandboxed */ }
   setTheme(saved);
+})();
+
+/* ───────────────────────── access :: synthetic session ─────────────────────────
+   There is no account, no password check and no request here. The form exists so the
+   screen matches the design brief; submitting it flips a local flag and says so plainly. */
+
+(function wireAccess() {
+  const form = $("#acc-form");
+  if (!form) return;
+  const session = $("#acc-session");
+  const status = $("#acc-status");
+  const reset = $("#acc-reset");
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    // nothing is read, checked or sent — the inputs are not even inspected
+    form.hidden = true;
+    session.hidden = false;
+    if (status) status.textContent = "";
+    session.querySelector("#acc-console")?.focus();
+  });
+
+  reset?.addEventListener("click", () => {
+    session.hidden = true;
+    form.hidden = false;
+    $("#acc-email")?.focus();
+  });
+
+  $("#acc-console")?.addEventListener("click", () => setView("console"));
 })();
