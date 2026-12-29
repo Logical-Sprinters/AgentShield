@@ -4462,3 +4462,46 @@ body[data-view="gallery"] .gallery, body[data-view="gallery"] .gal-panel { width
   .honesty-bar { line-height: 1.35 !important; padding: 5px 10px !important; }
   .honesty-bar .known-limits { flex: 0 0 auto !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   57 · SCROLL, FOR REAL
+   ----------------------------------------------------------------------
+   `overflow-y:auto` on <html> is the trap: it turns <html> into a scroll
+   container whose own height is its content, so it never overflows and the
+   viewport has nothing to scroll — wheel and scrollBy both do nothing. The
+   document scrolls only while neither <html> nor <body> declares overflow in
+   the block direction. Horizontal is handled at the source (the page fits at
+   every width we test), so nothing needs clipping here.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html, body {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  overflow-x: clip;          /* no sideways page on a stray wide child; still no scroll trap */
+  overscroll-behavior-y: auto;
+}
+
+/* ── 58 · the sticky columns paint above what scrolls under them ──────────── */
+@media (min-width: 1101px) {
+  .rail, .inspector { z-index: 3; background: var(--surface); }
+}
+#audit, .audit { position: relative; z-index: 1; }
+
+/* the receipt column follows the stage on desktop (it had top/max-height but no position) */
+@media (min-width: 1101px) {
+  #inspector, .inspector {
+    position: sticky; top: 112px;
+    max-height: calc(100dvh - 128px);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .inspector .insp-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (min-width: 1101px) { .inspector { position: sticky !important; } }
+@media (max-width: 1100px) { .inspector { position: static !important; } }
+
+/* the rail's scroll region ends on air, not on a sliced row */
+.rail-list { padding-bottom: 12px; scroll-padding-block: 6px 12px; }
+.rail-list .scn:last-child { margin-bottom: 4px; }

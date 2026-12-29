@@ -321,8 +321,14 @@ four nearly identical ones; the chrome teal is back on the design system's `#1FB
 
 Gates after all of it:
 
+A second pass found the real stop: `overflow-y:auto` on `<html>` makes `<html>` its own scroll
+container with a content height, so it never overflows and the viewport has nothing to scroll —
+wheel, `scrollBy` and keyboard all dead while `scrollTo` appeared to work. Neither element declares
+overflow in the block direction now; horizontal is handled at source. Both columns are pinned
+(`.rail` and `#inspector` were `position: static !important`, so the receipt used to scroll away mid-run).
+
 ```
-make test            54 passed in 78.47s
+make test            54 passed in 79.78s
 audit_ui --spawn     exit 0 · 40 checks · all checks passed
   contrast ledger 4.53 across the four views · broadside 4.16–5.03
   focus rings 5.03–6.38 · small_text=0
