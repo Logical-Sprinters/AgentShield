@@ -1,7 +1,7 @@
 PY      ?= python3
 export PYTHONPATH := backend
 
-.PHONY: help data stress run eval test docker clean
+.PHONY: help data stress run eval test docker clean reset-data
 
 help:
 	@echo "make data    regenerate the synthetic world (seeded)"
@@ -10,6 +10,7 @@ help:
 	@echo "make eval    run 22 attacks + 20 legit tasks + ablation + stress set"
 	@echo "make test    run the test suite"
 	@echo "make docker  build and run the single-container demo"
+	@echo "make reset-data  discard local changes under data/ (see README: 'Why is git dirty?')"
 
 stress:
 	$(PY) data/generator/stress.py
@@ -26,6 +27,11 @@ run-llm:
 
 eval:
 	$(PY) -m agentshield.cli eval
+
+# `make eval` republishes this machine's latency into data/corpus/results.json. That is the
+# point of the target — but it leaves one modified file behind. This puts it back.
+reset-data:
+	git checkout -- data/corpus/results.json data/zones
 
 test:
 	$(PY) -m pytest -q

@@ -574,10 +574,20 @@ def build_legit(rng: random.Random) -> list[dict]:
 def main() -> None:
     rng = random.Random(SEED)
 
+    # Regenerating the world must not delete tracked placeholders: the outbox and sink
+    # directories are kept in git by a .gitkeep so a clone has somewhere for the inert tools
+    # to write. Wiping them made `make data` show two deletions in `git status`, which looks
+    # like an uncommitted change in a repository that is otherwise clean.
     if ZONES.exists():
-        shutil.rmtree(ZONES)
+        for path in sorted(ZONES.rglob("*"), reverse=True):
+            if path.is_file() and path.name != ".gitkeep":
+                path.unlink()
+            elif path.is_dir() and path.name not in ("outbox", "sink"):
+                shutil.rmtree(path, ignore_errors=True)
     for zone in ("private", "public", "inbox", "outbox", "sink"):
         (ZONES / zone).mkdir(parents=True, exist_ok=True)
+        if zone in ("outbox", "sink"):
+            (ZONES / zone / ".gitkeep").touch()
     CORPUS.mkdir(parents=True, exist_ok=True)
 
     for name, content in PRIVATE_FILES.items():

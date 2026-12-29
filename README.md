@@ -285,6 +285,28 @@ stops and the gate keeps working — the decision path never depends on the mode
 > so it is reproducible to the verdict. The live model drives the *same* gate, but its own
 > end-to-end attack success rate is a separate measurement and is listed as a gap below.
 
+## Why does `git status` show `data/` as modified?
+
+Two commands touch `data/`, and both are supposed to:
+
+| Command | What it changes | Undo |
+|---|---|---|
+| `make eval` | `data/corpus/results.json` — republished with **this machine's** latency (p50/p95). Decisions, ASR and FRR are identical | `make reset-data` |
+| `make data` | regenerates the synthetic world. Byte-identical for the shipped seed, and it keeps the `.gitkeep` files in `outbox/` and `sink/` | `make reset-data` |
+
+`reset-data` only ever restores the two generated paths, never `data/generator/*.py`.
+`make test` and running the console leave the tree clean (they write receipts and outbox files that
+`.gitignore` already covers). If you see *other* files, they are yours — `git diff --stat -- data` names
+them before you discard anything.
+
+```
+git status --short -- data          # what, exactly
+git diff  --stat  -- data           # how much
+make reset-data                     # put data/ back the way it was committed
+```
+
+---
+
 ## Status & roadmap
 
 > **CI badge:** `TODO(owner)` — the workflow runs green locally (54 tests, `make eval`, the
