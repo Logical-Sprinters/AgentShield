@@ -1,6 +1,6 @@
 # STATUS — what is built, what is not
 
-As of **7 Dec 2026**. Every line below is checkable in the repo; nothing here is a promise.
+As of **29 Dec 2026**. Every line below is checkable in the repo; nothing here is a promise.
 
 Legend: ✅ done · 🟡 built but one external step remains · ❌ not started
 
@@ -55,7 +55,15 @@ Legend: ✅ done · 🟡 built but one external step remains · ❌ not started
 3. **One live-key run (P0)** — optional. The gate does not depend on it; the PS's "multi-tool agent" sentence does.
 4. **Deploy (P4)** — one command, whenever you want it.
 5. **P5 video (3–5 min)** — the big one. Everything it needs to show already works.
-6. **P6 submit** — form, links, zip, before 30 Dec 9 PM.
+6. **P6 submit** — form, links, zip, before the portal closes.
+
+### Deadlines: internal vs official
+
+| What | When | Status |
+|---|---|---|
+| Internal freeze (code, docs, zip) | 30 Dec 2026, 9:00 PM IST | our own target, not a portal rule |
+| Official portal deadline | `TODO(verify on Unstop)` | the hackathon listing says 31 Dec 2026, 11:59 PM IST; re-check the Unstop page before submitting |
+| Video length / format | `TODO(verify on Unstop)` | the brief asks for 3–5 minutes; confirm the upload field's constraints |
 
 ## Numbers to quote (all measured, all reproducible)
 

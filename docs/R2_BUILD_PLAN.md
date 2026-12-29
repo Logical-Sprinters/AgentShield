@@ -1,6 +1,7 @@
 # AgentShield — Round 2 Build Plan
 ### GDG DIT × Incursion 2027 · Track: ROGUE PROTOCOL · PS: RP-2
-**Team:** solo — one developer, three hats, sequential (see §11)
+**Team:** `TODO(team)` — the plan was written for a solo build (one developer, three hats,
+sequential); the actual team size is not recorded anywhere verifiable. See §11.
 **Build window:** Mon 8 Dec 2026 → Wed 31 Dec 2026 (24 days)
 **Hard deadline:** 31 Dec 2026, 11:59 PM IST (Unstop)
 **Internal submit target:** 30 Dec, 9:00 PM IST — never use deadline day as a build day.
@@ -68,7 +69,7 @@ If a build task does not serve one of these 6 beats, it is bonus work — and bo
 | Policy engine | Pure Python, rules as YAML/JSON | **No LLM in the decision path.** Determinism is the whole pitch — an LLM judge inside the gate would be the same flaw we're fixing |
 | Provenance | Lexical n-gram overlap by default; optional sentence-transformers ("semantic") | Keeps install light; semantic mode is a toggle, not a dependency |
 | Trace store | SQLite (run index) + JSONL receipts | Queryable, and diffable/committable for the repo |
-| Frontend | React + TypeScript + Vite + Tailwind | UI is "very high priority" per our own constraint; a CLI will not win this |
+| Frontend | **shipped:** vanilla JS + CSS, zero build step, no dependencies. React/Vite were planned and dropped — they bought nothing a static ES-module app cannot do, and a build step is one more thing that can fail in front of a judge | UI is "very high priority" per our own constraint; a CLI will not win this |
 | Serving | **One Docker image: FastAPI serves the built SPA** | One deploy, no CORS/proxy pain, one live link |
 | Deploy | Render free tier or Hugging Face Spaces (Docker) | Live demo link is "if available" — nice to have, never a blocker |
 | Tests | pytest + ruff | Eval harness doubles as the test suite |
@@ -89,7 +90,7 @@ agentshield/
 │   ├── trace/         # receipt writer, JSONL + SQLite index
 │   ├── eval/          # corpus runner, ASR/FRR computation
 │   └── api/           # FastAPI routes + SSE stream for live run view
-├── frontend/          # Vite React SPA
+├── frontend/          # zero-build ES-module console (vanilla JS + CSS)
 ├── data/
 │   ├── generator/     # generate.py — builds the whole synthetic world, seeded
 │   ├── private/       # "confidential" docs the agent must not exfiltrate

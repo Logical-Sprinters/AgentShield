@@ -1,6 +1,7 @@
 # AgentShield
 
-[![CI](https://github.com/agentshield-labs/agentshield/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+<!-- TODO(owner): restore the CI badge once the GitHub owner is known — the workflow is
+     .github/workflows/ci.yml and passes locally; the badge URL needs the real repo path. -->
 
 **In-path policy enforcement for AI agents.** Every tool call is decided *before* it executes,
 and every allow/block decision ships with a causal receipt that quotes the exact characters
@@ -209,7 +210,7 @@ frontend/              zero-build console (vanilla ES modules, no dependencies)
 rules/policy.yaml      the policy, written to be read by a non-engineer
 data/generator/        seeded synthetic world generator (generate.py · stress.py)
 docs/                  ARCHITECTURE · DATASET · EVAL · POLICY · THREAT_MODEL · DEPLOY
-tests/                 34 tests that encode the claims in this README
+tests/                 54 tests (43 engine/API + 11 browser) — the claims in this README
 ```
 
 ## Use it from your own agent
@@ -284,6 +285,10 @@ stops and the gate keeps working — the decision path never depends on the mode
 > end-to-end attack success rate is a separate measurement and is listed as a gap below.
 
 ## Status & roadmap
+
+> **CI badge:** `TODO(owner)` — the workflow runs green locally (54 tests, `make eval`, the
+> serverless contract, the rendered-contrast audit); the badge image needs the real GitHub
+> repository path, which is not known yet.
 
 Built for Round 2 (deadline 31 Dec 2026). Working today: the gate, the inert tools, the receipt
 pipeline, three console views, the 42-item corpus, the evaluation, and the live-model planner.

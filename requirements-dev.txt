@@ -1,0 +1,3 @@
+# Developer / CI only — the app runs without these.
+pytest>=8.0
+playwright>=1.44
