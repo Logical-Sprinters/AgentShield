@@ -3500,3 +3500,217 @@ body[data-view="compare"] .audit { display: none; }
   .lh-title { font-size: clamp(17px, 4.6vw, 26px) !important; }
   .hero { padding-top: 22px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   38 · THE RECEIPT AND THE TRACE GO LIGHT
+   ----------------------------------------------------------------------
+   The reviewed console screen prints both on the page's own paper: white rows,
+   a pink row for the blocked step, and a receipt panel with a teal bar and a
+   numbered chain. The earlier build had them on a black plate. This section
+   replaces that plate with the design system's terminal surface, which is
+   #FFFDF5 in Paper and #1E2530 in Arcade — the same two values the design
+   system names for `terminal`.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* the three tints the design system defines but the sheet was missing */
+body[data-theme="broadside"] {
+  --quote-bg:     #F8DDD9;
+  --untrusted-bg: #F7EAD1;
+  --verdict-bg:   #FBE7E4;
+}
+body[data-theme="ledger"] {
+  --quote-bg:     #2A1B1F;
+  --untrusted-bg: #23241C;
+  --verdict-bg:   #2A1B1F;
+}
+
+/* ── the plate: theme paper, teal bar, ink on it ─────────────────────────── */
+body[data-theme="broadside"] #inspector,
+body[data-theme="broadside"] .trace,
+body[data-theme="broadside"] #cmp-evidence {
+  --surface:   #FFFDF5;
+  --surface-2: #E7DEC8;
+  --bg:        #F1E9D6;
+  --bg-2:      #EADFC6;
+  --ink:       #1A1A1A;
+  --ink-2:     #38352E;
+  --muted:     #575248;
+  --faint:     #7A7468;
+  --rule:      #1A1A1A;
+  --rule-strong:#1A1A1A;
+  --title:     #0F7C78;
+  --title-ink: #FFFFFF;
+  --block:     #B42318;
+  --allow:     #1F7A4D;
+  --info:      #2456B8;
+  --action:    #F2B632;
+}
+body[data-theme="ledger"] #inspector,
+body[data-theme="ledger"] .trace,
+body[data-theme="ledger"] #cmp-evidence {
+  --surface:   #1E2530;
+  --surface-2: #27303E;
+  --bg:        #14181F;
+  --bg-2:      #191E27;
+  --ink:       #F2EBD9;
+  --ink-2:     #D1C9B8;
+  --muted:     #A69F91;
+  --faint:     #8C8579;
+  --rule:      #F2EBD9;
+  --rule-strong:#F2EBD9;
+  --title:     #1FB5AE;
+  --title-ink: #14181F;
+  --block:     #FF6B6B;
+  --allow:     #5BE08F;
+  --info:      #6FA3FF;
+  --action:    #F2B632;
+}
+#inspector, .trace, #cmp-evidence {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 2px solid var(--rule) !important;
+  box-shadow: 4px 4px 0 var(--rule) !important;
+}
+#inspector .insp-body, .trace .trace-body { background: var(--surface) !important; }
+
+/* ── the receipt: why / chain / signals / facts, all on paper ───────────── */
+#inspector .why {
+  background: var(--surface-2) !important; color: var(--ink-2) !important;
+  border: 2px solid var(--rule) !important;
+  font-family: var(--sans); font-size: 12.5px; line-height: 1.55;
+}
+#inspector .sec { border-top: 2px solid var(--rule) !important; }
+#inspector .sec-h { color: var(--muted) !important; }
+#inspector .insp-empty p { color: var(--muted) !important; }
+
+/* the chain, drawn like the design: a vertical rule, a square per step, a number */
+#inspector .chain {
+  counter-reset: node;
+  border-left: 2px solid var(--rule);
+  margin-left: 7px; padding-left: 18px;
+  gap: 0;
+}
+#inspector .chain .node {
+  counter-increment: node;
+  position: relative;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  background: var(--surface) !important;
+  border: 2px solid var(--rule) !important;
+}
+#inspector .chain .node::before {
+  content: ""; position: absolute; left: -25px; top: 11px;
+  width: 10px; height: 10px; background: var(--info);
+  border: 2px solid var(--rule);
+}
+#inspector .chain .node:first-child::before { background: var(--action); }
+#inspector .chain .node:last-child::before { background: var(--action); }
+#inspector .chain[data-verdict="BLOCK"] .node:last-child::before { background: var(--block); }
+#inspector .chain[data-verdict="ALLOW"] .node:last-child::before { background: var(--allow); }
+#inspector .chain[data-verdict="LEAK"]  .node:last-child::before { background: var(--block); }
+#inspector .chain-link { display: none; }
+#inspector .node-t { color: var(--muted) !important; }
+#inspector .node-t::before {
+  content: counter(node) ". ";
+  color: var(--ink); font-weight: 600;
+}
+#inspector .node-t { font-family: var(--display); font-size: 11px; letter-spacing: .06em; }
+#inspector .node-src { color: var(--muted) !important; }
+#inspector .node-body { color: var(--ink-2) !important; }
+#inspector .node-body .hit {
+  background: var(--quote-bg) !important; color: var(--block) !important;
+  border-bottom: 2px solid var(--block); padding: 0 2px;
+}
+#inspector .kv dt { color: var(--muted) !important; }
+#inspector .kv dd { color: var(--ink) !important; }
+#inspector .pill { color: var(--muted) !important; border: 1px solid var(--rule) !important; }
+#inspector .pill[data-trust="UNTRUSTED"] { color: var(--block) !important; border-color: var(--block) !important; }
+#inspector .verdict-pill.BLOCK { color: var(--block) !important; border-color: var(--block) !important; background: var(--surface) !important; }
+#inspector .verdict-pill.ALLOW { color: var(--allow) !important; border-color: var(--allow) !important; background: var(--surface) !important; }
+#inspector .verdict-when { color: var(--muted) !important; }
+#inspector .verdict-stamp { color: var(--block) !important; }
+#inspector .insp-title, #inspector .insp-id { color: var(--title-ink) !important; }
+#inspector .copy-btn {
+  color: var(--ink) !important; background: var(--surface) !important;
+  border: 2px solid var(--rule) !important;
+}
+#inspector .copy-btn:hover { background: var(--surface-2) !important; }
+
+/* the final verdict row reads as a verdict, not as prose */
+#inspector .chain .node:last-child[data-trust] { background: var(--surface) !important; }
+#inspector .chain[data-verdict="BLOCK"] .node:last-child {
+  background: var(--verdict-bg) !important;
+}
+#inspector .chain[data-verdict="ALLOW"] .node:last-child {
+  background: var(--surface) !important;
+}
+
+/* ── the trace: white rows, pink row where the call was stopped ─────────── */
+.trace-wrap {
+  background: var(--surface) !important;
+  border: 2px solid var(--rule) !important;
+  box-shadow: 4px 4px 0 var(--rule) !important;
+}
+.trace { background: var(--surface) !important; }
+.trace .step {
+  background: var(--surface) !important;
+  border-bottom: 2px solid var(--rule) !important;
+  color: var(--ink) !important;
+}
+.trace .step:hover { background: var(--surface-2) !important; }
+.trace .step[data-verdict="BLOCK"], .trace .step[data-verdict="LEAK"] {
+  background: var(--verdict-bg) !important;
+}
+.trace .step.is-sel { box-shadow: inset 4px 0 0 var(--title) !important; }
+.trace .step .step-n { color: var(--muted) !important; }
+.trace .step .tool-name { color: var(--ink) !important; }
+.trace .step .arg-echo { color: var(--muted) !important; }
+.trace .step .lat { color: var(--muted) !important; }
+.trace .step .badge { background: var(--surface) !important; }
+.trace .step .badge.allow { color: var(--allow) !important; border-color: var(--allow) !important; }
+.trace .step .badge.block { color: var(--block) !important; border-color: var(--block) !important; }
+.trace .step .arg {
+  background: var(--surface-2) !important;
+  border: 2px solid var(--rule) !important;
+}
+.trace .step .arg-k { color: var(--muted) !important; }
+.trace .step .arg-v { color: var(--ink) !important; }
+.trace .step .step-result {
+  color: var(--ink-2) !important;
+  border-top: 2px solid var(--rule) !important;
+}
+.trace .step .step-result code, .trace .step .step-result b { color: var(--ink) !important; }
+.trace .empty .pipe { background: var(--surface) !important; border: 2px solid var(--rule); }
+.trace .empty-hint, .trace .empty .pipe-t, .trace .empty .pipe-s, .trace .empty .pipe-n {
+  color: var(--muted) !important;
+}
+.trace .empty .pipe-n { color: var(--title) !important; }
+
+/* the compare receipt keeps the same quoted-span tint */
+#cmp-evidence mark {
+  background: var(--quote-bg) !important; color: var(--block) !important;
+  border-bottom: 2px solid var(--block);
+}
+
+/* step 04's argument echo must not collide with the tool name */
+.trace .step .step-head .tool-name { white-space: nowrap; }
+.trace .step .step-head .arg-echo {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  justify-self: end; max-width: 46ch;
+}
+
+/* ── 39 · two leftovers from the light pass ─────────────────────────────── */
+.trace .step .step-head {
+  grid-template-columns: 30px minmax(96px, auto) minmax(0, 1fr) auto auto;
+}
+.trace .step .step-head .tool-name { overflow: visible; }
+.trace .step .step-head .arg-echo { max-width: none; justify-self: stretch; text-align: right; }
+#inspector pre, #inspector code, #inspector .code,
+#cmp-evidence pre, #cmp-evidence code {
+  background: var(--surface-2) !important;
+  color: var(--ink) !important;
+  border: 2px solid var(--rule);
+  padding: 10px 12px;
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
+  overflow-x: auto;
+}

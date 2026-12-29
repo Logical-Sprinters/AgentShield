@@ -18,7 +18,7 @@ one inverted, and **Access** is new; Overview opens with the logo tile, version 
 headline, an **execution pipeline** card beside it, the sample replay as a full-width panel with
 a verdict chip on the blocked row, and the four numbers as one bordered row; Console is three
 panels — a titled Scenarios rail, a stage whose header now carries the policy chip and the run
-buttons, and the causal receipt — with the trace rows rebuilt; Compare leads with a title,
+buttons, and the causal receipt, with the trace rows rebuilt; Compare leads with a title,
 description, seed line and the two run buttons, puts the divergence card **between** the columns,
 and prints the causal receipt as a light panel underneath; Gallery is a real **table** (id, title,
 technique, lang, outcome, blocking rule) rendered from `/api/matrix`, replacing the card grid;
@@ -83,8 +83,10 @@ correction passes, each one a finding from a render or from the audit:
 | 33 | legend dots; outcome column width |
 | 34 | pipeline card height; the blocked row chip stays red |
 | 35 | mobile chrome: separator, honesty strip wrap, tab strip |
-| 36 | console polish: rail item grid, compact run button, the receipt as one dark plate with light ink |
+| 36 | console polish: rail item grid, compact run button |
 | 37 | last console details: run-button width, receipt head wrapping |
+| 38 | **the receipt and the trace go light** — the design system's `terminal` surface (#FFFDF5 Paper / #1E2530 Arcade), a numbered chain with square markers, the blocked step row in `verdict-bg`, the quoted span in `quote-bg` |
+| 39 | leftovers: step-head columns so a long argument echo cannot overlap the tool name; `<pre>` blocks inside the receipt on `surface-2` |
 
 ### `docs/screenshots/` — 20 files, re-captured
 
@@ -212,9 +214,11 @@ Kept deliberately, each for a reason:
    placeholder read "not available" — we have the measurement, so inventing a blank would be worse.
 4. **The corpus-audit panel stays** on the Console view below the receipt. It is not in the
    reviewed screens, but it is where the "what this does not catch" evidence lives.
-5. **The receipt on Console is a dark plate** in both palettes. The reviewed console screen shows
-   it light; the design system text says receipts render on `--terminal`, and the dark plate reads
-   as terminal output. Everything on it is 11 px or larger and audited at ≥ 4.9:1.
+5. ~~The receipt on Console is a dark plate~~ — **fixed on request.** The receipt and the trace now
+   use the design system's `terminal` surface, which is `#FFFDF5` in Paper and `#1E2530` in
+   Arcade, so the console matches the reviewed screen row for row: white step rows, a pink row
+   where the call was stopped, and a receipt whose chain numbers its steps 1–3 with a square
+   marker each, the quoted span tinted `#F8DDD9`, and the verdict box tinted `#FBE7E4`.
 6. **Access is in the tab strip, not behind it** — the design shows it as a fifth tab, so it is a
    fifth tab, reachable with `5`.
 
@@ -228,8 +232,7 @@ Kept deliberately, each for a reason:
   `color-mix()` (two rules, the dark receipt plate) need a modern engine.
 - `TODO(access-a11y)` — the Access form is labelled and keyboard reachable, but it has not been
   through a screen reader pass.
-- `TODO(receipt-light)` — if the light receipt from the reviewed console screen is wanted after
-  all, §36 of `styles.css` is the block to invert.
+- `TODO(receipt-light)` — **done** in §38; kept here so the history of the decision is visible.
 
 ---
 
@@ -238,8 +241,9 @@ Kept deliberately, each for a reason:
 1. **The gallery table is dense.** Six columns at 1440, four at 1240, two at 760. The blocking-rule
    column wraps on the longest name (`R2_no_sensitive_to_external`); it never overflows, but at
    1024 px the row is tight.
-2. **The receipt plate is dark in Paper**, next to light panels. It is intentional and it is the
-   design system's rule for receipts, but on a projector it is the darkest thing on a bright page.
+2. **The receipt is now light in Paper**, which is what the reviewed screen shows. The cost is
+   that it no longer reads as "terminal output" from across a room; the teal bar and the numbered
+   chain carry that job instead.
 3. **Silkscreen at 20–26 px on mobile headlines** is legible but heavy; the hero is seven lines at
    390 px.
 4. **`:has()` on the compare grid** — if a browser without support opens the page, the divergence
