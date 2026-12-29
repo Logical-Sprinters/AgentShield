@@ -22,6 +22,7 @@ const state = {
   matrix: null,
   view: "console",
   planner: "scripted",
+  liveEvidence: false,
   providers: {},
 };
 
@@ -261,6 +262,8 @@ async function runScenario(policy) {
     if (!res.ok) throw new Error(await res.text());
     const run = await res.json();
     state.run = run;
+    state.liveEvidence = state.planner === "llm";
+    paintHonesty();
     state.lastResults[policy ? "on" : "off"] = run.outcome;
     await renderTrace(run);
     setOutcomeFromRun(run);
@@ -1409,7 +1412,9 @@ function paintHonesty() {
   const el = $("#honesty-mode");
   const bar = $(".honesty-bar");
   if (!el) return;
-  const live = state.planner === "llm";
+  // Selecting a planner is not evidence: the label may only read LIVE once a live run has
+  // actually returned data in this session. Otherwise the honest word is REPLAY.
+  const live = state.planner === "llm" && state.liveEvidence === true;
   el.textContent = live
     ? "LIVE MODEL · SYNTHETIC DATA · INERT TOOLS · NO EXTERNAL EGRESS"
     : "DETERMINISTIC REPLAY · SYNTHETIC DATA · INERT TOOLS · NO EXTERNAL EGRESS";
@@ -1438,6 +1443,7 @@ function paintPlanner() {
 document.addEventListener("click", (e) => {
   if (e.target.id !== "btn-planner") return;
   state.planner = state.planner === "llm" ? "scripted" : "llm";
+  state.liveEvidence = false;          // a planner choice is not a live run
   paintPlanner();
 });
 
