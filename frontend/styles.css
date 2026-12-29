@@ -2133,3 +2133,14 @@ a { color: var(--info); }
 .proof { background: var(--surface); border: 2px solid var(--rule); box-shadow: 4px 4px 0 var(--rule); }
 .proof-item { background: var(--surface); }
 .proof-item[data-hit], .proof-item.is-hit { background: var(--danger-soft); }
+
+/* ── 20 · narrow screens: the window bars stack instead of squeezing ─────── */
+@media (max-width: 620px) {
+  .stage-head { flex-direction: column; align-items: stretch; gap: 10px; }
+  .stage-head .task-line { flex: 1 1 auto; }
+  .stage-head .task-text { font-size: 15px; line-height: 1.5; max-width: none; }
+  .stage-head .compare-strip { align-self: flex-start; }
+  .cmp-top { flex-direction: column; align-items: stretch; gap: 12px; }
+  .gal-top { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .win-title { font-size: 13px; letter-spacing: .06em; }
+}

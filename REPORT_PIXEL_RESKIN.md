@@ -78,6 +78,7 @@ specification's value exactly, including `--allow #1F7A4D`.
 | 17 clearance | the same eight bars, `padding-right: 70px !important` |
 | 18 legend | `.dot`, `.dot.leak/.blocked`, `.dot.clean`, `.gal-legend` |
 | 19 panels under colour | `.lh-stats`, `.lh-stats > *`, `.proof`, `.proof-item`, `.ticker` |
+| 20 narrow screens | `@media (max-width: 620px)`: `.stage-head`, `.stage-head .task-line`, `.task-text`, `.compare-strip`, `.cmp-top`, `.gal-top`, `.win-title` — the window bars stack instead of squeezing the task text to one word per line |
 
 ### 2.2 `frontend/index.html` (+7 lines)
 
