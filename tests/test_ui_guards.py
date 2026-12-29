@@ -221,9 +221,19 @@ def test_guided_proof_is_idempotent(browser, server):
 # ── §4 · console baseline slot ───────────────────────────────────────────────
 
 def test_console_baseline_slot_is_populated_on_first_load(page):
+    """The slot must fill itself, not wait for the user -- but "when" is not the guard.
+
+    A fixed 1200 ms sleep was measuring this machine, not the app: with a cold server and a
+    page that has to bootstrap the baseline, the strip sometimes appeared at 1.3 s. The
+    failure being guarded is a deadlock between the first /api/run and the matrix fetch, so
+    wait for the content with a real deadline and assert the same thing about it.
+    """
     page.click('.view-btn[data-view="console"]')
-    page.wait_for_timeout(1200)
-    assert page.is_visible("#compare-strip")
+    page.wait_for_selector("#compare-strip", state="visible", timeout=15000)
+    page.wait_for_function(
+        "() => /LEAK/.test(document.querySelector('#compare-strip').textContent)",
+        timeout=15000,
+    )
     text = page.inner_text("#compare-strip")
     assert "—" not in text.replace("BASELINE", "").replace("DEFENDED", ""), text
     assert "LEAK" in text and "BLOCKED" in text

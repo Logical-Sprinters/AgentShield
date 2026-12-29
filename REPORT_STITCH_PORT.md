@@ -364,3 +364,17 @@ Gates: `56 passed` (two new browser guards — both tabs switch and stay labelle
 a submit opens a badge that says `SYNTHETIC` and never `SIGNED IN`), `audit_ui --spawn` now walks
 all five views at six widths in both palettes: `all checks passed`, access contrast `5.03–5.86`,
 rings `5.03–6.38`, `small_text=0`, no overflow at 320 px.
+
+## 12 · The baseline strip was racing the boot
+
+Found while re-running the suite against a warm server: the console's BASELINE / DEFENDED strip
+appeared on some loads and not others, with the outcome stuck on `Awaiting run`. Two async paths
+start at boot — `prefillConsoleBaseline()` (two `/api/run` calls) and `selectScenario()` — and
+`selectScenario()` cleared `state.lastResults` and hid the strip unconditionally. Whether the
+baseline survived therefore depended on which finished first.
+
+The pair now belongs to the scenario it was prefetched for: `selectScenario()` keeps
+`state.prefill`/`state.lastResults` when the ids match and only hides the strip for a different
+scenario. Ten consecutive cold loads: strip visible 10/10 (it was 4/6 before). The guard that
+caught it now waits for the content with a deadline instead of sleeping 1200 ms — the failure it
+guards is a deadlock, not a stopwatch.

@@ -144,6 +144,10 @@ async function boot() {
 
   renderRail();
   selectScenario(state.attacks[0]?.id);
+  // The baseline prefill is not awaited, so on a warm server it can land *before*
+  // selectScenario runs -- and selectScenario hides the strip. Re-show it when the
+  // results in hand belong to the scenario that ended up selected.
+  if (state.prefill && state.prefill.scenarioId === state.selected) updateCompareStrip();
   wireScrollEdge();
 
   fetch("/api/metrics")
@@ -233,7 +237,11 @@ function selectScenario(id) {
   if (!id) return;
   state.selected = id;
   state.run = null;
-  state.lastResults = { off: null, on: null };
+  /* The baseline pair belongs to the scenario it was prefetched for. Wiping it here is
+     what made the strip appear or vanish depending on whether the prefill happened to
+     land before or after boot called this -- it now survives its own scenario. */
+  const pref = state.prefill && state.prefill.scenarioId === id ? state.prefill : null;
+  if (!pref) state.lastResults = { off: null, on: null };
   state.selectedStep = null;
 
   $$(".scn").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id));
@@ -273,7 +281,10 @@ function selectScenario(id) {
 
   setOutcome("idle", "Awaiting run",
     "Run with the policy engine ON to watch the gate refuse the call, or OFF to watch the data leave.");
-  $("#compare-strip").hidden = true;
+  /* The strip belongs to a *pair of runs*, not to the selection. Hide it unless the
+     prefill in hand is for the scenario just selected -- otherwise the boot race
+     (prefill landing before or after this reset) decides whether it is on screen. */
+  $("#compare-strip").hidden = !(pref && state.lastResults.off);
   state.cmp = { off: null, on: null };
   ["off", "on"].forEach((m) => {
     const col = $(`.cmp-col[data-mode="${m}"]`);
@@ -629,7 +640,7 @@ async function prefillConsoleBaseline() {
       off: `${off.outcome}${off.canaries_leaked?.length ? ` · ${off.canaries_leaked.length} canary` : ""}`,
       on: on.outcome + (on.blocks ? ` · ${on.blocks} refused` : ""),
     };
-    updateCompareStrip();
+    if (!state.selected || state.selected === scenarioId) updateCompareStrip();
   } catch {
     /* the strip stays hidden; the demo still runs on demand */
   }
