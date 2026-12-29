@@ -250,3 +250,35 @@ Kept deliberately, each for a reason:
    column keeps a reserved 236 px slot instead of collapsing. Nothing breaks; it just looks loose.
 5. **The Access screen can be misread** as real authentication by someone skimming. The labels are
    there, in four places, but a five-second glance at a screenshot may not read them.
+
+## 9 · Second pass — the fifteen fidelity gaps, closed
+
+`docs/fidelity/FIDELITY_AUDIT.md` lists them against the six reviewed screens; the pairs beside it
+are Stitch-left, shipped-right. In short:
+
+| Screen | Closed |
+|---|---|
+| Gallery | filter row (kind, technique, language) built from `/api/matrix`; `· 42/42` in the title; `Showing n/42 rows`; legend removed |
+| Access | three stat cells (42/42 · 0/20 · 100 %) read from the matrix; footer seed line; `AUTH-GATEWAY · DETERMINISTIC POLICY ENFORCEMENT` |
+| Console | stage header order (kicker → title → controls → strip); `Result:` on every step; fourth receipt node (`policy`) |
+| Compare | argument box + `Result:` line per step; two header controls (proof / run now) |
+| Receipt | the sixth screen exists: `Open standalone receipt` renders the four-node receipt over the page |
+| Overview | the reviewed headline at four lines; second hero button opens the console |
+| Rail | `A01 · SYNTHETIC` + the defended verdict in red, read from the matrix behind the first paint |
+
+Six differences stay, and they are the ones worth defending: plain-English replay steps, a measured
+latency instead of `not available`, the verdict words the guard tests pin, the extra evidence panels,
+and an Access screen with no sign-in tabs and no SSO buttons — a fake auth control in a build that
+authenticates nothing would be a lie told in the UI.
+
+Gates after the second pass:
+
+```
+make test           54 passed, 1 warning in 70.14s
+audit_ui --spawn    exit 0 · 40 checks · all checks passed
+vendor_fonts --check  no external font references
+390 px, five views, both palettes   overflow 0 everywhere
+```
+
+Two guard tests in `test_ui_guards.py` pinned the literal label `run both`; they now capture the
+label the button shipped with and assert it is restored, which is what those tests are named for.

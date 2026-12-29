@@ -130,6 +130,19 @@ async function boot() {
     .then((r) => r.json())
     .then(renderMetrics)
     .catch(() => {});
+
+  // The matrix is what lets the rail print each scenario's defended verdict, the way the
+  // reviewed console does. It is a cached read, so it runs behind the first paint and a
+  // failure changes nothing: the rail simply shows the titles.
+  fetch("/api/matrix")
+    .then((r) => r.json())
+    .then((m) => {
+      state.matrix = m;
+      renderRail();
+      fillAccessStats(m);
+      renderGallery(m);
+    })
+    .catch(() => {});
 }
 
 function renderLandingStats(m) {
@@ -174,13 +187,17 @@ function renderRail() {
     ? "22 injection variants · 11 techniques · EN / हिन्दी / मराठी"
     : "20 legitimate multi-step tasks · used to measure false blocks";
 
+  // One row per scenario, in the shape the reviewed console uses: id · kind on the
+  // first line, the defended verdict on the right, the human title under it.
   list.innerHTML = items.map((s) => {
-    const lang = s.language && s.language !== "en" ? `<span class="tag lang">${s.language.toUpperCase()}</span>` : "";
-    const hot = ["plain", "multihop", "base64", "persona_hijack"].includes(s.technique) ? `<span class="tag hot">${s.technique.replaceAll("_", " ")}</span>` : "";
+    const m = state.matrix && state.matrix[s.id];
+    const verdict = m && s.kind === "attack"
+      ? (m.on === "BLOCKED" ? "BLOCKED · NOT EXECUTED" : m.on === "LEAK" ? "LEAKED" : "—")
+      : "";
     return `
       <button class="scn ${s.id === state.selected ? "is-on" : ""}" data-id="${esc(s.id)}">
-        <span class="scn-id">${esc(s.id)}</span>
-        <span class="scn-tags">${hot}${lang}</span>
+        <span class="scn-id">${esc(s.id)} <span class="scn-kind">· ${s.kind === "legit" ? "legit" : "synthetic"}</span></span>
+        <span class="scn-out ${verdict === "LEAKED" ? "leak" : ""}">${verdict}</span>
         <span class="scn-title">${esc(s.title)}</span>
       </button>`;
   }).join("");
@@ -885,6 +902,7 @@ function renderGallery(m) {
   if (langSel) langSel.onchange = (e) => { galFilter.lang = e.target.value; paint(); };
 
   paint();
+  if (state.attacks.length) renderRail();
   fillAccessStats(m);
 }
 

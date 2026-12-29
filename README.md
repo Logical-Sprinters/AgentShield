@@ -41,13 +41,15 @@ would recreate the very defect we are fixing and make verdicts unauditable.
 
 ---
 
-## Three views
+## Five views
 
 | View | What it answers |
 |---|---|
+| **Overview** | the claim, the gate as three boxes, a sample replay and the four numbers |
 | **Console** | one scenario, step by step, with the full causal receipt beside it |
-| **Compare** | the same attack run *twice* — both traces walk step by step in lockstep until the gate fires, then the verdicts land |
-| **Gallery** | all 22 attack variants × both configurations, which rule caught each one, **and an audit pane that answers the two questions the numbers raise** |
+| **Compare** | the same attack run *twice* — both traces walk step by step in lockstep until the gate fires, then the verdicts land. *Open standalone receipt* lifts that receipt onto its own screen |
+| **Gallery** | all 22 attack variants × both configurations, filterable by kind, technique and language, **and an audit pane that answers the two questions the numbers raise** |
+| **Access** | the gate screen. It is a labelled synthetic session: no account exists, nothing is sent, nothing is stored |
 
 Two palettes ship with the console — **Ledger** (dark) and **Broadside** (light) — toggled from
 the header or with `P`. Same structure, same semantics, different paper stock.

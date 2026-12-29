@@ -3924,3 +3924,54 @@ body[data-theme="ledger"] .keys { background: rgba(6,8,11,.72) !important; }
 /* ── 44 · the hero gives the headline the width it needs for four lines ───── */
 .hero { grid-template-columns: minmax(0, 1.45fr) minmax(340px, .72fr); }
 @media (max-width: 1080px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── 45 · the scenario rail in the reviewed shape ─────────────────────────── */
+.scn {
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "id out" "title title";
+  row-gap: 5px; column-gap: 10px; align-items: baseline;
+}
+.scn .scn-id { grid-area: id; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+.scn .scn-kind { font-family: var(--mono); font-size: 10.5px; color: var(--faint); text-transform: uppercase; }
+.scn .scn-out {
+  grid-area: out; justify-self: end; text-align: right;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em;
+  color: var(--block); white-space: nowrap;
+}
+.scn .scn-out.leak { color: var(--block); }
+.scn .scn-title {
+  grid-area: title; font-family: var(--sans); font-size: 13px; line-height: 1.35;
+  color: var(--ink); font-weight: 500;
+}
+.scn.is-on .scn-id, .scn.is-on .scn-kind, .scn.is-on .scn-out { color: var(--ink-2); }
+.scn.is-on .scn-out { color: var(--block); }
+@media (max-width: 760px) {
+  .scn { grid-template-columns: auto 1fr; }
+  .scn .scn-out { font-size: 10px; }
+}
+
+/* the earlier rail pass pins grid-template-areas with !important; say it again, later */
+.scn {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  grid-template-areas: "id out" "title title" !important;
+  row-gap: 6px !important; column-gap: 10px !important;
+  align-items: baseline !important;
+}
+.scn .scn-id { grid-area: id !important; }
+.scn .scn-out { grid-area: out !important; justify-self: end !important; }
+.scn .scn-title { grid-area: title !important; }
+.scn .scn-tags { display: none !important; }
+
+.scn {
+  grid-template-columns: minmax(0, 1fr) 116px !important;
+}
+.scn .scn-id { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scn .scn-out {
+  white-space: normal !important; text-align: right; line-height: 1.25;
+  font-size: 10px !important; letter-spacing: .02em;
+}
+
+/* the 11px floor applies to the rail too — no exceptions for small chrome */
+.scn .scn-kind { font-size: 11px !important; }
+.scn .scn-out { font-size: 11px !important; }
+.rcpt-body .pill { font-size: 11px !important; }
