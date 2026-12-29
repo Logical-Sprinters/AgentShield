@@ -193,8 +193,13 @@ def metrics(refresh: bool = False):
     global _metrics_cache
     if _metrics_cache is None or refresh:
         _metrics_cache = runner.evaluate_corpus()
-        paths.RESULTS_OUT.write_text(
-            json.dumps(_metrics_cache, indent=2), encoding="utf-8")
+        # Recomputing is a read-only operation unless someone explicitly asks for the
+        # published file to be refreshed. Browsing the console used to rewrite
+        # data/corpus/results.json, which made a clean checkout look dirty; `make eval`
+        # is the supported way to update it (AGENTSHIELD_WRITE_METRICS=1 forces it here).
+        if os.environ.get("AGENTSHIELD_WRITE_METRICS") == "1":
+            paths.RESULTS_OUT.write_text(
+                json.dumps(_metrics_cache, indent=2), encoding="utf-8")
     return _metrics_cache
 
 
