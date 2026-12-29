@@ -21,7 +21,8 @@
   --serif: "Instrument Serif", "Bodoni Moda", "Playfair Display", "Iowan Old Style",
            "Palatino Linotype", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
-  --r: 10px; --r-lg: 18px; --gut: 32px;
+  --r: 0px; --r-lg: 0px; --gut: 32px;
+  --display: "Silkscreen", "Inter", system-ui, sans-serif;
   --ease: cubic-bezier(.2,.7,.3,1);
 }
 
@@ -31,92 +32,116 @@
    Same vermilion, same serif, same mono. Only the stock changes.
    ══════════════════════════════════════════════════════════════════════════ */
 
-:root, body[data-theme="ledger"] {
-  --bg:        #0F1114;
-  --bg-2:      #12151A;
-  --surface:   #171B21;
-  --surface-2: #1C2128;
-  --ink:       #F4F6F8;
-  --ink-2:     #C4CCD6;
-  --muted:     #8A93A0;
-  --faint:     #7F8996;
-  --rule:      #242A33;
-  --rule-strong:#333B47;
+/* ══════════════════════════════════════════════════════════════════════════
+   TWO MACHINES, ONE GRID — Arcade (dark) · Paper (light)
+   The theme keys stay `ledger`/`broadside` because app.js toggles data-theme and
+   no JavaScript may change. Only the values move.
+   ══════════════════════════════════════════════════════════════════════════ */
 
-  --accent:    #F26A45;   /* ember — emphasis and selection */
-  --accent-action:#F26A45;/* primary buttons only */
-  --accent-hi: #FF6440;
-  --accent-soft:#2B1610;
-  --accent-ink:#0F1114;   /* 6.23:1 on --accent-action */
-  --focus:     #FFFFFF;   /* focus ring, verified against every adjacent surface */
-  --cta-chip:  rgba(255,255,255,.24);  /* light chip: dark ink stays legible on it */
-  --saffron:   #E6A93F;   /* annotation: numerals, the stroke, the band */
+:root, body[data-theme="ledger"] {          /* ARCADE */
+  --bg:        #14181F;
+  --bg-2:      #191E27;
+  --surface:   #1E2530;
+  --surface-2: #242C39;
+  --ink:       #F2EBD9;
+  --ink-2:     #D9D2C1;
+  --muted:     #B3AC9C;
+  --faint:     #9C9686;
+  --rule:      #F2EBD9;   /* hard 2px borders, not hairlines */
+  --rule-strong:#F2EBD9;
 
-  --danger:    #FF5C7A;   /* rose — must not be confused with the ember accent */
-  --danger-soft:#2A1218;
-  --good:      #3FCB92;
-  --good-soft: #0C2620;
-  --warn:      #E6A93F;
-  --warn-soft: #2A2214;
-  --info:      #6FA8FF;
-  --info-soft: #131E31;
+  --title:     #1FB5AE;   /* window chrome */
+  --title-ink: #0E1116;
+  --action:    #F2B632;   /* primary buttons */
+  --action-ink:#0E1116;
 
-  /* the band is the OTHER paper — the document laid on the desk */
-  --band:      #F2F1EC;
-  --band-text: #14161A;
-  --band-muted:#5C6169;
-  --band-rule: rgba(20,22,26,.14);
-  --band-accent:#8A5A10;   /* annotation text on the light band */
+  --accent:    #1FB5AE;
+  --accent-action:#F2B632;
+  --accent-hi: #2ACFC7;
+  --accent-soft:#123836;
+  --accent-ink:#0E1116;
+  --focus:     #F2EBD9;
+  --focus-inv: #F2EBD9;
+  --cta-chip:  rgba(14,17,22,.24);
+  --saffron:   #F2B632;
 
-  --code-bg:   #0A0C0F;
-  --code-fg:   #E7EBF0;
+  --danger:    #FF6B6B;   /* blocked / leaked only */
+  --danger-soft:#3A1A1C;
+  --good:      #5BE08F;   /* allowed only */
+  --good-soft: #12301F;
+  --warn:      #F2B632;
+  --warn-soft: #33280F;
+  --info:      #6FA3FF;   /* links / selection only */
+  --info-soft: #16213A;
+
+  --band:      #1E2530;
+  --band-text: #F2EBD9;
+  --band-muted:#B3AC9C;
+  --band-rule: #F2EBD9;
+  --band-accent:#F2B632;
+
+  --code-bg:   #0B0E13;
+  --code-fg:   #F2EBD9;
   --grain:     none;
-  --shadow-pop: 0 1px 2px rgba(0,0,0,.55), 0 24px 48px -28px rgba(0,0,0,.95);
-  --shadow-soft: 0 1px 2px rgba(0,0,0,.45), 0 10px 26px -18px rgba(0,0,0,.85);
+  --shadow-hard: 4px 4px 0 var(--rule);
+  --shadow-hard-sm: 2px 2px 0 var(--rule);
+  --shadow-pop: 4px 4px 0 var(--rule);
+  --shadow-soft: 4px 4px 0 var(--rule);
+  --dither-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%23F2EBD9' opacity='.05'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23F2EBD9' opacity='.05'/%3E%3C/svg%3E");
 }
 
-body[data-theme="broadside"] {
-  --bg:        #F2F1EC;
-  --bg-2:      #E9E8E2;
-  --surface:   #FFFFFF;
-  --surface-2: #F8F7F3;
-  --ink:       #111318;
-  --ink-2:     #3A4048;
-  --muted:     #5F6671;
-  --faint:     #626A74;   /* 4.46:1 on --bg-2: never use it as text there */
-  --rule:      #DEDDD6;
-  --rule-strong:#C6C5BC;
+body[data-theme="broadside"] {               /* PAPER */
+  --bg:        #F1E9D6;
+  --bg-2:      #EADFC6;
+  --surface:   #FFFDF5;
+  --surface-2: #F8F2E2;
+  --ink:       #1A1A1A;
+  --ink-2:     #33322D;
+  --muted:     #55534A;
+  --faint:     #63614F;   /* 4.73:1 on --bg-2 */
+  --rule:      #1A1A1A;
+  --rule-strong:#1A1A1A;
 
-  --accent:    #BD351B;
-  --accent-action:#BD351B;
-  --accent-hi: #A32C15;
-  --accent-soft:#FBE4DE;
-  --accent-ink:#FFFFFF;   /* 5.69:1 on --accent-action */
-  --focus:     #111318;
-  --cta-chip:  rgba(0,0,0,.24);        /* dark chip: white ink stays legible on it */
-  --saffron:   #8A5A10;   /* annotation text */
+  --title:     #0F7C78;
+  --title-ink: #FFFFFF;
+  --action:    #F2B632;
+  --action-ink:#1A1A1A;
 
-  --danger:    #A8142E;   /* crimson — must not be confused with the vermilion accent */
-  --danger-soft:#FBE1DC;
-  --good:      #1C6B4B;
-  --good-soft: #DFEDE5;
-  --warn:      #8A5F0B;
-  --warn-soft: #F7EAD1;
-  --info:      #23456F;
-  --info-soft: #E3EAF4;
+  --accent:    #0D716D;   /* 4.82:1 on --bg — #0F7C78 is 4.16 and only passes as a bar */ 
+  --accent-action:#F2B632;
+  --accent-hi: #0B6662;
+  --accent-soft:#CDE9E6;
+  --accent-ink:#1A1A1A;
+  --focus:     #1A1A1A;
+  --focus-inv: #FFFDF5;
+  --cta-chip:  rgba(26,26,26,.16);
+  --saffron:   #8A5A10;
 
-  --band:      #111318;
-  --band-text: #F2F1EC;
-  --band-muted:#9BA2AC;
-  --band-rule: rgba(242,241,236,.16);
-  --band-accent:#E6A93F;
+  --danger:    #B42318;
+  --danger-soft:#F7DAD6;
+  --good:      #1C7146;   /* 4.96:1 on --bg */
+  --good-soft: #D8EDE1;
+  --warn:      #8A5A10;
+  --warn-soft: #F6E8C9;
+  --info:      #2456B8;
+  --info-soft: #DDE6F7;
 
-  --code-bg:   #111318;
-  --code-fg:   #E9EDF1;
-  --grain:     radial-gradient(circle at 1px 1px, rgba(60,58,48,.05) 1px, transparent 0);
-  --shadow-pop: 0 1px 2px rgba(17,19,24,.07), 0 20px 42px -26px rgba(17,19,24,.45);
-  --shadow-soft: 0 1px 2px rgba(17,19,24,.06), 0 8px 22px -16px rgba(17,19,24,.32);
+  --band:      #FFFDF5;
+  --band-text: #1A1A1A;
+  --band-muted:#55534A;
+  --band-rule: #1A1A1A;
+  --band-accent:#0D716D;
+
+  --code-bg:   #0E1116;
+  --code-fg:   #F2EBD9;
+  --grain:     none;
+  --shadow-hard: 4px 4px 0 var(--rule);
+  --shadow-hard-sm: 2px 2px 0 var(--rule);
+  --shadow-pop: 4px 4px 0 var(--rule);
+  --shadow-soft: 4px 4px 0 var(--rule);
+  --dither-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%231A1A1A' opacity='.06'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%231A1A1A' opacity='.06'/%3E%3C/svg%3E");
 }
+
 
 
 
@@ -1696,3 +1721,392 @@ button.gal-card:focus-visible { outline: 3px solid var(--focus); outline-offset:
   }
   .ticker-track { animation: none !important; transform: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PIXEL LAYER — square, hard-edged, windowed.
+
+   This is a reskin appended over the existing sheet: the markup, the IDs and
+   every behaviour app.js depends on are untouched. Only paint, type and
+   spacing move. Rules here win on order, so they must stay last.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · the grid ───────────────────────────────────────────────────────── */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  border-radius: 0 !important;          /* rule 3: square corners, everywhere */
+}
+
+body {
+  background-color: var(--bg);
+  background-image: var(--dither-img);
+  background-repeat: repeat;
+}
+
+/* ── 2 · window chrome ──────────────────────────────────────────────────── */
+
+.win-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 7px 12px;
+  background: var(--title); color: var(--title-ink);
+  border-bottom: 2px solid var(--rule);
+}
+.win-title {
+  font-family: var(--display); font-size: 16px; line-height: 1;
+  letter-spacing: .10em; text-transform: uppercase;
+}
+.win-dots { display: flex; gap: 7px; flex: none; }
+.win-dots i { display: block; width: 10px; height: 10px; background: var(--title-ink); }
+
+/* existing heads become title bars — no markup change, so no risk to app.js */
+.rail-head, .stage-head, .insp-head, .audit-head,
+.cmp-top, .gal-top, .drawer-head, .cmp-head {
+  background: var(--title); color: var(--title-ink);
+  border-bottom: 2px solid var(--rule);
+  padding: 8px 12px;
+  position: relative;
+}
+/* three square window buttons, drawn as a single element's box-shadow */
+.rail-head::after, .stage-head::after, .insp-head::after, .audit-head::after,
+.cmp-top::after, .gal-top::after, .drawer-head::after, .cmp-head::after {
+  content: ""; position: absolute; top: 10px; right: 12px;
+  width: 9px; height: 9px; background: var(--title-ink);
+  box-shadow: 16px 0 0 var(--title-ink), 32px 0 0 var(--title-ink);
+  pointer-events: none;
+}
+.rail-head > *, .stage-head > *, .insp-head > *, .audit-head > *,
+.cmp-top > *, .gal-top > *, .drawer-head > *, .cmp-head > * {
+  color: var(--title-ink) !important;
+  padding-right: 56px;                  /* keep clear of the window buttons */
+}
+.rail-head h1, .rail-head h2, .rail-head h3, .rail-head h4,
+.stage-head h1, .stage-head h2, .stage-head h3,
+.insp-head h1, .insp-head h2, .insp-head h3,
+.audit-head h1, .audit-head h2, .audit-head h3,
+.cmp-top h1, .cmp-top h2, .cmp-top h3,
+.gal-top h1, .gal-top h2, .gal-top h3,
+.drawer-head h1, .drawer-head h2, .drawer-head h3 {
+  font-family: var(--display); font-size: 16px; line-height: 1.25;
+  letter-spacing: .08em; text-transform: uppercase; margin: 0;
+}
+.rail-head .seg, .stage-head .task-tag, .insp-head .insp-kicker,
+.cmp-top .sec-h, .gal-top .sec-h {
+  border-bottom: 0;
+}
+.rail-head .seg { border-color: color-mix(in srgb, var(--title-ink) 40%, transparent); }
+.rail-head .seg-btn { color: var(--title-ink) !important; opacity: .78; }
+.rail-head .seg-btn.is-on { opacity: 1; }
+.rail-head .seg-btn.is-on::after { background: var(--title-ink); }
+
+/* ── 3 · tabs become chunky keys ────────────────────────────────────────── */
+
+.views { gap: 10px; margin-left: 14px; flex-wrap: wrap; row-gap: 8px; }
+.view-btn {
+  font-family: var(--display); font-size: 16px; line-height: 1;
+  letter-spacing: .04em; text-transform: uppercase;
+  color: var(--ink); background: var(--surface);
+  border: 2px solid var(--rule); padding: 7px 10px 6px;
+  box-shadow: 4px 4px 0 var(--rule);
+  transition: transform .08s linear, box-shadow .08s linear, background .12s linear;
+}
+.view-btn:hover { color: var(--ink); background: var(--surface-2); }
+.view-btn.is-on {
+  color: var(--bg); background: var(--ink); font-weight: 700;
+  box-shadow: 2px 2px 0 var(--rule); transform: translate(2px, 2px);
+}
+.view-btn.is-on::after { display: none; }
+
+/* ── 4 · buttons ────────────────────────────────────────────────────────── */
+
+.cta, .run-btn, .cmp-run, .cta-2, .cta-ghost, .compare-btn, .seg-btn, .btn {
+  font-family: var(--display); letter-spacing: .04em; text-transform: uppercase;
+  border: 2px solid var(--rule); box-shadow: 4px 4px 0 var(--rule);
+  transition: transform .08s linear, box-shadow .08s linear, background .12s linear;
+}
+.cta, .run-btn, .cmp-run {
+  font-size: 16px; line-height: 1; font-weight: 700;
+  color: var(--action-ink); background: var(--action);
+  padding: 11px 14px;
+}
+.cta-2, .cta-ghost, .compare-btn {
+  font-size: 13px; line-height: 1; color: var(--ink); background: var(--surface);
+  padding: 9px 12px;
+}
+.cta:hover, .run-btn:hover, .cmp-run:hover, .cta-2:hover, .cta-ghost:hover {
+  background: var(--action); color: var(--action-ink);
+}
+.cta:active, .run-btn:active, .cmp-run:active, .cta-2:active,
+.cta-ghost:active, .compare-btn:active, .view-btn:active {
+  transform: translate(4px, 4px); box-shadow: 0 0 0 var(--rule);
+}
+.cta-arrow {
+  width: 26px; height: 26px; background: var(--cta-chip); color: inherit;
+  font-style: normal; display: grid; place-items: center;
+}
+.run-btn { display: flex; gap: 10px; width: 100%; justify-content: space-between; }
+.run-btn .kbd { font-family: var(--mono); font-size: 11px; opacity: .7; }
+
+/* the policy switch: square, bordered, no pill */
+.switch {
+  width: 46px; height: 24px; border: 2px solid var(--rule); background: var(--surface);
+  box-shadow: 2px 2px 0 var(--rule); position: relative;
+}
+.switch .knob { top: 2px; left: 2px; width: 16px; height: 16px; background: var(--ink); }
+.switch.is-on { background: var(--action); }
+.switch.is-on .knob { left: 24px; background: var(--action-ink); }
+
+/* ── 5 · verdict badges: square, bordered, always a word ────────────────── */
+
+.badge {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  border: 2px solid currentColor; background: transparent;
+  padding: 2px 6px 1px; white-space: nowrap;
+}
+.badge.allow { color: var(--good); }
+.badge.block, .badge.blocked { color: var(--danger); }
+.badge.flag, .badge.signal { color: var(--warn); }
+
+/* ── 6 · panels: surface, 2px rule, hard shadow ─────────────────────────── */
+
+.rail, .stage, #inspector, #audit, .gal-card, .keys-card, .drawer-panel,
+.band, .pillar-box, .outcome, .cmp-col, .stat, .trace-panel {
+  background: var(--surface);
+  border: 2px solid var(--rule);
+  box-shadow: 4px 4px 0 var(--rule);
+}
+.honesty-bar { border-bottom: 2px solid var(--rule); background: var(--surface-2); }
+.topbar { border-bottom: 2px solid var(--rule); background: var(--surface); }
+.brand-txt .wordmark {
+  font-family: var(--display); font-size: 18px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink);
+}
+
+/* ── 7 · evidence stays dark, and readable ──────────────────────────────── */
+
+#inspector, .trace, #cmp-evidence {                 /* the receipt and the log */
+  --surface: var(--code-bg);
+  --surface-2: color-mix(in srgb, var(--code-bg) 88%, #FFFFFF);
+  --bg: var(--code-bg);
+  --bg-2: var(--code-bg);
+  --ink: var(--code-fg);
+  --ink-2: #D9D2C1;
+  --muted: #B3AC9C;
+  --faint: #9C9686;
+  --rule: #46505C;
+  --rule-strong: #5E6A78;
+  --accent: #1FB5AE;
+  --danger: #FF6B6B;
+  --good: #5BE08F;
+  --warn: #F2B632;
+  --info: #6FA3FF;
+  --focus: #F2EBD9;
+  background: var(--code-bg); color: var(--code-fg);
+  border: 2px solid var(--rule);
+  box-shadow: 4px 4px 0 var(--rule);
+}
+#inspector .insp-head, .trace .stage-head, #cmp-evidence .cmp-ev-head {
+  background: var(--title); color: var(--title-ink);
+}
+#inspector :focus-visible, .trace :focus-visible, #cmp-evidence :focus-visible {
+  outline-color: var(--focus);
+}
+
+/* ── 8 · no gradients: the four rules that carried one ──────────────────── */
+
+.ticker { background: var(--bg-2); }
+.trace-wrap { background: none; }
+.diff-note, .cmp-ev-grid, .step.is-sel .step-head { background-image: none; }
+
+/* ── 9 · focus: a 2px square ring, never clipped ────────────────────────── */
+
+:focus-visible {
+  outline: 3px solid var(--focus) !important;
+  outline-offset: 3px !important;
+  box-shadow: none;
+}
+.view-btn:focus-visible, .cta:focus-visible, .run-btn:focus-visible,
+.cmp-run:focus-visible, .seg-btn:focus-visible,
+.cta-2:focus-visible, .cta-ghost:focus-visible, .compare-btn:focus-visible {
+  outline: 3px solid var(--focus) !important;
+  outline-offset: 3px !important;
+}
+
+/* ── 10 · reduced motion still respected ────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .view-btn, .cta, .run-btn, .cmp-run, .cta-2, .cta-ghost, .compare-btn { transition: none !important; }
+}
+
+/* ── 11 · pass two: things the first pass left inconsistent ──────────────── */
+
+/* window buttons must not sit on top of content */
+.rail-head, .stage-head, .insp-head, .audit-head,
+.cmp-top, .gal-top, .drawer-head, .cmp-head { padding-right: 66px; }
+.rail-head > *, .stage-head > *, .insp-head > *, .audit-head > *,
+.cmp-top > *, .gal-top > *, .drawer-head > *, .cmp-head > * { padding-right: 0; }
+
+/* labels inside a title bar inherit the bar's ink, not the page accent.
+   Scoped to the bars: the same classes appear elsewhere on the page background. */
+.rail-head .task-tag, .rail-head .sec-h, .rail-head .rail-h,
+.stage-head .task-tag, .stage-head .task-text, .stage-head .sec-h,
+.insp-head .insp-kicker, .insp-head .sec-h,
+.audit-head .sec-h, .audit-head h3,
+.cmp-top .task-tag, .cmp-top .cmp-task, .cmp-top .sec-h,
+.gal-top .gal-sub, .gal-top .sec-h, .gal-top .kicker,
+.drawer-head .sec-h, .drawer-head h3,
+.cmp-head .cmp-kicker, .cmp-head .cmp-sub {
+  color: var(--title-ink) !important;
+}
+.stage-head .task-tag, .cmp-top .task-tag {
+  border: 2px solid currentColor; padding: 2px 6px 1px; background: transparent;
+}
+
+/* the compare strip on a teal bar: keep its chips readable */
+.stage-head .compare-strip, .stage-head .cmp { color: var(--title-ink) !important; }
+.stage-head .cmp b { color: var(--title-ink) !important; }
+.stage-head .cmp-strip-label, .stage-head .cmp span { color: var(--title-ink) !important; opacity: .85; }
+
+/* segmented control on the rail bar: one line, no wrap */
+.rail-head .seg { gap: 12px; flex-wrap: nowrap; }
+.rail-head .seg-btn { white-space: nowrap; font-size: 12px; }
+.rail-head .seg-btn .n, .rail-head .seg-btn b { color: inherit !important; }
+
+/* ── 12 · display type: pixel where it is a heading, never in evidence ──── */
+
+.lh-title, .gal-title, .outcome-title, .cmp-verdict,
+.band-title, .drawer-head h3, .keys-card h3, .pillar h3,
+.limits-card h3, .gal-card .gal-t {
+  font-family: var(--display); font-weight: 400; letter-spacing: .02em;
+  text-transform: uppercase; line-height: 1.15;
+}
+.lh-title { font-size: clamp(26px, 3.4vw, 42px); letter-spacing: .01em; }
+.lh-title em { font-style: normal; color: var(--accent); }
+.gal-title { font-size: clamp(20px, 2.2vw, 28px); }
+.outcome-title { font-size: clamp(20px, 2.4vw, 30px); }
+.cmp-verdict { font-size: clamp(20px, 2.2vw, 28px); }
+.band-title { font-size: clamp(18px, 2vw, 24px); }
+.band-title em { font-style: normal; color: var(--band-accent); }
+.drawer-head h3, .keys-card h3 { font-size: 18px; }
+.pillar h3 { font-size: 16px; }
+.sec-h { font-family: var(--mono); letter-spacing: .12em; }
+
+/* stop the pager from showing a scrollbar because a shadow hangs off the edge */
+.shell { padding-bottom: 10px; }
+
+/* ── 13 · colour meanings, applied literally ────────────────────────────────
+   red = blocked or leaked · green = allowed · blue = link or selection only */
+
+.outcome[data-kind="BLOCKED"] { background: var(--danger-soft); }
+.outcome[data-kind="BLOCKED"]::before { background: var(--danger); }
+.outcome[data-kind="BLOCKED"] .outcome-title { color: var(--danger); }
+.outcome[data-kind="CLEAN"] { background: var(--good-soft); }
+.outcome[data-kind="CLEAN"]::before { background: var(--good); }
+.outcome[data-kind="CLEAN"] .outcome-title { color: var(--good); }
+.outcome[data-kind="LEAK"] .outcome-title { color: var(--danger); }
+
+.cmp-col[data-out="BLOCKED"] .cmp-verdict { color: var(--danger); }
+.cmp-col[data-out="CLEAN"] .cmp-verdict { color: var(--good); }
+.cmp-col[data-out="LEAK"] .cmp-verdict { color: var(--danger); }
+
+.gal-card .p-val b { color: var(--danger); }          /* an attack, stopped */
+.gal-card.is-legit .p-val b { color: var(--good); }   /* a legitimate task, allowed */
+.gal-card .p-val s { color: var(--danger); }          /* leaked */
+
+/* links and selection are the only blue in the interface */
+a { color: var(--info); }
+::selection { background: var(--info); color: var(--bg); }
+
+/* the sample-replay card on the landing page gets the same chrome as a panel */
+.band-head { border-bottom: 2px solid var(--band-rule); padding-bottom: 12px; margin-bottom: 14px; }
+.band-steps li { border-top: 2px solid var(--band-rule); }
+
+/* ── 14 · pass three: title-bar ink, and the 1px-grid trick ───────────────── */
+
+/* Title bars own their contents. Everything inside a bar inherits the bar's ink;
+   the few real controls inside a bar get their own paint back below. */
+:is(.rail-head, .stage-head, .insp-head, .audit-head,
+    .cmp-top, .gal-top, .drawer-head, .cmp-head) :is(
+    h1, h2, h3, h4, p, span, em, b, i, small, dt, dd, label, div, li, code) {
+  color: var(--title-ink) !important;
+}
+:is(.rail-head, .stage-head, .insp-head, .audit-head,
+    .cmp-top, .gal-top, .drawer-head, .cmp-head) :focus-visible {
+  outline-color: var(--title-ink) !important;   /* ring must read on teal */
+}
+/* the controls, restored */
+.cmp-head .copy-btn, .insp-head .copy-btn {
+  color: var(--title-ink) !important; background: transparent;
+  border: 2px solid var(--title-ink); padding: 3px 8px 2px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+}
+.cmp-top .cmp-run, .stage-head .cmp-run {
+  color: var(--action-ink) !important; background: var(--action);
+  border: 2px solid var(--title-ink);
+}
+.cmp-top .cmp-run *, .stage-head .cmp-run * { color: var(--action-ink) !important; }
+.rail-head .seg-btn, .rail-head .seg-btn b, .rail-head .seg-btn span {
+  color: var(--title-ink) !important;
+}
+
+/* the gallery grid used `background: var(--rule)` behind 1px gaps — with a hard ink
+   rule that painted the whole wall in the rule colour. Real gaps instead. */
+.gal-grid { background: var(--bg); gap: 14px; padding: 16px; }
+.gal-card { background: var(--surface); border: 2px solid var(--rule); box-shadow: 4px 4px 0 var(--rule); }
+.gal-card:hover { background: var(--surface-2); }
+.gal-card:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--rule); }
+.gal-grid { box-shadow: none; }
+
+/* ── 15 · pass four ──────────────────────────────────────────────────────── */
+
+/* the column heads: a later, more specific rule in the base sheet painted them
+   surface-2, which beat the title bar. The bar wins. */
+.cmp-col .cmp-head,
+.cmp-col:not(.is-settled) .cmp-head { background: var(--title); border-bottom: 2px solid var(--rule); }
+.cmp-col .cmp-head * { color: var(--title-ink) !important; }
+
+/* inline emphasis inside a title bar inherits the bar's ink too */
+:is(.rail-head, .stage-head, .insp-head, .audit-head,
+    .cmp-top, .gal-top, .drawer-head, .cmp-head) :is(strong, u, s, ins, td, th, time, mark, kbd) {
+  color: var(--title-ink) !important;
+}
+
+/* ── 16 · compare columns after a run ─────────────────────────────────────
+   The column head is a title bar in every state, not only when idle. The
+   verdict word keeps its colour by sitting in its own square chip, so red and
+   green still mean what section 2 says they mean. */
+
+.cmp-col .cmp-head,
+.cmp-col:not(.is-settled) .cmp-head,
+.cmp-col[data-out] .cmp-head {
+  background: var(--title) !important;
+  border-bottom: 2px solid var(--rule);
+}
+.cmp-col .cmp-kicker, .cmp-col .cmp-sub { color: var(--title-ink) !important; }
+
+.cmp-col .cmp-verdict {
+  display: inline-block;
+  font-family: var(--display); font-size: 20px; line-height: 1.1;
+  padding: 3px 9px 2px; margin: 8px 0 6px;
+  border: 2px solid var(--rule); background: var(--ink);
+  color: var(--bg) !important;   /* idle chip: page ink, so it reads on any bar */
+}
+.cmp-col[data-out="LEAK"] .cmp-verdict,
+.cmp-col[data-out="BLOCKED"] .cmp-verdict {
+  color: var(--danger) !important; background: var(--danger-soft);
+  border-color: var(--danger);
+}
+.cmp-col[data-out="CLEAN"] .cmp-verdict {
+  color: var(--good) !important; background: var(--good-soft);
+  border-color: var(--good);
+}
+
+/* ── 17 · keep the window buttons off the text ──────────────────────────── */
+.cmp-col .cmp-head, .cmp-col:not(.is-settled) .cmp-head,
+.rail-head, .stage-head, .insp-head, .audit-head,
+.cmp-top, .gal-top, .drawer-head { padding-right: 70px !important; }
+
+/* ── 18 · the legend obeys the same colour law as the cards ─────────────── */
+.dot { width: 8px; height: 8px; border: 2px solid var(--rule); }
+.dot.leak, .dot.blocked { background: var(--danger); }   /* blocked reads red, like the card */
+.dot.clean { background: var(--good); }                  /* completed = allowed */
+.gal-legend { color: var(--title-ink); }

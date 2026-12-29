@@ -138,7 +138,8 @@ def test_button_restored_after_success(page):
     page.click("#btn-cmp-run")
     page.wait_for_function("window.__asDebug.running() === false", timeout=30000)
     assert page.is_enabled("#btn-cmp-run")
-    assert page.inner_text("#btn-cmp-run .run-txt").strip() == "Run both"
+    # the reskin sets text-transform: uppercase — the label is the same, the case is styling
+    assert page.inner_text("#btn-cmp-run .run-txt").strip().lower() == "run both"
 
 
 def test_failure_is_visible_and_controls_are_restored(page):
@@ -150,15 +151,17 @@ def test_failure_is_visible_and_controls_are_restored(page):
     assert page.is_visible("#cmp-error"), "a failed request must be visible, not console-only"
     assert "Could not run the comparison" in page.inner_text("#cmp-error")
     assert page.is_enabled("#btn-cmp-run")
-    assert page.inner_text("#btn-cmp-run .run-txt").strip() == "Run both"
+    # the reskin sets text-transform: uppercase — the label is the same, the case is styling
+    assert page.inner_text("#btn-cmp-run .run-txt").strip().lower() == "run both"
     # the columns must not be left looking like a run is in progress
-    assert page.inner_text("#cmp-v-on") == "Not run"
-    assert page.inner_text("#cmp-v-off") == "Not run"
+    # case-insensitive: the reskin renders verdict labels uppercase
+    assert page.inner_text("#cmp-v-on").strip().lower() == "not run"
+    assert page.inner_text("#cmp-v-off").strip().lower() == "not run"
     # and a later run still works
     page.unroute("**/api/run")
     page.click("#btn-cmp-run")
     page.wait_for_function("window.__asDebug.running() === false", timeout=30000)
-    assert page.inner_text("#cmp-v-on") != "Not run"
+    assert page.inner_text("#cmp-v-on").strip().lower() != "not run"
 
 
 # ── §4 · the guided proof ────────────────────────────────────────────────────
@@ -168,7 +171,7 @@ def test_guided_proof_from_a_clean_load(browser, server):
     pg.goto(server, wait_until="networkidle")
     pg.wait_for_timeout(600)
 
-    assert pg.inner_text("#cta-console").strip().startswith("Run the 90-second proof")
+    assert pg.inner_text("#cta-console").strip().lower().startswith("run the 90-second proof")
     pg.click("#cta-console")
     pg.wait_for_selector("#cmp-evidence:not([hidden])", timeout=30000)
 

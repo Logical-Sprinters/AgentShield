@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vendor the three webfonts into frontend/fonts/ so the demo never touches a CDN.
+"""Vendor the webfonts into frontend/fonts/ so the demo never touches a CDN.
 
 Why this exists: the console is shown on a projector, on venue wi-fi, sometimes offline.
 A `fonts.googleapis.com` <link> turns that into a silent restyle — the layout survives, the
@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "frontend" / "fonts"
 
 FAMILIES = (
+    "Silkscreen:wght@400;700",
     "Instrument+Serif:ital@0;1",
     "Inter:wght@300;400;500;600;700",
     "JetBrains+Mono:wght@400;500",
