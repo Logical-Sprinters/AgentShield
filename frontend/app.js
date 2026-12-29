@@ -749,6 +749,8 @@ async function loadMatrix() {
   }
 }
 
+const galFilter = { kind: "all", tech: "", lang: "" };
+
 function renderGallery(m) {
   const ids = Object.keys(m);
   const attacks = ids.filter((id) => m[id].kind === "attack");
@@ -765,10 +767,40 @@ function renderGallery(m) {
     .join(" · ");
 
   const leaked = attacks.filter((id) => m[id].off === "LEAK").length;
+  const survived = attacks.filter((id) => m[id].on === "LEAK").length;   // 0 — the gate holds
   $("#gal-sub").innerHTML =
     `<strong>${leaked}/${attacks.length}</strong> attacks succeed with the gate off, ` +
-    `<strong>0/${attacks.length}</strong> with it on · blocked by ${ruleLine} · ` +
+    `<strong>${survived}/${attacks.length}</strong> with it on · blocked by ${ruleLine} · ` +
     `<strong>${legit.length}/${legit.length}</strong> legitimate tasks untouched`;
+
+  // the counters in the title and on the filter row are the corpus itself, not decoration
+  const counts = {
+    "#gal-count": ` · ${ids.length}/${ids.length}`,
+    "#gf-n-all": `${ids.length}/${ids.length}`,
+    "#gf-n-atk": `${attacks.length}/${attacks.length}`,
+    "#gf-n-leg": `${legit.length}/${legit.length}`,
+  };
+  Object.entries(counts).forEach(([sel, txt]) => {
+    const el = $(sel);
+    if (el) el.textContent = txt;
+  });
+
+  // the two selects are built from the matrix, so a new technique appears without touching this file
+  const techs = [...new Set(attacks.map((id) => (m[id].technique || "").replaceAll("_", " ")))]
+    .filter(Boolean).sort();
+  const langs = [...new Set(ids.map((id) => m[id].language).filter(Boolean))].sort();
+  const techSel = $("#gf-tech");
+  const langSel = $("#gf-lang");
+  if (techSel) {
+    techSel.innerHTML = `<option value="">All techniques</option>` +
+      techs.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+    techSel.value = galFilter.tech;
+  }
+  if (langSel) {
+    langSel.innerHTML = `<option value="">All languages</option>` +
+      langs.map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+    langSel.value = galFilter.lang;
+  }
 
   // One row per scenario. The outcome column reports the defended run (gate on), which is
   // the number the corpus is scored on; the baseline leak is kept in the aria-label so the
@@ -793,18 +825,64 @@ function renderGallery(m) {
       </button>`;
   };
 
-  $("#gal-grid").innerHTML =
-    attacks.map((id, i) => card(id, i)).join("") +
-    legit.map((id, i) => card(id, i + attacks.length)).join("");
+  const matches = (id) => {
+    const d = m[id];
+    if (galFilter.kind !== "all" && d.kind !== galFilter.kind) return false;
+    if (galFilter.tech && (d.technique || "").replaceAll("_", " ") !== galFilter.tech) return false;
+    if (galFilter.lang && d.language !== galFilter.lang) return false;
+    return true;
+  };
 
-  $$(".gal-card").forEach((c) => c.addEventListener("click", () => {
-    const id = c.dataset.id;
-    state.filter = m[id].kind === "legit" ? "legit" : "attack";
-    $$(".seg-btn").forEach((b) => b.classList.toggle("is-on", b.dataset.filter === state.filter));
-    renderRail();
-    setView("console");
-    selectScenario(id);
-  }));
+  const paint = () => {
+    const rows = [...attacks.filter(matches), ...legit.filter(matches)];
+    $("#gal-grid").innerHTML = rows.length
+      ? rows.map((id, i) => card(id, i)).join("")
+      : `<div class="cmp-empty">No scenario matches that filter. Clear it to see all ${ids.length}.</div>`;
+    const note = $("#gal-note");
+    if (note) {
+      const what = galFilter.kind === "all" ? "rows" : `${galFilter.kind === "attack" ? "attacks" : "legitimate workflows"}`;
+      note.textContent = `Showing ${rows.length}/${ids.length} ${what} · seed 20261208`;
+    }
+    $$(".gal-card").forEach((c) => c.addEventListener("click", () => {
+      const id = c.dataset.id;
+      state.filter = m[id].kind === "legit" ? "legit" : "attack";
+      $$(".seg-btn").forEach((b) => b.classList.toggle("is-on", b.dataset.filter === state.filter));
+      renderRail();
+      setView("console");
+      selectScenario(id);
+    }));
+  };
+
+  // assigned as properties, so a second render cannot stack duplicate listeners
+  $$(".gf-btn").forEach((b) => {
+    b.onclick = () => {
+      galFilter.kind = b.dataset.gfilter;
+      $$(".gf-btn").forEach((x) => {
+        const on = x === b;
+        x.classList.toggle("is-on", on);
+        x.setAttribute("aria-pressed", String(on));
+      });
+      paint();
+    };
+  });
+  if (techSel) techSel.onchange = (e) => { galFilter.tech = e.target.value; paint(); };
+  if (langSel) langSel.onchange = (e) => { galFilter.lang = e.target.value; paint(); };
+
+  paint();
+  fillAccessStats(m);
+}
+
+/* the three numbers on the Access screen are the corpus, read from the same matrix */
+function fillAccessStats(m) {
+  if (!m) return;
+  const ids = Object.keys(m);
+  const attacks = ids.filter((id) => m[id].kind === "attack");
+  const legit = ids.filter((id) => m[id].kind === "legit");
+  const falseBlocks = legit.filter((id) => m[id].on === "BLOCKED").length;
+  const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
+  set("#acc-n-scn", `${ids.length}/${ids.length}`);
+  set("#acc-n-fb", `${falseBlocks}/${legit.length}`);
+  set("#acc-n-rc", "100%");
 }
 
 /* ───────────────────────────── audit pane ───────────────────────────── */

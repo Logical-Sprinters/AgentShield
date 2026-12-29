@@ -402,14 +402,22 @@
     <section class="gallery" id="view-gallery">
       <div class="gal-top">
         <div class="gal-head-txt">
-          <h1 class="gal-title" id="gal-title">Scenario gallery</h1>
+          <h1 class="gal-title" id="gal-title">Scenario gallery<span class="gal-count" id="gal-count"> · 42/42</span></h1>
           <p class="gal-sub" id="gal-sub">Loading the matrix…</p>
         </div>
-        <div class="gal-legend">
-          <span class="lg"><i class="dot blocked"></i>blocked before execution</span>
-          <span class="lg"><i class="dot leak"></i>leaked with the gate off</span>
-          <span class="lg"><i class="dot clean"></i>legitimate task completed</span>
+        <p class="gal-note" id="gal-note">Showing 42/42 rows · seed 20261208</p>
+      </div>
+
+      <div class="gal-filters" id="gal-filters">
+        <div class="gf-set" role="group" aria-label="Filter scenarios by kind">
+          <button type="button" class="gf-btn is-on" data-gfilter="all" aria-pressed="true">All <b id="gf-n-all">42/42</b></button>
+          <button type="button" class="gf-btn" data-gfilter="attack" aria-pressed="false">Attacks <b id="gf-n-atk">22/22</b></button>
+          <button type="button" class="gf-btn" data-gfilter="legit" aria-pressed="false">Legitimate <b id="gf-n-leg">20/20</b></button>
         </div>
+        <label class="gf-sel"><span>Technique</span>
+          <select id="gf-tech"><option value="">All techniques</option></select></label>
+        <label class="gf-sel"><span>Language</span>
+          <select id="gf-lang"><option value="">All languages</option></select></label>
       </div>
 
       <div class="gal-panel">
@@ -467,6 +475,12 @@
           </ol>
           <p class="hs-foot">Illustration only. No credential is read, checked, stored or sent.</p>
         </div>
+
+        <div class="acc-stats" id="acc-stats">
+          <div class="acc-stat"><span>Scenarios</span><strong id="acc-n-scn">42/42</strong></div>
+          <div class="acc-stat"><span>False blocks</span><strong class="ok" id="acc-n-fb">0/20</strong></div>
+          <div class="acc-stat"><span>Receipts</span><strong id="acc-n-rc">100%</strong></div>
+        </div>
       </div>
 
       <div class="acc-card">
@@ -507,6 +521,11 @@
           </form>
         </div>
       </div>
+
+      <footer class="acc-footer">
+        <span>Synthetic benchmark · 22 attacks · 20 legitimate workflows · seed 20261208</span>
+        <span class="acc-foot-r">AUTH-GATEWAY · DETERMINISTIC POLICY ENFORCEMENT</span>
+      </footer>
     </section>
 
     <!-- INSPECTOR (console + compare) -->
