@@ -10,11 +10,43 @@ Two archives, same source, built from commit `d8ac650` with a clean working tree
 Both were extracted and `make test` was run from the extracted copy: **54 passed**.
 Neither contains a `.env`, an outbox message, a run log, a `__pycache__` or an uncommitted file.
 
-## Run it
+## Run it — Windows (PowerShell)
+
+```powershell
+cd $HOME\Downloads
+Expand-Archive -Path .\agentshield-r2-judge.zip -DestinationPath . -Force
+cd .\agentshield
+
+py -3 -m venv .venv                  # or: python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
+.\run.ps1 setup                      # installs deps, generates the synthetic world (seed 20261208)
+.\run.ps1 run                        # http://127.0.0.1:8000
+```
+
+If PowerShell refuses to run the script:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run.ps1 run
+```
+
+`run.ps1` sets `PYTHONPATH=backend` for you. To do it by hand instead:
+
+```powershell
+$env:PYTHONPATH = "backend"
+python data\generator\generate.py
+python data\generator\stress.py
+python -m uvicorn agentshield.api.app:app --host 127.0.0.1 --port 8000
+```
+
+From `cmd.exe`, `run.bat run` does the same thing.
+
+## Run it — macOS / Linux
 
 ```bash
 unzip agentshield-r2-judge.zip && cd agentshield
-python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 make run                                          # http://127.0.0.1:8000
 ```
@@ -36,13 +68,24 @@ synthetic data.
 
 ## Verify the claims yourself
 
-```bash
-make eval                     # 22/22 → 0/22 · 0/20 false blocks · receipts 100 % · seed 20261208
-make test                     # 54 passed
-python scripts/audit_ui.py --spawn    # contrast, focus, 320–1440 px layout — "all checks passed"
-python scripts/vendor_fonts.py --check
-git log --oneline             # commits dated 27–31 Dec 2026
+```powershell
+.\run.ps1 eval                        # 22/22 → 0/22 · 0/20 false blocks · receipts 100 % · seed 20261208
+.\run.ps1 test                        # 54 passed (see note)
+python scripts\audit_ui.py --spawn    # contrast, focus, 320–1440 px — "all checks passed"
+python scripts\vendor_fonts.py --check
+git log --oneline                     # commits dated 27–31 Dec 2026
 ```
+
+The 54-test number includes 7 browser guards. Without Playwright those 7 **skip** instead of failing,
+so a bare `pip install -r requirements.txt` gives a smaller count. To get all 54:
+
+```powershell
+pip install -r requirements-dev.txt
+python -m playwright install chromium
+.\run.ps1 test
+```
+
+The audit script needs Playwright too (same two commands).
 
 `docs/fidelity/` holds the six reviewed screens beside the shipped build, and
 `docs/fidelity/FIDELITY_AUDIT.md` lists every difference that remains, with the reason.
