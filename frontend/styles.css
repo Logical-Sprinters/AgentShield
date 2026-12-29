@@ -4615,3 +4615,113 @@ html, body {
 @media (max-width: 560px) {
   .hs-list code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   60 · THE BUILD STAMP — which copy of the console are you looking at?
+   The worst failures in this project were stale stylesheets: the page looks
+   broken, the server is fine. The strip now names the build it is served by.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.build-stamp {
+  margin-left: auto;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em;
+  color: var(--muted); white-space: nowrap;
+  padding: 1px 6px; border: 0;
+}
+.build-stamp::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px;
+  background: var(--allow); vertical-align: 1px;
+}
+.build-stamp[data-build=""]::before { background: var(--review); }
+.honesty-bar .link-btn { margin-left: 14px; }
+@media (max-width: 760px) {
+  .build-stamp { margin-left: 0; order: 3; }
+  .honesty-bar .link-btn { margin-left: auto; }
+}
+
+/* the rail's scroll region ends on a rule, not on a sliced row */
+.rail-list { border-bottom: 2px solid var(--rule-soft); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   61 · ONE STICKY CHROME, AND THE AUDIT PANEL GOES HOME
+   ----------------------------------------------------------------------
+   Two defects, one cause: something was pinned at an offset nobody kept in
+   sync. The honesty bar was `sticky; top:0` *under* the two bars above it,
+   so it parked behind them and peeked out as a 20 px slice across the top of
+   the rail; and `.audit` had `display:flex` from the port, which overrode the
+   `display:none` that was supposed to keep it on the gallery screen only --
+   so the corpus-audit panel sat in the console's left column, behind the rail
+   and a few pixels wider than it. Both are structural, so both are fixed at
+   the source rather than nudged.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root { --chrome: 145px; }   /* win-bar 40 + topbar 64 + honesty 41 */
+@media (max-width: 760px) { :root { --chrome: 34px; } }
+
+/* the three bars stack as one pinned block, in document order */
+.win-bar     { position: sticky; top: 0; z-index: 70; }
+.topbar      { position: sticky; top: 40px; z-index: 66; }
+.honesty-bar { position: sticky; top: 104px; z-index: 64; }
+
+/* columns pin below the whole block, not below two thirds of it */
+@media (min-width: 1101px) {
+  .rail, .inspector {
+    position: sticky !important;
+    top: calc(var(--chrome) + 14px) !important;
+    max-height: calc(100dvh - var(--chrome) - 30px) !important;
+  }
+}
+
+/* the shell fills the fold, so a column's frame never stops mid-page */
+.shell { min-height: calc(100dvh - var(--chrome)); }
+
+/* corpus audit belongs to the gallery screen, as drawn */
+.audit { display: none !important; }
+body[data-view="gallery"] .audit {
+  display: flex !important; flex-direction: column;
+  margin-top: 16px; align-self: start;
+}
+
+/* on phones the chrome is 202 px -- pin the title bar only, let the rest scroll */
+@media (max-width: 760px) {
+  .topbar, .honesty-bar { position: static; top: auto; }
+  .shell { min-height: 0; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   62 · THE PAGE IS THE ONLY SCROLLER
+   ----------------------------------------------------------------------
+   A sticky column can only travel as far as its grid row is tall, so on the
+   idle console (a short stage) the rail was clamped to a position *under* the
+   pinned chrome and its header came out sliced. Nested scroll areas were also
+   what made "I can't scroll" true in the first place: the wheel hit the rail's
+   little scroller and the page never moved.
+   One scroller now. The scenario list grows and scrolls with the document; the
+   receipt column stays pinned because it is short and its row is tall.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@media (min-width: 1101px) {
+  .rail {
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: flex; flex-direction: column; gap: 0;
+    align-self: start;
+  }
+  .rail-list { flex: 0 0 auto !important; max-height: none !important; overflow: visible !important; }
+  .inspector { align-self: start; }
+}
+
+@media (max-width: 1100px) {
+  .rail, .rail-list { max-height: none !important; overflow: visible !important; }
+}
+
+/* the "Ready — A01. Press Enter or Run scenario" hint: tokenised so the keys can never
+   sit on top of each other when the line has to break at 320 px */
+@media (max-width: 420px) {
+  .empty-hint {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    gap: 2px 6px; line-height: 1.55;
+  }
+  .empty-hint kbd { white-space: nowrap; }
+}

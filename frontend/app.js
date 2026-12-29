@@ -139,7 +139,9 @@ async function boot() {
     const health = await fetch("/api/health").then((r) => r.json());
     state.providers = health.providers || {};
     state.planner = health.planner || "scripted";
+    state.build = health.build || null;
     paintPlanner();
+    paintBuildStamp();
   } catch { /* stay in replay */ }
 
   renderRail();
@@ -160,6 +162,15 @@ async function boot() {
 /** The matrix is what lets the rail print each scenario's defended verdict, the way the
  *  reviewed console does. It runs once, behind the first paint, after the baseline prefill
  *  has finished; a failure changes nothing except that the rail shows titles only. */
+/* The footer carries the build the page is actually talking to. When a stale stylesheet
+   makes the layout look broken, this is the line that says which side is stale. */
+function paintBuildStamp() {
+  const el = $("#build-stamp");
+  if (!el) return;
+  el.textContent = state.build ? `build ${state.build}` : "build unknown";
+  el.dataset.build = state.build || "";
+}
+
 function primeMatrix() {
   if (state.matrix) return Promise.resolve();
   return fetch("/api/matrix")

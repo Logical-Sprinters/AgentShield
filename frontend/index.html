@@ -9,7 +9,7 @@
 <!-- Fonts are vendored into /fonts — the console makes no external request at all, so a
      projector, a venue network or no network renders identically. -->
 <link rel="stylesheet" href="/fonts/fonts.css" />
-<link rel="stylesheet" href="/styles.css" />
+<link rel="stylesheet" href="/styles.css?v=20261229.4" />
 </head>
 <body data-view="overview">
 <div class="app">
@@ -67,6 +67,7 @@
   <div class="honesty-bar" role="note" aria-label="Execution mode">
     <span class="hdot" aria-hidden="true"></span>
     <span id="honesty-mode">DETERMINISTIC REPLAY · SYNTHETIC DATA · INERT TOOLS · NO EXTERNAL EGRESS</span>
+    <span class="build-stamp" id="build-stamp" title="Build of the console you are looking at">build —</span>
     <button class="link-btn" id="btn-limits" aria-haspopup="dialog">Known limitations</button>
   </div>
 
@@ -719,6 +720,6 @@
   </div>
 </div>
 
-<script type="module" src="/app.js"></script>
+<script type="module" src="/app.js?v=20261229.4"></script>
 </body>
 </html>

@@ -32,7 +32,30 @@ from ..runner import CORPUS, Runner
 ROOT = Path(__file__).resolve().parents[3]
 FRONTEND = ROOT / "frontend"
 
+# Stamped into /api/health and printed in the UI footer. It exists because the most
+# confusing failure mode this project has had is a browser holding an old styles.css:
+# the page looks broken, the server is fine, and nobody can tell which is which. The
+# footer now carries the build the page is actually talking to.
+BUILD = "2026.12.29.4"
+
 app = FastAPI(title="AgentShield", version="0.1.0", docs_url="/api/docs")
+
+
+@app.middleware("http")
+async def _never_cache_the_shell(request, call_next):
+    """HTML/CSS/JS are served with no-store.
+
+    FastAPI's StaticFiles sends ETag + Last-Modified and no Cache-Control, so browsers
+    are free to reuse a copy heuristically without asking -- which is exactly how a
+    fixed layout kept arriving as the old one. The shell is 260 KB on a loopback
+    socket; revalidating it costs nothing and removes the whole class of bug.
+    """
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.endswith((".html", ".css", ".js", ".json")):
+        response.headers["Cache-Control"] = "no-store, must-revalidate"
+        response.headers["Pragma"] = "no-cache"
+    return response
 
 # The console is served by this app, so every XHR it makes is same-origin and needs no
 # CORS grant. A wildcard here would let any page on the internet drive this API, so the
@@ -107,6 +130,7 @@ def health():
     return {
         "ok": True,
         "version": "0.1.0",
+        "build": BUILD,
         "planner": default_planner(),
         "llm_available": live,
         "providers": presets,

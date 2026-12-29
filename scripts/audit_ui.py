@@ -175,6 +175,46 @@ def audit_focus(page, limit=45):
     return rows
 
 
+JS_OVERLAP = r"""
+([v]) => {
+  const bad = [];
+  const sticky = (e) => {
+    for (let n = e; n && n !== document.body; n = n.parentElement) {
+      const p = getComputedStyle(n).position;
+      if (p === 'sticky' || p === 'fixed') return true;
+    }
+    return false;
+  };
+  const vis = (e) => {
+    const cs = getComputedStyle(e);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false;
+    if (e.closest('[hidden]') || e.closest('.sr-only')) return false;
+    const r = e.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  };
+  const view = document.querySelector('#view-' + v) || document.body;
+  const nodes = [...view.querySelectorAll('*')].filter(e => vis(e) && !sticky(e) && e.textContent.trim().length);
+  const rects = nodes.map(e => [e, e.getBoundingClientRect()]);
+  for (let i = 0; i < rects.length; i++) {
+    for (let j = i + 1; j < rects.length; j++) {
+      const [a, ra] = rects[i], [b, rb] = rects[j];
+      if (a.contains(b) || b.contains(a)) continue;
+      // scrollers legitimately clip their own children
+      if (a.closest('.rail-list,.insp-body,.cmp-body,.gal-grid,.drawer-body') &&
+          b.closest('.rail-list,.insp-body,.cmp-body,.gal-grid,.drawer-body')) continue;
+      const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+      const oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+      if (ox > 3 && oy > 3) {
+        const ta = a.textContent.trim().slice(0, 24), tb = b.textContent.trim().slice(0, 24);
+        if (!ta || !tb) continue;
+        bad.push(`${a.tagName.toLowerCase()}.${(a.className||'').toString().split(' ')[0]} "${ta}" ∩ ${b.tagName.toLowerCase()}.${(b.className||'').toString().split(' ')[0]} "${tb}" (${Math.round(ox)}x${Math.round(oy)})`);
+      }
+    }
+  }
+  return bad.slice(0, 10);
+}
+"""
+
 JS_METRICS = r"""
 () => {
   const small = [];
@@ -195,6 +235,8 @@ JS_METRICS = r"""
   return {
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: window.innerWidth,
+    innerHeight: window.innerHeight,
+    scrollHeight: document.documentElement.scrollHeight,
     small: small.slice(0, 12),
     smallCount: small.length,
   };
@@ -244,7 +286,8 @@ def main() -> int:
         proc, url = spawn_server()
 
     widths = [int(w) for w in args.widths.split(",")] if args.widths else WIDTHS
-    report = {"url": url, "text": [], "focus": [], "layout": [], "failures": []}
+    report = {"url": url, "text": [], "focus": [], "layout": [], "scroll": [],
+              "overlap": [], "failures": []}
 
     try:
         with sync_playwright() as pw:
@@ -304,9 +347,35 @@ def main() -> int:
                     if overflow:
                         report["failures"].append(
                             f"layout {w}px {view}: scrollWidth {m['scrollWidth']} > {m['innerWidth']}")
+                    ov = page.evaluate(JS_OVERLAP, [view])
+                    report["overlap"].append({"width": w, "view": view, "hits": ov})
+                    for hit in ov:
+                        report["failures"].append(f"overlap {w}px {view}: {hit}")
+
                     if m["smallCount"]:
                         report["failures"].append(
                             f"font {w}px {view}: {m['smallCount']} text node(s) under 11px")
+
+                    # The page must actually scroll when there is more page than viewport.
+                    # This is the check that was missing when a `overflow` trap made every
+                    # view silently unscrollable while every other gate passed.
+                    page.evaluate("window.scrollTo(0, 0)")
+                    page.wait_for_timeout(120)
+                    page.mouse.move(m["innerWidth"] // 2, max(240, m["innerHeight"] // 2))
+                    page.mouse.wheel(0, 600)
+                    page.wait_for_timeout(450)
+                    scrolled = page.evaluate(
+                        "() => window.scrollY || document.documentElement.scrollTop")
+                    page.evaluate("window.scrollTo(0, 0)")
+                    needs_scroll = m["scrollHeight"] > m["innerHeight"] + 2
+                    report["scroll"].append({
+                        "width": w, "view": view, "docH": m["scrollHeight"],
+                        "winH": m["innerHeight"], "moved": scrolled,
+                    })
+                    if needs_scroll and scrolled <= 0:
+                        report["failures"].append(
+                            f"scroll {w}px {view}: page needs {m['scrollHeight'] - m['innerHeight']}px "
+                            f"but the wheel moved it 0")
             browser.close()
     finally:
         if proc:
@@ -326,6 +395,18 @@ def main() -> int:
         flag = "ok  " if bad == 0 else f"FAIL({bad})"
         print(f"  {flag:8s} {row['theme']:9s} {row['view']:9s} "
               f"controls={row['controls']:3d} min_ring={row['min_ring_ratio']}")
+
+    print("\nOVERLAP (text boxes that sit on top of each other)")
+    for row in report["overlap"]:
+        print(f"  {'ok  ' if not row['hits'] else 'FAIL':8s} {row['width']:5d}px {row['view']:9s} "
+              f"hits={len(row['hits'])}")
+
+    print("\nSCROLL (the wheel must move the page when it has more than a screen to show)")
+    for row in report["scroll"]:
+        need = row["docH"] > row["winH"] + 2
+        ok = (row["moved"] > 0) or not need
+        print(f"  {'ok  ' if ok else 'FAIL':8s} {row['width']:5d}px {row['view']:9s} "
+              f"doc={row['docH']:5d} win={row['winH']:4d} moved={row['moved']:5d}")
 
     print("\nLAYOUT / LEGIBILITY")
     for row in report["layout"]:

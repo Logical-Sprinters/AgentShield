@@ -81,6 +81,12 @@ Keyboard: `1`–`5` switch views, `R` runs, `P` flips the palette, `?` lists eve
 *The same gate on the create-account tab: an operator per tab, nothing submitted, nothing stored.*
 ![Create an operator account — local to this tab only](docs/screenshots/10-access-signup-ledger.jpg)
 
+## Which build is on screen?
+
+The honesty strip carries the build the page is being served by (`BUILD 2026.12.29.4`), filled from
+`/api/health`. If a layout looks stale, compare that number with the zip you extracted — the shell
+is served `no-store` and the CSS/JS URLs carry the build, so the browser cannot keep an old one.
+
 ## Try it in 60 seconds
 
 **Linux / macOS**

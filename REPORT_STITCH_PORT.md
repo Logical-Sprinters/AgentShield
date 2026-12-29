@@ -378,3 +378,44 @@ The pair now belongs to the scenario it was prefetched for: `selectScenario()` k
 scenario. Ten consecutive cold loads: strip visible 10/10 (it was 4/6 before). The guard that
 caught it now waits for the content with a deadline instead of sleeping 1200 ms — the failure it
 guards is a deadlock, not a stopwatch.
+
+## 13 · Why it kept looking broken, and the three things that were actually wrong
+
+A screenshot from the user's own browser showed the console with a scenario list clipped after the
+filter row, the corpus-audit panel sitting on top of it, and a page that would not scroll. Two of
+those cannot happen in the current code, which is the tell: the browser was rendering an older
+stylesheet. Three separate defects, in order of how much they mattered:
+
+**1 · The shell could be cached without asking.** `StaticFiles` sends `ETag` and `Last-Modified` and
+no `Cache-Control`, so a browser may reuse its copy heuristically and never ask again. Every layout
+fix since landed behind that. HTML/CSS/JS are now served `no-store, must-revalidate`, the two asset
+URLs carry the build (`/styles.css?v=20261229.4`), and the honesty strip prints `BUILD 2026.12.29.4`
+from `/api/health` so the page can be checked at a glance instead of argued about.
+
+**2 · The corpus-audit panel was never hidden.** `.audit { display:none }` set the view gate, and a
+later `.audit { display:flex }` from the port overrode it unconditionally — so a panel meant for the
+gallery screen was laid into the console's left column, behind the sticky rail and a few pixels
+wider than it, which is exactly the sliver of white and the banded overlap in the screenshot. The
+gate is restored: `display:none` unless `body[data-view="gallery"]`.
+
+**3 · The honesty bar was pinned to the wrong offset.** It was `position: sticky; top: 0` *under*
+two other pinned bars, so it parked behind them and peeked out as a 20 px slice across the top of
+the rail — the "cut header" that made the whole column look broken while scrolled. The three bars
+now stack as one pinned block (`0 / 40 / 104`) exposed as `--chrome: 145px`, and everything that
+pins below it uses that variable.
+
+While fixing those, the rail stopped being a nested scroller. A sticky column can only travel as far
+as its grid row is tall, so on the idle console (short stage) the rail was clamped to a position
+underneath the pinned chrome and sliced its own header. The page is now the single scroller: the
+scenario list grows and scrolls with the document, the receipt column stays pinned because it is
+short and its row is tall, and no wheel gesture is swallowed by a nested box.
+
+Two gates were added so none of this can come back silently:
+
+```
+OVERLAP   5 widths × 5 views · hits=0   (text boxes that sit on top of each other)
+SCROLL    5 widths × 5 views · the wheel must move the page whenever docH > winH
+          1440/1280 compare is exactly one screen and correctly moves 0
+```
+
+`timeout 900 python3 scripts/audit_ui.py --spawn` → `all checks passed` · `pytest -q` → 56 passed.
