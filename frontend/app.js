@@ -101,17 +101,27 @@ function renderTicker() {
 /** A one-line scroll listener: the bars grow a shadow only once content is under them. */
 function wireScrollEdge() {
   const bars = [$(".win-bar"), $(".topbar")].filter(Boolean);
+  const stage = $("#stage");
+  const node = stage && stage.querySelector(".stage-head");
   let ticking = false;
+
   const paint = () => {
     const stuck = window.scrollY > 4;
     bars.forEach((b) => b.classList.toggle("is-stuck", stuck));
+    /* The stage head pins inside its own scroller so the task and the run controls stay
+       reachable. Once you are reading the trace, the baseline strip is no longer what you
+       need -- it folds away and the head becomes a 1-line title bar. */
+    if (node) node.classList.toggle("is-compact", (stage.scrollTop || 0) > 48);
     ticking = false;
   };
-  window.addEventListener("scroll", () => {
+  const onScroll = () => {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(paint);
-  }, { passive: true });
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  stage?.addEventListener("scroll", onScroll, { passive: true });
   paint();
 }
 

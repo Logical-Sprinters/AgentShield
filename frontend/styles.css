@@ -4725,3 +4725,146 @@ body[data-view="gallery"] .audit {
   }
   .empty-hint kbd { white-space: nowrap; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   63 · THE CONSOLE IS A CONSOLE
+   ----------------------------------------------------------------------
+   Letting the whole document scroll made the console a 2 000 px page whose
+   middle column was empty for a screen and a half -- the rail is 22 rows, the
+   stage is not. The reviewed screen is a fixed console: three columns, each
+   one scrolling inside itself, the page itself exactly one screen tall.
+   That only ever looked broken here because those columns were `overflow:
+   hidden` (nothing scrollable at all). They are real scroll regions now, with
+   visible scrollbars and nothing clipped.
+   Only the console gets this treatment: overview, gallery and access are
+   documents and keep scrolling normally.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@media (min-width: 1101px) {
+  body[data-view="console"] .shell {
+    height: calc(100dvh - var(--chrome));
+    max-height: calc(100dvh - var(--chrome));
+    min-height: 0;
+    overflow: hidden;
+    align-items: stretch;
+    padding-bottom: 0;
+  }
+
+  /* the rail: head and filters stay, the list is the scroller */
+  body[data-view="console"] .rail {
+    position: static !important;
+    height: 100%; min-height: 0; max-height: none !important;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  body[data-view="console"] .rail-list {
+    flex: 1 1 auto !important; min-height: 0;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overscroll-behavior: auto;
+    border-bottom: 2px solid var(--rule-soft);
+  }
+
+  /* the stage: its head pins, the trace scrolls */
+  body[data-view="console"] #stage,
+  body[data-view="console"] .stage {
+    min-height: 0; max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: auto;
+  }
+  body[data-view="console"] .stage-head {
+    position: sticky; top: 0; z-index: 3;
+    background: var(--surface);
+  }
+
+  /* the receipt: already a column, its body scrolls */
+  body[data-view="console"] .inspector {
+    position: static !important;
+    height: 100%; min-height: 0; max-height: none !important;
+    overflow: hidden;
+  }
+  body[data-view="console"] .insp-body { overflow-y: auto; overscroll-behavior: auto; }
+
+  /* a hairline so a column reads as scrollable before you touch it */
+  body[data-view="console"] .rail-list,
+  body[data-view="console"] #stage,
+  body[data-view="console"] .insp-body { scrollbar-gutter: stable; }
+}
+
+/* the pinned stage head must actually be opaque, and the rail's id column must keep
+   its own width instead of being squeezed by the scrollbar */
+@media (min-width: 1101px) {
+  body[data-view="console"] .stage-head {
+    background: var(--surface) !important;
+    box-shadow: 0 2px 0 var(--rule);
+  }
+  body[data-view="console"] .scn {
+    grid-template-columns: max-content minmax(0, 1fr) !important;
+  }
+  body[data-view="console"] .scn-id,
+  body[data-view="console"] .scn-kind { white-space: nowrap; }
+  body[data-view="console"] .scn-out { white-space: nowrap; }
+}
+
+/* the stage head folds to a one-line title once you are reading the trace */
+@media (min-width: 1101px) {
+  body[data-view="console"] .stage-head { transition: padding var(--t-2) var(--ease-out); }
+  body[data-view="console"] .stage-head .compare-strip {
+    transition: max-height var(--t-3) var(--ease-out), opacity var(--t-2) linear, margin var(--t-2) linear;
+    max-height: 240px; opacity: 1; overflow: hidden;
+  }
+  body[data-view="console"] .stage-head .task-line,
+  body[data-view="console"] .stage-head h1,
+  body[data-view="console"] .stage-head .stage-task {
+    transition: font-size var(--t-2) var(--ease-out);
+  }
+  body[data-view="console"] .stage-head.is-compact .compare-strip {
+    max-height: 0; opacity: 0; margin-block: 0; pointer-events: none;
+  }
+  body[data-view="console"] .stage-head.is-compact { padding-bottom: 10px; }
+}
+
+/* collapse it completely, borders and padding included, so no 20 px sliver is left */
+@media (min-width: 1101px) {
+  body[data-view="console"] .stage-head .compare-strip {
+    transition: max-height var(--t-3) var(--ease-out), opacity var(--t-2) linear,
+                margin var(--t-2) linear, padding var(--t-2) linear,
+                border-width var(--t-2) linear;
+  }
+  body[data-view="console"] .stage-head.is-compact .compare-strip {
+    max-height: 0; opacity: 0; margin-block: 0; padding-block: 0;
+    border-top-width: 0; border-bottom-width: 0; pointer-events: none;
+  }
+}
+
+/* compact head: the task keeps one line instead of two */
+@media (min-width: 1101px) {
+  body[data-view="console"] .stage-head .task-text {
+    transition: max-height var(--t-3) var(--ease-out);
+    max-height: 6em;
+  }
+  body[data-view="console"] .stage-head.is-compact .task-text {
+    max-height: 1.35em; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+  }
+}
+
+/* clamp to one line with a real ellipsis (the fixed max-height was cutting mid-word) */
+@media (min-width: 1101px) {
+  body[data-view="console"] .stage-head.is-compact .task-text {
+    max-height: none;
+    display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+}
+
+/* the task sentence is one of the few things worth its two lines: in compact mode it
+   keeps them, and only the baseline strip folds away (a clamped Silkscreen line ends on
+   a cut glyph, which reads as breakage -- 20 px is not worth that) */
+@media (min-width: 1101px) {
+  body[data-view="console"] .stage-head.is-compact .task-text {
+    max-height: none !important;
+    display: block !important; -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+  }
+}

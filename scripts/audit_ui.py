@@ -372,6 +372,32 @@ def main() -> int:
                         "width": w, "view": view, "docH": m["scrollHeight"],
                         "winH": m["innerHeight"], "moved": scrolled,
                     })
+                    # Console only: the columns are the scrollers at desktop widths. If a
+                    # column has more rows than its box, the wheel over it must move it.
+                    if w >= 1101 and view == "console":
+                        box = page.evaluate("""() => {
+                          const r = document.querySelector('.rail-list');
+                          if (!r) return null;
+                          const b = r.getBoundingClientRect();
+                          return {x: b.x + b.width / 2, y: b.y + Math.min(b.height / 2, 120),
+                                  can: r.scrollHeight > r.clientHeight + 2, top: r.scrollTop};
+                        }""")
+                        if box and box["can"]:
+                            page.mouse.move(box["x"], box["y"])
+                            page.mouse.wheel(0, 300)
+                            page.wait_for_timeout(350)
+                            moved = page.evaluate(
+                                "() => document.querySelector('.rail-list').scrollTop")
+                            report["scroll"].append({
+                                "width": w, "view": "console/rail",
+                                "docH": 0, "winH": 0, "moved": int(moved),
+                            })
+                            if moved <= 0:
+                                report["failures"].append(
+                                    f"scroll {w}px console: the scenario list has more rows "
+                                    f"than its box but the wheel moved it 0")
+                            page.evaluate("() => { document.querySelector('.rail-list').scrollTop = 0; }")
+
                     if needs_scroll and scrolled <= 0:
                         report["failures"].append(
                             f"scroll {w}px {view}: page needs {m['scrollHeight'] - m['innerHeight']}px "

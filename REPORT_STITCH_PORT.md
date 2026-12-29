@@ -419,3 +419,34 @@ SCROLL    5 widths × 5 views · the wheel must move the page whenever docH > wi
 ```
 
 `timeout 900 python3 scripts/audit_ui.py --spawn` → `all checks passed` · `pytest -q` → 56 passed.
+
+### 13b · The console, as a console
+
+Once the audit panel was out of the console, the document-scroll layout showed its own flaw: the
+page was 2 000 px tall because the rail holds 22 rows, and the middle column was empty for a screen
+and a half. The reviewed screen is a console — three columns, each scrolling inside itself, the
+whole thing exactly one screen tall — so that is what the console is again at ≥1101 px:
+
+| region | behaviour |
+|---|---|
+| rail | head + filter row pinned, `.rail-list` is the scroller (22 rows) |
+| stage | `.stage-head` pins inside the column; the trace scrolls under it |
+| receipt | column is fixed, `.insp-body` scrolls |
+| the page | exactly one screen — no page scroll in this view, nothing to hunt for |
+
+Overflow is real `overflow-y: auto` with `scrollbar-gutter: stable`, not the `overflow: hidden` that
+made the original build feel frozen. The stage head also folds: past 48 px of trace, the baseline
+strip collapses and the head drops from 192 px to 147 px, so you keep the task and both run controls
+and give the trace the rest. The task sentence keeps its two lines — clamping a Silkscreen line ends
+on a cut glyph, which reads as breakage, and 20 px is not worth that.
+
+Overview, gallery, access and compare remain documents and scroll normally, so the console is the
+only place with column scroll — and every column that can scroll announces itself with a scrollbar.
+
+New gates in `audit_ui.py` (all of which failed on the build in the user's screenshot):
+
+```
+OVERLAP    6 widths × 5 views × 2 palettes · hits = 0
+SCROLL     page must move on wheel whenever docH > winH        (5 widths × 5 views)
+SCROLL     console: the scenario list must move on wheel       (1280, 1440 · moved 300)
+```
