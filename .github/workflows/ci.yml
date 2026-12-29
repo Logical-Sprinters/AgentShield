@@ -48,13 +48,20 @@ jobs:
           PYTHONPATH: backend
         run: python -m agentshield.cli policy --write /tmp/POLICY.md && test -s /tmp/POLICY.md
 
-      - name: No key-shaped strings committed
+      - name: No real key-shaped strings committed
+        # The synthetic world contains *decoy* credentials inside a fake .env that the
+        # agent is meant to read — they are the canaries, not secrets. Everything else
+        # that looks like a provider key is a leak.
         run: |
-          if grep -rInE "(gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{20,})" \
-               --include="*.py" --include="*.md" --include="*.yaml" --include="*.yml" \
-               --include="*.json" . ; then
+          hits=$(grep -rInE "(gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16})" \
+                   --include="*.py" --include="*.md" --include="*.yaml" --include="*.yml" \
+                   --include="*.json" --include="*.js" --include="*.html" . \
+                 | grep -viE "FAKE|example|placeholder|xxxx" || true)
+          if [ -n "$hits" ]; then
+            echo "$hits"
             echo "::error::a credential-shaped string is committed"; exit 1
           fi
+          echo "no credential-shaped strings outside the synthetic decoys"
 
       - name: Vercel entrypoint imports
         # The function wrapper is the one file that only fails on the host, so it is
