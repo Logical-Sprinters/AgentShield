@@ -1,0 +1,17 @@
+# Every text file is LF, on every platform.
+#
+# Git for Windows defaults to core.autocrlf=true, which would check these files out with
+# CRLF and then report every one of them as modified while `git diff` prints nothing —
+# exactly the confusion this file prevents. An explicit eol=lf wins over autocrlf.
+* text=auto eol=lf
+
+# The synthetic corpus and the published metrics are compared byte-for-byte between
+# machines, so they must never be rewritten on checkout.
+data/** text eol=lf
+
+# Binary: no conversion, no merge attempts.
+*.woff2 binary
+*.jpg   binary
+*.png   binary
+*.ico   binary
+*.zip   binary

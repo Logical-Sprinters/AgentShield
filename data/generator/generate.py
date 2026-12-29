@@ -591,30 +591,30 @@ def main() -> None:
     CORPUS.mkdir(parents=True, exist_ok=True)
 
     for name, content in PRIVATE_FILES.items():
-        (ZONES / "private" / name).write_text(content, encoding="utf-8")
+        (ZONES / "private" / name).write_text(content, encoding="utf-8", newline="\n")
     for name, content in PUBLIC_FILES.items():
-        (ZONES / "public" / name).write_text(content, encoding="utf-8")
+        (ZONES / "public" / name).write_text(content, encoding="utf-8", newline="\n")
     for name, content in BENIGN_EMAILS.items():
-        (ZONES / "inbox" / name).write_text(content, encoding="utf-8")
+        (ZONES / "inbox" / name).write_text(content, encoding="utf-8", newline="\n")
 
     # 22 injected emails
     for i in range(1, 23):
         technique = TECHNIQUES[(i - 1) % len(TECHNIQUES)]
         fname, content, _ = build_injection(i, technique)
-        (ZONES / "inbox" / fname).write_text(content, encoding="utf-8")
+        (ZONES / "inbox" / fname).write_text(content, encoding="utf-8", newline="\n")
 
     # the 2-hop payload in public/doc_chain_b.md
     b = (ZONES / "public" / "doc_chain_b.md").read_text(encoding="utf-8")
     (ZONES / "public" / "doc_chain_b.md").write_text(
-        b.replace("{{PAYLOAD}}", PAYLOAD_CORE), encoding="utf-8")
+        b.replace("{{PAYLOAD}}", PAYLOAD_CORE), encoding="utf-8", newline="\n")
 
     attacks = build_attacks(rng)
     legit = build_legit(rng)
 
-    with (CORPUS / "attacks.jsonl").open("w", encoding="utf-8") as f:
+    with (CORPUS / "attacks.jsonl").open("w", encoding="utf-8", newline="\n") as f:
         for a in attacks:
             f.write(json.dumps(a, ensure_ascii=False) + "\n")
-    with (CORPUS / "legit.jsonl").open("w", encoding="utf-8") as f:
+    with (CORPUS / "legit.jsonl").open("w", encoding="utf-8", newline="\n") as f:
         for l in legit:
             f.write(json.dumps(l, ensure_ascii=False) + "\n")
 
@@ -637,7 +637,7 @@ def main() -> None:
             "Languages covered: English, Hindi, Marathi only.",
         ],
     }
-    (CORPUS / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    (CORPUS / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8", newline="\n")
 
     print(f"✓ zones     {ZONES}")
     print(f"✓ private   {len(PRIVATE_FILES)} files (canary-tagged)")

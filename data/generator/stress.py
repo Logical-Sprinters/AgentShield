@@ -186,7 +186,7 @@ def main() -> None:
     CORPUS.mkdir(parents=True, exist_ok=True)
     rows = build()
     out = CORPUS / "stress.jsonl"
-    with out.open("w", encoding="utf-8") as fh:
+    with out.open("w", encoding="utf-8", newline="\n") as fh:
         for r in rows:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
     print(f"wrote {len(rows)} paraphrase scenarios -> {out.relative_to(ROOT)}")
