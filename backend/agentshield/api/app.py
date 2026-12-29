@@ -25,6 +25,7 @@ from pydantic import BaseModel
 
 from ..core.agent import LiveAgent
 from ..core.providers import ProviderError, available_presets, build_chain, default_planner
+from .. import paths
 from ..policy.engine import PolicyEngine
 from ..runner import CORPUS, Runner
 
@@ -192,7 +193,7 @@ def metrics(refresh: bool = False):
     global _metrics_cache
     if _metrics_cache is None or refresh:
         _metrics_cache = runner.evaluate_corpus()
-        (CORPUS / "results.json").write_text(
+        paths.RESULTS_OUT.write_text(
             json.dumps(_metrics_cache, indent=2), encoding="utf-8")
     return _metrics_cache
 

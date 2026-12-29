@@ -29,6 +29,12 @@ CORPUS = ROOT / "data" / "corpus"
 ZONES_SRC = ROOT / "data" / "zones"
 
 
+# Where a fresh evaluation writes its published metrics. Tracked in git so a clone can
+# serve the audit pane before it has run anything — which means a test run must not
+# silently rewrite it. Redirect with AGENTSHIELD_RESULTS_OUT (the test suite does).
+RESULTS_OUT = Path(os.environ.get("AGENTSHIELD_RESULTS_OUT") or (CORPUS / "results.json"))
+
+
 def _looks_serverless() -> bool:
     return any(os.environ.get(k) for k in ("VERCEL", "AWS_LAMBDA_FUNCTION_NAME", "K_SERVICE"))
 

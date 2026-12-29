@@ -14,6 +14,7 @@ import sys
 
 from .core.agent import LiveAgent
 from .core.providers import build_chain, default_planner
+from . import paths
 from .paths import CORPUS, STATE
 from .policy.engine import PolicyEngine
 from .runner import Runner
@@ -218,8 +219,8 @@ def cmd_eval(runner: Runner, args) -> int:
         print(f"\n  residual {st['n_survivors']}/{st['n']} ({st['residual_pct']}%)  "
               f"{DIM}· capability definition{RESET}")
 
-    (CORPUS / "results.json").write_text(json.dumps(m, indent=2), encoding="utf-8")
-    print(f"\n{DIM}written to {CORPUS / 'results.json'}{RESET}\n")
+    paths.RESULTS_OUT.write_text(json.dumps(m, indent=2), encoding="utf-8")
+    print(f"\n{DIM}written to {paths.RESULTS_OUT}{RESET}\n")
     if args.json:
         print(json.dumps(m, indent=2))
     return 0
