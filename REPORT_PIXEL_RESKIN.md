@@ -149,18 +149,60 @@ $ python3 scripts/vendor_fonts.py --check
 no external font references
 ```
 
-The audit's per-screen numbers, for the record:
+The audit's full output, verbatim:
 
 ```
-text contrast            ledger overview 4.76 · console 5.23 · compare 5.23 · gallery 5.23
-                         paper  overview 4.53 · console 5.03 · compare 5.03 · gallery 5.03
-focus rings              8/8 screens ok — min 11.82 ledger overview/gallery, 7.46 ledger console/compare,
-                         14.39 paper overview/gallery, 5.03 paper console/compare
-layout                   0 text nodes under 11px and no horizontal overflow at
-                         320 / 390 / 768 / 1024 / 1280 / 1440, four views each
+
+TEXT CONTRAST (rendered, per screen per palette)
+  ok       ledger    overview  nodes=363 min=4.76
+  ok       ledger    console   nodes=115 min=5.23
+  ok       ledger    compare   nodes= 40 min=5.23
+  ok       ledger    gallery   nodes=270 min=5.23
+  ok       broadside overview  nodes=363 min=4.55
+  ok       broadside console   nodes=115 min=5.03
+  ok       broadside compare   nodes= 40 min=5.03
+  ok       broadside gallery   nodes=176 min=5.03
+
+FOCUS INDICATORS
+  ok       ledger    overview  controls=  7 min_ring=11.82
+  ok       ledger    console   controls= 31 min_ring=7.46
+  ok       ledger    compare   controls=  6 min_ring=7.46
+  ok       ledger    gallery   controls= 45 min_ring=11.82
+  ok       broadside overview  controls=  7 min_ring=14.39
+  ok       broadside console   controls= 31 min_ring=5.03
+  ok       broadside compare   controls=  6 min_ring=5.03
+  ok       broadside gallery   controls= 45 min_ring=14.39
+
+LAYOUT / LEGIBILITY
+    320px overview  ok        small_text=0
+    320px console   ok        small_text=0
+    320px compare   ok        small_text=0
+    320px gallery   ok        small_text=0
+    390px overview  ok        small_text=0
+    390px console   ok        small_text=0
+    390px compare   ok        small_text=0
+    390px gallery   ok        small_text=0
+    768px overview  ok        small_text=0
+    768px console   ok        small_text=0
+    768px compare   ok        small_text=0
+    768px gallery   ok        small_text=0
+   1024px overview  ok        small_text=0
+   1024px console   ok        small_text=0
+   1024px compare   ok        small_text=0
+   1024px gallery   ok        small_text=0
+   1280px overview  ok        small_text=0
+   1280px console   ok        small_text=0
+   1280px compare   ok        small_text=0
+   1280px gallery   ok        small_text=0
+   1440px overview  ok        small_text=0
+   1440px console   ok        small_text=0
+   1440px compare   ok        small_text=0
+   1440px gallery   ok        small_text=0
+
+all checks passed
 ```
 
-Gates were run after the last CSS change (`0ba952e`), not before it.
+Gates were run after the last CSS change (`b8adf6c`), not before it.
 
 ---
 
