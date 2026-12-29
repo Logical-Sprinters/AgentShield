@@ -210,6 +210,7 @@ frontend/              zero-build console (vanilla ES modules, no dependencies)
 rules/policy.yaml      the policy, written to be read by a non-engineer
 data/generator/        seeded synthetic world generator (generate.py · stress.py)
 docs/                  ARCHITECTURE · DATASET · EVAL · POLICY · THREAT_MODEL · DEPLOY
+frontend/fonts/         vendored woff2 — the console makes no external request (scripts/vendor_fonts.py)
 tests/                 54 tests (43 engine/API + 11 browser) — the claims in this README
 ```
 

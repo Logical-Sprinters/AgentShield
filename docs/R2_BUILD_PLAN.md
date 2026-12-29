@@ -69,7 +69,7 @@ If a build task does not serve one of these 6 beats, it is bonus work — and bo
 | Policy engine | Pure Python, rules as YAML/JSON | **No LLM in the decision path.** Determinism is the whole pitch — an LLM judge inside the gate would be the same flaw we're fixing |
 | Provenance | Lexical n-gram overlap by default; optional sentence-transformers ("semantic") | Keeps install light; semantic mode is a toggle, not a dependency |
 | Trace store | SQLite (run index) + JSONL receipts | Queryable, and diffable/committable for the repo |
-| Frontend | **shipped:** vanilla JS + CSS, zero build step, no dependencies. React/Vite were planned and dropped — they bought nothing a static ES-module app cannot do, and a build step is one more thing that can fail in front of a judge | UI is "very high priority" per our own constraint; a CLI will not win this |
+| Frontend | **shipped:** vanilla JS + CSS, zero build step, **zero external requests** (fonts vendored in `frontend/fonts/`). React/Vite were planned and dropped — they bought nothing a static ES-module app cannot do, and a build step is one more thing that can fail in front of a judge | UI is "very high priority" per our own constraint; a CLI will not win this |
 | Serving | **One Docker image: FastAPI serves the built SPA** | One deploy, no CORS/proxy pain, one live link |
 | Deploy | Render free tier or Hugging Face Spaces (Docker) | Live demo link is "if available" — nice to have, never a blocker |
 | Tests | pytest + ruff | Eval harness doubles as the test suite |
