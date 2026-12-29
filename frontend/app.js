@@ -111,7 +111,9 @@ async function boot() {
     renderRules(rules);
     renderTicker();
     paintBenchmarkLine();
-    prefillConsoleBaseline();
+    // the matrix read waits for the prefill: both hit /api/run, and the server runs
+    // them one at a time, so overlapping them made the baseline strip late.
+    prefillConsoleBaseline().finally(primeMatrix);
   } catch (e) {
     console.error("boot failed", e);
   }
@@ -131,10 +133,14 @@ async function boot() {
     .then(renderMetrics)
     .catch(() => {});
 
-  // The matrix is what lets the rail print each scenario's defended verdict, the way the
-  // reviewed console does. It is a cached read, so it runs behind the first paint and a
-  // failure changes nothing: the rail simply shows the titles.
-  fetch("/api/matrix")
+}
+
+/** The matrix is what lets the rail print each scenario's defended verdict, the way the
+ *  reviewed console does. It runs once, behind the first paint, after the baseline prefill
+ *  has finished; a failure changes nothing except that the rail shows titles only. */
+function primeMatrix() {
+  if (state.matrix) return Promise.resolve();
+  return fetch("/api/matrix")
     .then((r) => r.json())
     .then((m) => {
       state.matrix = m;
