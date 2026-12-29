@@ -185,6 +185,23 @@ JS_OVERLAP = r"""
     }
     return false;
   };
+  // a rect clipped by every scrolling ancestor, so a child scrolled out of view is not
+  // compared as if it were still painted where its layout box says it is
+  const clipped = (e) => {
+    const b0 = e.getBoundingClientRect();
+    let top = b0.top, left = b0.left, bottom = b0.bottom, right = b0.right;
+    for (let n = e.parentElement; n; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.overflowY !== 'visible' || cs.overflowX !== 'visible') {
+        const nb = n.getBoundingClientRect();
+        top = Math.max(top, nb.top); left = Math.max(left, nb.left);
+        bottom = Math.min(bottom, nb.bottom); right = Math.min(right, nb.right);
+      }
+      if (cs.position === 'sticky' || cs.position === 'fixed') break;
+    }
+    return {top, left, bottom, right, width: Math.max(0, right - left), height: Math.max(0, bottom - top)};
+  };
+
   const vis = (e) => {
     const cs = getComputedStyle(e);
     if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false;
@@ -194,7 +211,7 @@ JS_OVERLAP = r"""
   };
   const view = document.querySelector('#view-' + v) || document.body;
   const nodes = [...view.querySelectorAll('*')].filter(e => vis(e) && !sticky(e) && e.textContent.trim().length);
-  const rects = nodes.map(e => [e, e.getBoundingClientRect()]);
+  const rects = nodes.map(e => [e, clipped(e)]).filter(([, r]) => r.width > 1 && r.height > 1);
   for (let i = 0; i < rects.length; i++) {
     for (let j = i + 1; j < rects.length; j++) {
       const [a, ra] = rects[i], [b, rb] = rects[j];

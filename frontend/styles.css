@@ -4868,3 +4868,44 @@ body[data-view="gallery"] .audit {
     overflow: visible !important;
   }
 }
+
+/* in the console the rail is a flex column: its head and filters must keep their height,
+   or they shrink to nothing and their text spills down over the scrolling list */
+@media (min-width: 1101px) {
+  body[data-view="console"] .rail > *:not(.rail-list) { flex: 0 0 auto; }
+  body[data-view="console"] .rail-head { min-height: 44px; }
+}
+
+/* flex-basis must be 0 for the list to take the *remaining* height and scroll inside it;
+   with `auto` the basis is the content height, so the list grows past the rail instead */
+@media (min-width: 1101px) {
+  body[data-view="console"] .rail-list {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  body[data-view="console"] .rail { overflow: hidden; }
+}
+
+/* the single grid row must be exactly the shell's height, or every column is content-sized
+   and the fixed shell just clips them */
+@media (min-width: 1101px) {
+  body[data-view="console"] .shell {
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-content: stretch;
+  }
+  body[data-view="console"] .rail,
+  body[data-view="console"] #stage,
+  body[data-view="console"] .inspector { min-height: 0; }
+}
+
+/* the list lives inside .rail-body, so that is the box that has to be constrained */
+@media (min-width: 1101px) {
+  body[data-view="console"] .rail-body {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  body[data-view="console"] .rail-body > *:not(.rail-list) { flex: 0 0 auto; }
+}
