@@ -305,6 +305,22 @@ git diff  --stat  -- data           # how much
 make reset-data                     # put data/ back the way it was committed
 ```
 
+**On Windows there is no `make` by default** — use the launcher:
+
+```bat
+run.bat reset                       ::  or:  .\run.ps1 reset
+git  checkout -- data/corpus/results.json data/zones
+```
+
+**If every file under `data/` shows as modified but `git diff` prints nothing**, that is line
+endings, not edits: Python's text mode on Windows writes CRLF, and Git for Windows hides the
+difference. The fix is in this repo (`.gitattributes` pins `eol=lf`, the generators pass
+`newline="\n"`), so restore once and it will not come back:
+
+```
+git checkout -- data/
+```
+
 ---
 
 ## Status & roadmap

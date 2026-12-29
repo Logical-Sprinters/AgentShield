@@ -1,6 +1,6 @@
 @echo off
 REM AgentShield - Windows launcher (cmd.exe)
-REM Usage:  run.bat run     (or: setup ^| data ^| llm ^| eval ^| test)
+REM Usage:  run.bat run     (or: setup ^| data ^| llm ^| eval ^| test ^| reset)
 
 setlocal
 cd /d "%~dp0"
@@ -14,6 +14,7 @@ if /I "%1"=="data"  goto data
 if /I "%1"=="llm"   goto llm
 if /I "%1"=="eval"  goto eval
 if /I "%1"=="test"  goto test
+if /I "%1"=="reset" goto reset
 if /I "%1"=="help"  goto help
 goto run
 
@@ -60,8 +61,15 @@ goto end
 %PYEXE% -m pytest -q
 goto end
 
+:reset
+echo Restoring generated files under data\ (results.json, zones)...
+git checkout -- data/corpus/results.json data/zones
+git status --short -- data
+echo Done. Anything still listed above is a real change, not a regenerated file.
+goto end
+
 :help
-echo usage: run.bat [setup ^| data ^| run ^| llm ^| eval ^| test]
+echo usage: run.bat [setup ^| data ^| run ^| llm ^| eval ^| test ^| reset]
 
 :end
 endlocal

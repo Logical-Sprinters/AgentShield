@@ -5,7 +5,7 @@
 
 param(
   [Parameter(Position = 0)]
-  [ValidateSet("setup", "data", "run", "llm", "eval", "test", "help")]
+  [ValidateSet("setup", "data", "run", "llm", "eval", "test", "reset", "help")]
   [string]$Task = "run"
 )
 
@@ -51,7 +51,15 @@ switch ($Task) {
   "llm"  { Invoke-Server "llm" }
   "eval" { & $py -m agentshield.cli eval }
   "test" { & $py -m pytest -q }
+  "reset" {
+    # `eval` republishes this machine's latency into results.json; `data` regenerates the
+    # world. Neither should leave the tree dirty when you go to submit.
+    Write-Host "restoring generated files under data\ ..." -ForegroundColor Cyan
+    git checkout -- data/corpus/results.json data/zones
+    git status --short -- data
+    Write-Host "done. Anything still listed above is a real change, not a regenerated file." -ForegroundColor DarkGray
+  }
   default {
-    Write-Host "usage: .\run.ps1 [setup|data|run|llm|eval|test]"
+    Write-Host "usage: .\run.ps1 [setup|data|run|llm|eval|test|reset]"
   }
 }
