@@ -3975,3 +3975,490 @@ body[data-theme="ledger"] .keys { background: rgba(6,8,11,.72) !important; }
 .scn .scn-kind { font-size: 11px !important; }
 .scn .scn-out { font-size: 11px !important; }
 .rcpt-body .pill { font-size: 11px !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   46 · THE PAGE SCROLLS
+   ----------------------------------------------------------------------
+   The first build was a fixed-height app shell: `body{overflow:hidden}` plus
+   `flex:1; min-height:0` panels. On Windows Chrome the wheel went to the body,
+   the body refused to scroll, and any panel whose content outgrew its share was
+   simply clipped — nothing moved. This makes the document the scroll container
+   and the two bars above it sticky. No panel clips its content any more.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html, body {
+  height: auto !important;
+  min-height: 100%;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: none;
+}
+body { -webkit-overflow-scrolling: touch; }
+
+.app {
+  height: auto !important;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+
+/* the two bars stay put while the page moves under them */
+.win-bar { position: sticky; top: 0; z-index: 70; }
+.topbar  { position: sticky; top: 40px; z-index: 65; }
+.honesty-bar { position: relative; z-index: 50; }
+
+/* every view flows; nothing is a nested scroll trap */
+.view, .task-view, #view-overview, #view-compare, #view-gallery, #view-access {
+  height: auto !important;
+  min-height: 0;
+  overflow: visible !important;
+}
+.shell { height: auto !important; align-items: start; }
+.stage { min-height: 0; }
+.rail, .inspector, .cmp-col, .gal-panel, .handshake, .acc-card { align-self: start; }
+
+/* panels that used to clip now grow */
+.trace-wrap, .insp-body, .cmp-body, .gal-grid, .rail-list, .audit, .drawer-body {
+  max-height: none !important;
+  overflow: visible !important;
+}
+.rail-list { padding-bottom: 6px; }
+
+/* the rail is long; it keeps its own scroll only where the viewport is short */
+@media (min-height: 900px) {
+  .rail-list { max-height: calc(100dvh - 300px) !important; overflow-y: auto !important; }
+}
+
+/* the trace result body no longer truncates to a fixed height */
+.step .step-result { max-height: none !important; }
+
+/* scrollbar: square, rule-coloured, never overlay-thin */
+* { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--bg-2); border-left: 2px solid var(--rule); }
+::-webkit-scrollbar-thumb { background: var(--rule); border: 2px solid var(--bg-2); }
+::-webkit-scrollbar-thumb:hover { background: var(--title); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   47 · OVERLAP AND CLIPPING FIXES
+   ----------------------------------------------------------------------
+   `.csa-k/.csa-v` were inline spans beside a long value, so a long body text
+   ran under the next label. They are a two-column grid now, one pair per row.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.cs-args {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 10px; row-gap: 3px;
+  align-items: baseline;
+}
+.cs-args .csa-k { color: var(--muted); white-space: nowrap; }
+.cs-args .csa-v {
+  color: var(--ink); min-width: 0;
+  overflow-wrap: anywhere; word-break: break-word;
+}
+.cs-args .csa-sep { display: none; }
+
+/* ── the rail in the stacked layout: a real scroll region, not a clip ────── */
+@media (max-width: 1100px) {
+  .rail { max-height: none !important; overflow: visible !important; }
+  .rail-list {
+    max-height: 340px !important; min-height: 0;
+    overflow-y: auto !important; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .rail-list::after { content: ""; display: block; height: 2px; }
+}
+
+/* ── the desktop three-column layout: rail and receipt stay beside the stage ─ */
+@media (min-width: 1101px) {
+  .rail, .inspector {
+    position: sticky; top: 112px;
+    max-height: calc(100dvh - 128px);
+    overflow: hidden !important;
+    display: flex; flex-direction: column;
+  }
+  .rail-list { overflow-y: auto !important; min-height: 0; flex: 1 1 auto; }
+  .insp-body { overflow-y: auto !important; min-height: 0; flex: 1 1 auto; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   48 · ARCADE, DONE PROPERLY
+   ----------------------------------------------------------------------
+   The dark palette had one flaw that made the whole screen look wrong: every
+   hard shadow was drawn in the *rule* colour, so each card had a 2 px cream
+   border and a second cream line 4 px behind it. At a glance that reads as
+   misalignment. Shadows in Arcade are near-black now, borders are split into a
+   structural rule and a loud one, and the stock has real steps instead of four
+   nearly identical greys.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+body[data-theme="ledger"] {
+  --bg:        #0D1117;   /* the page */
+  --bg-2:      #121821;   /* bars, insets */
+  --surface:   #1A222D;   /* cards */
+  --surface-2: #222C39;   /* chips, nested blocks */
+  --surface-3: #2A3644;
+  --ink:       #F4EEE0;
+  --ink-2:     #DCD5C4;
+  --muted:     #B0A997;
+  --faint:     #8E8878;
+  --rule:      #EFE7D4;               /* loud: panel frames, chips */
+  --rule-soft: #39434F;               /* quiet: inner dividers, table lines */
+  --rule-strong:#FFFFFF;
+  --shadow-hard: 4px 4px 0 #04070A;
+  --shadow-hard-sm: 2px 2px 0 #04070A;
+  --shadow-pop: 6px 6px 0 #04070A;
+  --shadow-soft: 3px 3px 0 #04070A;
+  --title:     #1FC2BA;
+  --title-ink: #08100F;
+  --action:    #FFC23B;
+  --action-ink:#100D05;
+  --accent:    #1FC2BA;
+  --code-bg:   #090D12;
+  --code-fg:   #F4EEE0;
+  --dither-img: none;
+}
+
+body[data-theme="broadside"] {
+  --rule-soft: #B9AF95;
+  --surface-3: #EFE6D2;
+}
+
+/* where the double line hurt most, the quiet rule does the work */
+body[data-theme="ledger"] .step,
+body[data-theme="ledger"] .cs,
+body[data-theme="ledger"] .scn,
+body[data-theme="ledger"] .gal-card,
+body[data-theme="ledger"] .kv dt,
+body[data-theme="ledger"] .kv dd,
+body[data-theme="ledger"] .csf-row,
+body[data-theme="ledger"] .lf-item { border-color: var(--rule-soft); }
+
+body[data-theme="ledger"] .trace .step { border-bottom-color: var(--rule-soft) !important; }
+body[data-theme="ledger"] .gal-card { border-bottom-color: var(--rule-soft) !important; }
+body[data-theme="ledger"] .rail-list .scn { border-color: var(--rule-soft); }
+
+/* the rail rows line up: id on the left, verdict right, title under both */
+.scn { align-items: start !important; }
+.scn .scn-id, .scn .scn-out { line-height: 1.25; padding-top: 1px; }
+
+/* panels get a real edge, so the near-black shadow reads as depth */
+body[data-theme="ledger"] .rail,
+body[data-theme="ledger"] .stage,
+body[data-theme="ledger"] .inspector,
+body[data-theme="ledger"] .gal-panel,
+body[data-theme="ledger"] .cmp-col,
+body[data-theme="ledger"] .acc-card,
+body[data-theme="ledger"] .pipeline-card,
+body[data-theme="ledger"] .replay-panel,
+body[data-theme="ledger"] .outcome {
+  border: 2px solid var(--rule) !important;
+  box-shadow: var(--shadow-hard) !important;
+}
+
+/* the teal bars keep their ink; the body under them gets a quiet inset */
+body[data-theme="ledger"] .outcome { background: var(--surface); }
+body[data-theme="ledger"] .why { background: var(--surface-2) !important; border-color: var(--rule-soft) !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   49 · COMPACT STEPS
+   A step is a row, not an essay. The result is clamped to three lines and the
+   full text is one click away (the step opens the receipt). The head never
+   wraps its latency onto a second line.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.trace .step .step-head {
+  display: grid;
+  grid-template-columns: 26px minmax(0, max-content) minmax(0, 1fr) max-content max-content max-content;
+  column-gap: 10px; align-items: baseline; row-gap: 0;
+}
+.trace .step .step-head .tool-name { white-space: nowrap; }
+.trace .step .step-head .arg-echo {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  justify-self: stretch; text-align: right; color: var(--muted);
+}
+.trace .step .step-head .lat { white-space: nowrap; justify-self: end; }
+
+.trace .step .step-result {
+  display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3; line-clamp: 3;
+  overflow: hidden;
+}
+.trace .step.is-sel .step-result { -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+
+@media (max-width: 620px) {
+  .trace .step .step-head {
+    grid-template-columns: 22px minmax(0, max-content) minmax(0, 1fr) max-content;
+  }
+  .trace .step .step-head .lat { grid-column: 2 / -1; justify-self: start; margin-top: 4px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   50 · MOTION
+   ----------------------------------------------------------------------
+   Micro-interactions stay at the design system's 80 ms. Entrances are longer
+   (140–260 ms, ease-out) because the design system has no rule for a view
+   arriving, and a hard cut between five screens was the flattest thing left.
+   Still: no gradients, no glow, no blur, no bounce, and `prefers-reduced-motion`
+   turns every one of them off.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --t-1: 80ms;          /* hover, press, colour */
+  --t-2: 160ms;         /* rows, chips */
+  --t-3: 260ms;         /* views */
+  --ease-out: cubic-bezier(.16,.84,.44,1);
+  --ease-in-out: cubic-bezier(.4,0,.2,1);
+}
+
+html { scroll-behavior: smooth; }
+
+@keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes rowIn  { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes figurePop { from { opacity: 0; transform: translateY(5px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes barEdge { from { box-shadow: 0 0 0 rgba(0,0,0,0); } to { box-shadow: 0 3px 0 rgba(0,0,0,.28); } }
+
+.view-in { animation: viewIn var(--t-3) var(--ease-out) both; animation-delay: var(--vi-delay, 0ms); }
+
+/* lists arrive in order, but never later than 220 ms */
+.rail-list > *, .trace > *, #gal-grid > *, .cmp-body > *, #inspector .chain > * {
+  animation: rowIn var(--t-2) var(--ease-out) both;
+}
+.rail-list > *:nth-child(1), .trace > *:nth-child(1), #gal-grid > *:nth-child(1), .cmp-body > *:nth-child(1), .chain > *:nth-child(1) { animation-delay: 0ms; }
+.rail-list > *:nth-child(2), .trace > *:nth-child(2), #gal-grid > *:nth-child(2), .cmp-body > *:nth-child(2), .chain > *:nth-child(2) { animation-delay: 22ms; }
+.rail-list > *:nth-child(3), .trace > *:nth-child(3), #gal-grid > *:nth-child(3), .cmp-body > *:nth-child(3), .chain > *:nth-child(3) { animation-delay: 44ms; }
+.rail-list > *:nth-child(4), .trace > *:nth-child(4), #gal-grid > *:nth-child(4), .cmp-body > *:nth-child(4), .chain > *:nth-child(4) { animation-delay: 66ms; }
+.rail-list > *:nth-child(5), .trace > *:nth-child(5), #gal-grid > *:nth-child(5), .cmp-body > *:nth-child(5), .chain > *:nth-child(5) { animation-delay: 88ms; }
+.rail-list > *:nth-child(n+6), .trace > *:nth-child(n+6), #gal-grid > *:nth-child(n+6), .cmp-body > *:nth-child(n+6), .chain > *:nth-child(n+6) { animation-delay: 110ms; }
+
+/* figures settle instead of appearing */
+.p-val, .m-val, .acc-stat strong, #gal-count, .outcome-title, .cmp-verdict {
+  animation: figurePop 240ms var(--ease-out) both;
+}
+
+/* ── hover: a pixel up and a pixel right of the shadow ──────────────────── */
+.cta, .cta-2, .cta-ghost, .run-btn, .ghost-btn, .gf-btn, .view-btn, .seg-btn,
+.icon-btn, .copy-btn, .gal-card, .scn, .step, .cs, .pill, .vchip, .acc-card {
+  transition:
+    transform var(--t-1) linear,
+    box-shadow var(--t-1) linear,
+    background-color var(--t-1) linear,
+    color var(--t-1) linear,
+    border-color var(--t-1) linear;
+}
+
+.cta:hover, .run-btn:hover, .gal-card:hover, .scn:hover, .step:hover, .cs:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-hard);
+}
+.cta-2:hover, .cta-ghost:hover, .ghost-btn:hover, .gf-btn:hover, .view-btn:hover {
+  transform: translate(-1px, -1px);
+}
+
+.cta:active, .cta-2:active, .cta-ghost:active, .run-btn:active,
+.ghost-btn:active, .gf-btn:active, .scn:active, .gal-card:active,
+.step:active, .cs:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 rgba(0,0,0,0);
+}
+
+/* the selected row keeps its bar, the hover does not fight it */
+.step:hover { background: var(--surface-2); }
+.scn:hover { background: var(--surface-2); }
+.scn.is-on:hover { background: var(--surface-2); }
+
+/* ── the bars grow an edge once the page moves ──────────────────────────── */
+.win-bar, .topbar { transition: box-shadow var(--t-2) var(--ease-out); }
+.win-bar.is-stuck { box-shadow: 0 3px 0 rgba(0,0,0,.28); }
+.topbar.is-stuck { box-shadow: 0 3px 0 var(--rule); }
+
+/* ── the empty trace reads as a start state, not a broken panel ─────────── */
+.trace-wrap:has(.empty) { border-color: var(--rule-soft) !important; }
+.trace .empty .pipe {
+  border-top-color: var(--rule-soft);
+  transition: background-color var(--t-2) linear, border-color var(--t-2) linear;
+}
+.trace .empty .pipe:hover { background: var(--surface-2); border-top-color: var(--rule); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   51 · THE EMPTY TRACE, AND THE LAST DARK DETAILS
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* a start state, drawn as three steps you can read — not a stray panel edge */
+.trace .empty { padding: 26px var(--gut) 34px; }
+.trace .empty .pipeline { max-width: 100%; gap: 0; }
+.trace .empty .pipe {
+  display: grid; grid-template-columns: 132px minmax(0, 1fr);
+  gap: 2px 18px; align-items: baseline;
+  padding: 14px 16px; margin: 0 0 10px;
+  border: 2px solid var(--rule-soft) !important;
+  background: var(--surface);
+  box-shadow: none;
+}
+.trace .empty .pipe:last-of-type { margin-bottom: 0; }
+.trace .empty .pipe-n { color: var(--title); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; }
+.trace .empty .pipe-t { font-size: 14px; color: var(--ink); }
+.trace .empty .pipe-s { grid-column: 2; font-size: 12px; color: var(--muted); }
+.trace .empty .pipe-arrow { display: none; }
+.trace .empty .empty-hint, .trace .empty p { color: var(--muted); font-size: 12px; }
+
+/* Arcade: the chrome was one step too electric; this is the spec teal */
+body[data-theme="ledger"] {
+  --title: #1FB5AE;
+  --accent: #1FB5AE;
+  --accent-hi: #37CFC7;
+}
+
+/* the quiet rule is what separates rows in dark; keep it from reading as a gap */
+body[data-theme="ledger"] .rail-list .scn { border-bottom-color: var(--rule-soft); }
+body[data-theme="ledger"] .gal-card { border-bottom-color: var(--rule-soft); }
+
+/* the empty trace is a start state: no frame around a frame */
+.trace-wrap:has(.empty) {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+.trace-wrap:has(.empty) .empty { padding: 0 0 8px; }
+
+/* ── 52 · the palette switch is a fade, not a cut ─────────────────────────── */
+body, .app, .win-bar, .topbar, .honesty-bar, .rail, .stage, .inspector,
+.panel, .card, .gal-panel, .compare, .gallery, .access, .metric, .p-val,
+.scn, .step, .cs, .gal-card, .outcome, .pipeline-card, .replay-panel,
+.acc-card, .handshake, .acc-stats, .gf-btn, .view-btn, .rail-head,
+.stage-head, .gal-top, .cmp-head, .gal-panel-head, .insp-head {
+  transition:
+    background-color 140ms linear,
+    color 140ms linear,
+    border-color 140ms linear,
+    box-shadow 140ms linear;
+}
+
+/* ── 53 · compare detail fixes ───────────────────────────────────────────── */
+
+/* the result line is two lines and then an ellipsis, never a cut mid-glyph */
+.cs-note {
+  display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.cs-note.warn { display: block; overflow: visible; }
+
+/* the divergence card reads as a paragraph, not as centred lines */
+.cmp-diff, #cmp-diff { text-align: left !important; }
+.cmp-diff p, .cmp-diff .diff-body, #cmp-diff p { text-align: left; margin: 0 0 8px; line-height: 1.55; }
+.cmp-diff .sep, #cmp-diff .sep { display: none; }
+.cmp-diff b { display: block; margin-bottom: 8px; }
+.cmp-diff em { font-style: normal; font-family: var(--mono); color: var(--ink); }
+
+/* ── 54 · the compare rows, tidy ─────────────────────────────────────────── */
+.cs-note {
+  display: block !important; overflow: hidden;
+  -webkit-line-clamp: unset !important; line-clamp: unset !important;
+  max-height: 3.4em;
+  line-height: 1.6;
+}
+.cs-note.warn {
+  max-height: none; overflow: visible;
+  padding-right: 132px !important;   /* the stamp lives there */
+  white-space: normal;
+}
+@media (max-width: 1100px) { .cs-note.warn { padding-right: 0 !important; } }
+
+/* the head keeps its tool name, one clipped argument echo, then the badge */
+.cs-head {
+  display: grid !important;
+  grid-template-columns: 26px minmax(0, max-content) minmax(0, 1fr) max-content max-content;
+  column-gap: 8px; align-items: baseline;
+}
+.cs-head .cs-tool { white-space: nowrap; }
+.cs-head .badge { justify-self: end; }
+.cs-head .cs-rule { justify-self: end; }
+
+/* the inert-outbox footer never clips its own rows */
+.cs-foot { padding-bottom: 6px; }
+.csf-row { align-items: baseline; }
+.cs-note { max-height: 3.2em; }
+
+/* ── 55 · full-width columns where the grid had slack ────────────────────── */
+body[data-view="gallery"] .gallery, body[data-view="gallery"] .gal-panel { width: 100%; }
+.access .acc-left { min-width: 0; }
+.access .handshake, .access .acc-stats, .access .pc-stages { width: 100%; }
+.access .acc-card { width: 100%; }
+.access .acc-form, .access .acc-field, .access .acc-field input { width: 100%; box-sizing: border-box; }
+
+/* the compare columns share their height so the pair reads as one object */
+.cmp-cols { align-items: stretch; }
+.cmp-col { display: flex; flex-direction: column; }
+.cmp-body { flex: 1 1 auto; }
+
+@media (max-width: 1100px) {
+  .cmp-cols { grid-template-columns: 1fr; }
+  .cmp-col { min-height: 0; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   56 · PHONES: 285 px of chrome is too much
+   One scrolling tab strip, one compact action row, a two-line honesty bar.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 760px) {
+  .win-bar { height: 34px; padding: 0 10px; }
+  .win-app { font-size: 13px; }
+  .win-dots i { width: 9px; height: 9px; }
+
+  .topbar {
+    top: 34px;
+    display: flex; flex-wrap: nowrap; align-items: center;
+    gap: 8px; padding: 7px 10px; min-height: 0;
+  }
+  .views {
+    flex: 1 1 auto; min-width: 0; margin: 0;
+    display: flex; flex-wrap: nowrap; gap: 2px;
+    overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: none; -ms-overflow-style: none;
+    border: 2px solid var(--rule); background: var(--surface);
+  }
+  .views::-webkit-scrollbar { display: none; }
+  .view-btn { flex: 0 0 auto; padding: 7px 9px; font-size: 11px; }
+
+  .top-actions {
+    flex: 0 0 auto; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
+  }
+  .top-actions .live, .top-actions .ps-chip { display: none; }
+  .top-actions .ghost-btn { padding: 6px 8px; font-size: 11px; }
+  .top-actions .ghost-btn#btn-rules { display: none; }
+
+  .honesty-bar {
+    font-size: 11px !important; line-height: 1.45;
+    padding: 6px 10px; gap: 8px;
+    flex-wrap: wrap; row-gap: 2px;
+  }
+  .honesty-bar .known-limits { flex: 0 0 100%; text-align: left; }
+}
+
+/* the action cluster was stealing the tab strip's width on phones */
+@media (max-width: 760px) {
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .views { flex: 1 1 100%; order: -1; }
+  .top-actions {
+    flex: 0 0 auto !important; width: auto !important; max-width: none !important;
+    margin-left: auto; gap: 6px;
+  }
+  .top-actions .ghost-btn, .top-actions .ps-chip { flex: 0 0 auto; white-space: nowrap; }
+  .top-actions .ps-chip { display: inline-flex; }
+}
+
+@media (max-width: 760px) {
+  .honesty-bar { line-height: 1.35 !important; padding: 5px 10px !important; }
+  .honesty-bar .known-limits { flex: 0 0 auto !important; }
+}

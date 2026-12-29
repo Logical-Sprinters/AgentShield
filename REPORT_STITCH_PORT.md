@@ -282,3 +282,50 @@ vendor_fonts --check  no external font references
 
 Two guard tests in `test_ui_guards.py` pinned the literal label `run both`; they now capture the
 label the button shipped with and assert it is restored, which is what those tests are named for.
+
+## 10 · Scroll, overlap, motion, and Arcade re-cut
+
+Reported from a Windows browser: the page would not scroll and some blocks overlapped.
+
+**Scroll.** The shell was a fixed-height app: `body{overflow:hidden}` plus `flex:1;min-height:0`
+panels. The wheel went to the body, the body refused to move, and any panel whose content outgrew
+its share was clipped instead of scrolled — the rail at ≤1100 px was capped at 208 px with
+`overflow:hidden`, so 22 scenarios sat inside a box with no way to reach them. The document is now
+the scroll container (`html,body{overflow-y:auto;height:auto}`), the two bars are sticky, and no
+panel clips: `.trace-wrap`, `.insp-body`, `.cmp-body`, `.gal-grid`, `.rail-list` all grow. On the
+desktop three-column layout the rail and the receipt are `position:sticky` with their own scroll, so
+the stage keeps its neighbours in view. Verified: page scrolls in every view at 1440×900, 1280×720,
+1024×768, 390×844; rail list scrollable at 1440 and at 1024.
+
+**Overlap.**
+- `.cs-args` was a row of inline spans beside a long body value; the value ran under the next
+  label. It is a two-column grid now, one `key: "value"` pair per row.
+- long result lines were cut mid-glyph; results are truncated at 110 characters and clamped to two
+  lines with the full text in the receipt.
+- the `NOT EXECUTED` stamp sat on the result line; the blocked row reserves the space.
+- the console step head wrapped its latency onto a second row at narrow widths; the head is a
+  fixed six-column grid and the argument echo clips instead.
+- at ≤760 px the action cluster took 370 of 390 px and squeezed the tab strip to 10 px. The strip is
+  a full-width scrolling row now, actions under it, chrome down from 285 px to 205 px.
+
+**Motion.** Micro-interactions stay at 80 ms. Entrances are 140–260 ms ease-out: views walk in
+(console: rail → stage → receipt), rows and receipt nodes cascade at 22 ms and 55 ms steps capped at
+110/220 ms, figures settle, cards lift a pixel on hover and press 2 px, the bars grow an edge once
+the page moves, and the palette switch cross-fades. `prefers-reduced-motion` disables all of it.
+
+**Arcade re-cut.** Every hard shadow was drawn in the rule colour, so each card had a cream border
+and a second cream line 4 px behind it — at a glance that reads as misalignment, and it was the real
+reason the dark theme looked wrong. Shadows in Arcade are near-black (`#04070A`); borders split into
+`--rule` (panel frames) and `--rule-soft` (inner dividers); the stock has four real greys instead of
+four nearly identical ones; the chrome teal is back on the design system's `#1FB5AE`.
+
+Gates after all of it:
+
+```
+make test            54 passed in 78.47s
+audit_ui --spawn     exit 0 · 40 checks · all checks passed
+  contrast ledger 4.53 across the four views · broadside 4.16–5.03
+  focus rings 5.03–6.38 · small_text=0
+vendor_fonts --check no external font references
+390 px and 768 px, five views, both palettes: horizontal overflow 0
+```

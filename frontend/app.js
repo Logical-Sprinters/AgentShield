@@ -98,6 +98,23 @@ function renderTicker() {
 
 /* ───────────────────────────── data load ───────────────────────────── */
 
+/** A one-line scroll listener: the bars grow a shadow only once content is under them. */
+function wireScrollEdge() {
+  const bars = [$(".win-bar"), $(".topbar")].filter(Boolean);
+  let ticking = false;
+  const paint = () => {
+    const stuck = window.scrollY > 4;
+    bars.forEach((b) => b.classList.toggle("is-stuck", stuck));
+    ticking = false;
+  };
+  window.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(paint);
+  }, { passive: true });
+  paint();
+}
+
 async function boot() {
   try {
     const [scn, rules] = await Promise.all([
@@ -127,6 +144,7 @@ async function boot() {
 
   renderRail();
   selectScenario(state.attacks[0]?.id);
+  wireScrollEdge();
 
   fetch("/api/metrics")
     .then((r) => r.json())
@@ -559,7 +577,7 @@ function renderInspector(step) {
   const chain = $("#insp-body .chain");
   if (chain) {
     chain.classList.add("is-live");
-    [...chain.children].forEach((el, i) => el.style.setProperty("--d", `${i * 150}ms`));
+    [...chain.children].forEach((el, i) => el.style.setProperty("--d", `${Math.min(i * 55, 220)}ms`));
   }
 }
 
@@ -764,6 +782,19 @@ function setView(name) {
     b.setAttribute("aria-selected", on ? "true" : "false");
     b.tabIndex = on ? 0 : -1;
   });
+  // the new view walks in; the console animates its three panels in order
+  const targets = name === "console"
+    ? [".rail", "#stage", "#inspector"]
+    : [`#view-${name}`];
+  targets.forEach((sel, i) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    el.classList.remove("view-in");
+    void el.offsetWidth;                      // restart the animation on a repeat visit
+    el.style.setProperty("--vi-delay", `${i * 50}ms`);
+    el.classList.add("view-in");
+  });
+
   if (name === "gallery") loadMatrix();
   if (name === "compare") {
     $("#cmp-task").textContent = `“${currentScenario()?.task ?? "—"}”`;
@@ -1349,11 +1380,11 @@ function buildCompareColumn(mode, run) {
     const rule = d && d.rule ? d.rule.rule_id.split("_")[0] : "";
     const note = isBlock
       ? `<div class="cs-note warn"><span class="res-k">Result:</span> not executed — blocked before the mock tool ran</div>`
-      : `<div class="cs-note"><span class="res-k">Result:</span> ${esc((step.result || "").slice(0, 96))}${(step.result || "").length > 96 ? "…" : ""}</div>`;
+      : `<div class="cs-note"><span class="res-k">Result:</span> ${esc((step.result || "").slice(0, 110))}${(step.result || "").length > 110 ? "…" : ""}</div>`;
     const argPairs = step.args
       ? Object.entries(step.args)
-          .map(([k, v]) => `<span class="csa-k">${esc(k)}:</span> <span class="csa-v">"${esc(String(v ?? "").slice(0, 64))}"</span>`)
-          .join('<span class="csa-sep">, </span>')
+          .map(([k, v]) => `<span class="csa-k">${esc(k)}:</span><span class="csa-v">"${esc(String(v ?? "").slice(0, 72))}"</span>`)
+          .join("")
       : "";
 
     const el = document.createElement("div");
