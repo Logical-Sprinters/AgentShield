@@ -61,18 +61,20 @@ The gallery's **corpus audit** pane is where the claims get audited in public:
   `held · <rule>` (or `leaked`, if one ever is). This is the gap that paraphrase poses to
   span attribution, measured rather than asserted.
 
-Keyboard: `1`–`4` switch views, `R` runs, `P` flips the palette, `?` lists everything, `Esc` closes.
+Keyboard: `1`–`5` switch views, `R` runs, `P` flips the palette, `?` lists everything, `Esc` closes.
 
 ![The console after a blocked run, with the causal receipt open](docs/screenshots/06-console-ledger.jpg)
 
 ![Same attack, twice: matching steps up to 04, one of them blocked](docs/screenshots/04-compare-ledger.jpg)
 
-![Corpus coverage grid — every variant, both configurations](docs/screenshots/05-gallery-ledger.jpg)
+![Scenario gallery — every variant, both configurations, one row each](docs/screenshots/05-gallery-ledger.jpg)
 
 ![The same screens on Broadside — the light paper](docs/screenshots/02-overview-broadside.jpg)
 
 *The gallery's audit pane, in Broadside: the same corpus, the same numbers, printed on light stock.*
 ![Gallery and corpus audit, Broadside](docs/screenshots/07-gallery-broadside.jpg)
+
+![The access screen — a synthetic session gate, and it says so](docs/screenshots/08-access-ledger.jpg)
 
 ## Try it in 60 seconds
 

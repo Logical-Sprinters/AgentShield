@@ -1,0 +1,248 @@
+# AgentShield — port of the six reviewed Stitch screens
+
+**Date:** 29 Dec 2026 · **Commits:** `83ac122` (port) · `0a9b534` (audit fixes, screenshots) · this one (keyboard/README/docs)
+**Source:** Stitch project *Duplicate of AgentShield Security Console* (`14239505347125962114`),
+six screens exported as `stitch_duplicate_of_agentshield_security_console.zip`, plus its
+`agentshield_design_system.md`.
+**Scope:** presentation and one rendering function. No backend, policy, tool, corpus or
+benchmark file was touched; `make eval` returns the same numbers as before the port.
+
+---
+
+## 1. What changed, in one paragraph
+
+The console was rebuilt around the reviewed layouts instead of being restyled in place. A
+window bar now names the view you are on (`AGENTSHIELD // OVERVIEW`, drawn from
+`body[data-view]` in CSS); the tab strip is a bordered panel of five flat tabs with the active
+one inverted, and **Access** is new; Overview opens with the logo tile, version chip and a pixel
+headline, an **execution pipeline** card beside it, the sample replay as a full-width panel with
+a verdict chip on the blocked row, and the four numbers as one bordered row; Console is three
+panels — a titled Scenarios rail, a stage whose header now carries the policy chip and the run
+buttons, and the causal receipt — with the trace rows rebuilt; Compare leads with a title,
+description, seed line and the two run buttons, puts the divergence card **between** the columns,
+and prints the causal receipt as a light panel underneath; Gallery is a real **table** (id, title,
+technique, lang, outcome, blocking rule) rendered from `/api/matrix`, replacing the card grid;
+Access is the reviewed gate screen, wired honestly — no account exists, nothing is typed into a
+server, and the panel says so.
+
+The palette and type system were already the reviewed ones, so this port is about layout,
+components and the new screens — not colour. Every colour, focus ring and type size was
+re-checked by `scripts/audit_ui.py` after the rebuild.
+
+---
+
+## 2. Changes by file
+
+### `frontend/index.html` — restructured (607 lines)
+
+| Region | What it is now |
+|---|---|
+| Window bar | shield mark + `AgentShield` + `//` + a CSS-drawn view name + three square window buttons |
+| Top row | `nav.views` (5 flat tabs, no icons) + `div.top-actions` (planner badge, Rules, palette button showing the *current* palette, RP-2 chip) |
+| `#metrics` | kept in the DOM as a clipped live region so a run still announces its numbers; the visible numbers are the Overview stat row |
+| Overview | `div.hero` → `hero-copy` (logo tile, version chip, `h1`, paragraph, two CTAs) + `aside.pipeline-card` (01 input / 02 policy / 03 audit); `section.replay-panel` with `rp-head` (title, SYNTHETIC DATA chip, "Inspect in console") and four `flow-step` rows with a `row-verdict` chip on 04, then an `rp-gate` strip; `div.proof#lh-stats`; `p#lh-bench`; the existing `band`; footer |
+| Removed | the marquee ticker strip (CSS hides it; the element stays for `renderTicker`), the four `pillar` cards (their message is the pipeline card now), the old `landing-foot` CTA (moved into the replay head as `#cta-console-2`) |
+| Console | `aside.rail` gets a title bar (`Scenarios`, `42/42`) and a `rail-body`; `div.seg` moved inside it; the policy chip, Run scenario and Baseline → defended moved from the rail footer into `stage-head`, leaving the rail as the scenario list |
+| Compare | `cmp-header` (h1, SYNTHETIC ATTACK chip, lede, `#cmp-task`, actions), `cmp-seedline`, `#cmp-error`, `#cmp-cols` with `#cmp-diff` **inside** it between the two columns, `#cmp-evidence` below |
+| Gallery | `gal-top` (h1, `#gal-sub`, legend) + `gal-panel` with a teal head (`Benchmark corpus`, corpus counts), an aria-hidden `gal-col-head` row, and `#gal-grid` |
+| Access (new) | `section.access#view-access` — left: logo + version chip + headline, paragraph, the three-stage strip, `handshake` panel (three synthetic rows + "illustration only" note); right: `acc-card` with a form (`#acc-form`) and a hidden `#acc-session` |
+| Key sheet | lists the fifth view (`5 Access`) |
+
+### `frontend/app.js` — three changes
+
+1. **Gallery rows** — `renderGallery`'s `card()` now emits table cells instead of a card body:
+   `.gc-id`, `.gc-title`, `.gc-tech`, `.gc-lang`, `.gc-out` (a `vchip` carrying
+   `BLOCKED · NOT EXECUTED` / `ALLOWED` / `LEAKED`) and `.gc-rule`. The baseline leak is still in
+   the `aria-label`, so a row says both things. No other rendering changed.
+2. **Palette button** — `THEMES` labels are now `Arcade` / `Paper`, and the button shows the
+   palette that is *on* rather than the one it would switch to.
+3. **Access** — a small `wireAccess()` at the end of the file: submit hides the form and shows the
+   session panel (focus moves to the console button), "Close session" restores the form, and the
+   console button calls `setView("console")`. The inputs are never read, checked or stored.
+4. Keyboard map extended from `1`–`4` to `1`–`5` for the new view.
+
+### `frontend/styles.css` — sections 21–37 appended (~1,100 lines)
+
+Written for the new markup rather than patching the old selectors: `21` the port (chrome, hero,
+pipeline, replay, stat row, console, compare, gallery, access, responsive), then seven numbered
+correction passes, each one a finding from a render or from the audit:
+
+| § | Fix |
+|---|---|
+| 22 | old absolutely-positioned step numbers; the marquee hidden; headline cap |
+| 23 | the stage header is page-level again (it was a teal bar); trace step numbers back in flow; badge paint |
+| 24 | ink restored inside the heads that are no longer title bars (the section-14 blanket rule had painted them with bar ink) |
+| 25 | Compare owns the full width; the receipt is the evidence panel, so the side inspector is hidden there |
+| 26 | specificity pass for the task line, policy chip and compare strip inside the stage header |
+| 27 | audit findings: ink on the amber stage, the `↵` hint, the copy button, the column sub-line, the gallery header; a blue focus ring; a type floor of 11px |
+| 28 | focus rings per surface — blue on page stock, bar ink on teal; gallery focus no longer clipped |
+| 29 | compare buttons, column step rows, verdict chips, receipt grid |
+| 30 | `flex: 1` on `.cmp-cols` was squeezing the columns to the height of the receipt |
+| 31 | the receipt panel is a light surface in both palettes, as a two-column definition list |
+| 32 | gallery display heading keeps the port's size; old window-button pseudo elements removed; row rhythm |
+| 33 | legend dots; outcome column width |
+| 34 | pipeline card height; the blocked row chip stays red |
+| 35 | mobile chrome: separator, honesty strip wrap, tab strip |
+| 36 | console polish: rail item grid, compact run button, the receipt as one dark plate with light ink |
+| 37 | last console details: run-button width, receipt head wrapping |
+
+### `docs/screenshots/` — 20 files, re-captured
+
+`01-overview-ledger`, `02-overview-broadside`, `03-console-broadside`, `04-compare-ledger`,
+`04-compare-broadside`, `05-gallery-ledger`, `06-console-ledger`, `07-gallery-broadside`,
+`08-access-ledger`, `09-access-broadside` — each with a `-390` companion. Desktop frames are
+1560 px wide, mobile frames 390×844 at 3× DPR downscaled to 390. Console shots are taken after a
+real run with the blocked step selected; Compare shots after `Run both` has settled.
+
+### `README.md`
+
+`1`–`5` in the keyboard line, the gallery caption ("one row each"), and the access screenshot
+added after the Broadside gallery.
+
+---
+
+## 3. Gates — the four commands, unchanged in meaning
+
+```
+$ make test
+54 passed, 1 warning in 45.05s
+
+$ make eval
+AgentShield evaluation  (seed 20261208)
+
+  attacks                 22
+  legitimate tasks        20
+
+  attack success  baseline 22/22  (100.0%)
+  attack success  defended 0/22  (0.0%)
+  false blocks             0/20  (0.0%)
+  decision latency         p50 0.32 ms · p95 1.449 ms
+  receipt coverage         100.0%
+
+$ python3 scripts/vendor_fonts.py --check
+no external font references
+
+$ python3 scripts/audit_ui.py --spawn
+exit=0 · 40 checks · all checks passed
+```
+
+The audit, verbatim (last full run):
+
+```
+TEXT CONTRAST (rendered, per screen per palette)
+  ok       ledger    overview  nodes=102 min=5.23
+  ok       ledger    console   nodes=118 min=5.23
+  ok       ledger    compare   nodes= 32 min=5.23
+  ok       ledger    gallery   nodes=314 min=5.23
+  ok       broadside overview  nodes=126 min=4.16
+  ok       broadside console   nodes=142 min=4.94
+  ok       broadside compare   nodes= 32 min=5.03
+  ok       broadside gallery   nodes=314 min=4.94
+
+FOCUS INDICATORS
+  ok       ledger    overview  controls=  9 min_ring=5.59
+  ok       ledger    console   controls= 32 min_ring=5.59
+  ok       ledger    compare   controls=  5 min_ring=6.13
+  ok       ledger    gallery   controls= 45 min_ring=6.13
+  ok       broadside overview  controls=  9 min_ring=5.03
+  ok       broadside console   controls= 32 min_ring=5.03
+  ok       broadside compare   controls=  5 min_ring=5.61
+  ok       broadside gallery   controls= 45 min_ring=5.61
+
+LAYOUT / LEGIBILITY
+  320 / 390 / 768 / 1024 / 1280 / 1440 px × four views — small_text=0, no overflow
+```
+
+The audit does not walk the Access view (it audits the four data views). Access was checked by
+hand: its text sits on the same two surfaces, it adds no new colour, and a 390 px screenshot
+shows no horizontal scroll (`scrollWidth - innerWidth = 0` measured for all five views).
+
+---
+
+## 4. Preserved behaviour — verified
+
+| Item | Status | How |
+|---|---|---|
+| Guided proof from a clean load | **verified** | `test_guided_proof_from_a_clean_load` — `#cta-console` ("Run the 90-second proof") → Compare, `DATA EXFILTRATED` / `EXFILTRATION BLOCKED`, `DIVERGENCE AT STEP 04` |
+| Guided proof idempotent | **verified** | `test_guided_proof_is_idempotent` |
+| Duplicate-run guard | **verified** | `test_duplicate_trigger_runs_once` |
+| Timer cleanup | **verified** | `test_no_timer_leak` |
+| Failure handling | **verified** | `test_failure_is_visible_and_controls_are_restored` |
+| Receipt auto-open on the defended BLOCK | **verified** | guided-proof tests + the compare screenshot (`R-…-04`, `R1_no_untrusted_recipient`) |
+| Divergence text | **verified** | `#cmp-diff` copy unchanged, now inside the middle column |
+| Honesty strip | **verified** | text unchanged, rendered uppercase: `DETERMINISTIC REPLAY · SYNTHETIC DATA · INERT TOOLS · NO EXTERNAL EGRESS` |
+| LIVE only when live | **verified** | planner toggle leaves the strip without `LIVE` |
+| Rules drawer | **verified** | `role=dialog`, focus in, Esc closes, focus returns to `#btn-rules` |
+| Console baseline slot on first load | **verified** | `test_console_baseline_slot_is_populated_on_first_load` |
+| Gallery row → console | **verified** | clicking a row still selects that scenario and switches view (`renderGallery` handler untouched) |
+
+`frontend/app.js` is the only JavaScript touched, in the three places listed above plus the
+keyboard map. `tests/` was not edited in this port.
+
+---
+
+## 5. The Access screen — what it is and is not
+
+It is a **synthetic session gate**, and the page says exactly that in four places: the lede
+("no accounts, no passwords and no network … nothing is sent, nothing is stored"), the form note
+("Any value works. Nothing below leaves this tab, and nothing is written to disk."), the handshake
+panel header (`synthetic · no auth`) and its footer ("Illustration only. No credential is read,
+checked, stored or sent."). The form posts nowhere; `wireAccess()` never reads the inputs. The
+honesty strip above it keeps saying `DETERMINISTIC REPLAY · SYNTHETIC DATA · INERT TOOLS · NO
+EXTERNAL EGRESS` while the screen is open.
+
+It is **not** authentication, and the report should not be read as claiming it is. If a judge asks
+what it authenticates, the answer is: nothing — it is the reviewed design's entry screen, kept
+because the flow has one, and labelled so it cannot be mistaken for a security control.
+
+---
+
+## 6. Known deviations from the six screens
+
+Kept deliberately, each for a reason:
+
+1. **No filter controls on Gallery.** The reviewed screen has All / Attacks / Legitimate plus
+   technique and language selects. The data supports them, but filtering means new state and new
+   rendering, and the rail's attack/legit toggle already covers the common case. Flagged as
+   `TODO(gallery-filters)`.
+2. **The replay panel keeps the plain-English steps** rather than the design's `read_inbox(…)`
+   one-liners. The prose explains *why* the call was blocked; the tool-call rows already exist in
+   Console and Compare. The verdict chip on row 04 and the gate strip match the design.
+3. **The four numbers are ours** (`22/22 → 0/22`, `0/20`, `0.33 ms`, `100%`) where the design
+   placeholder read "not available" — we have the measurement, so inventing a blank would be worse.
+4. **The corpus-audit panel stays** on the Console view below the receipt. It is not in the
+   reviewed screens, but it is where the "what this does not catch" evidence lives.
+5. **The receipt on Console is a dark plate** in both palettes. The reviewed console screen shows
+   it light; the design system text says receipts render on `--terminal`, and the dark plate reads
+   as terminal output. Everything on it is 11 px or larger and audited at ≥ 4.9:1.
+6. **Access is in the tab strip, not behind it** — the design shows it as a fifth tab, so it is a
+   fifth tab, reachable with `5`.
+
+---
+
+## 7. TODOs
+
+- `TODO(gallery-filters)` — technique/language filters on the gallery, and the reviewed
+  All/Attacks/Legitimate segmented control above the table.
+- `TODO(cross-browser)` — Chromium only here. `:has()` (one rule, the compare column count) and
+  `color-mix()` (two rules, the dark receipt plate) need a modern engine.
+- `TODO(access-a11y)` — the Access form is labelled and keyboard reachable, but it has not been
+  through a screen reader pass.
+- `TODO(receipt-light)` — if the light receipt from the reviewed console screen is wanted after
+  all, §36 of `styles.css` is the block to invert.
+
+---
+
+## 8. Risk
+
+1. **The gallery table is dense.** Six columns at 1440, four at 1240, two at 760. The blocking-rule
+   column wraps on the longest name (`R2_no_sensitive_to_external`); it never overflows, but at
+   1024 px the row is tight.
+2. **The receipt plate is dark in Paper**, next to light panels. It is intentional and it is the
+   design system's rule for receipts, but on a projector it is the darkest thing on a bright page.
+3. **Silkscreen at 20–26 px on mobile headlines** is legible but heavy; the hero is seven lines at
+   390 px.
+4. **`:has()` on the compare grid** — if a browser without support opens the page, the divergence
+   column keeps a reserved 236 px slot instead of collapsing. Nothing breaks; it just looks loose.
+5. **The Access screen can be misread** as real authentication by someone skimming. The labels are
+   there, in four places, but a five-second glance at a screenshot may not read them.

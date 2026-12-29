@@ -1391,7 +1391,7 @@ function wireViews() {
       else if (state.view === "console") $("#btn-run")?.click();
       return;
     }
-    const map = { "1": "overview", "2": "console", "3": "compare", "4": "gallery" };
+    const map = { "1": "overview", "2": "console", "3": "compare", "4": "gallery", "5": "access" };
     if (map[e.key] && !$("#keys")?.classList.contains("is-open")) setView(map[e.key]);
   });
   // Enter runs whatever the current view's primary action is
