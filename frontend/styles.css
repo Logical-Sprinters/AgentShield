@@ -3803,3 +3803,124 @@ body[data-theme="ledger"] .gf-sel select:focus-visible { outline-color: var(--ti
 
 /* numbers read as figures, not as headings */
 .acc-stat strong { font-family: var(--sans); font-weight: 700; font-size: 20px; letter-spacing: 0; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   41 · RESULT LINES, ARGUMENT BOXES IN COMPARE, THE POLICY NODE
+   The reviewed screens print `Result: …` on its own line under each argument
+   box, and the receipt chain has four nodes: source, argument, policy, verdict.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.res-k { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-right: 4px; }
+.trace .step .step-result { display: block; }
+.trace .step .step-result .res-k { color: var(--muted) !important; }
+
+/* compare: the argument box the design draws above the result */
+.cs-args {
+  margin: 8px 0 0; padding: 8px 10px;
+  border: 2px solid var(--rule); background: var(--surface-2);
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.5;
+  color: var(--ink); overflow-wrap: anywhere;
+}
+.csa-k { color: var(--muted); }
+.csa-v { color: var(--ink); }
+.csa-sep { color: var(--muted); }
+.cs-note .res-k { color: var(--muted); }
+
+/* the policy node carries a rule badge like the other two */
+#inspector .pill[data-trust="POLICY"] { color: var(--info) !important; border-color: var(--info) !important; }
+#inspector .chain .node[data-trust="POLICY"]::before { background: var(--info); }
+#inspector .chain .node[data-trust="POLICY"] .node-body b { color: var(--ink); }
+
+/* the NOT EXECUTED stamp must not sit on the Result line */
+.cs-note.warn { padding-right: 138px; }
+@media (max-width: 1100px) { .cs-note.warn { padding-right: 0; } }
+
+/* the second compare button reads like the design's flat secondary control */
+.cmp-run-now {
+  font-family: var(--display); font-size: 11px; letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+/* ── 42 · the console stage header in the reviewed order ─────────────────────
+   kicker (scenario id) → task title → controls → baseline/defended strip.
+   The design puts the controls under the title, not beside it. */
+.stage-head { display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+  align-self: start; flex: 0 0 auto; }
+.stage-head .task-line { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; flex: 0 0 auto; }
+.stage-head .task-text { margin: 0; }
+.stage-head .stage-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.stage-head .compare-strip { margin: 0; }
+.task-tag::before { content: ""; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   43 · STANDALONE RECEIPT (the sixth reviewed screen)
+   Same four nodes as the console receipt, at reading size, over the page.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.rcpt-card { width: min(920px, 94vw); max-height: 88vh; overflow: auto; }
+.rcpt-head {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--title); color: var(--title-ink);
+  border: 2px solid var(--rule); padding: 10px 14px; margin: -2px -2px 0;
+}
+.rcpt-title { font-family: var(--display); font-size: 13px; letter-spacing: .04em; }
+.rcpt-meta {
+  margin-left: auto; font-family: var(--mono); font-size: 11px;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.rcpt-head .ghost-btn { color: var(--title-ink); border-color: var(--title-ink); }
+.rcpt-body { padding: 18px 6px 6px; }
+
+.rcpt-body .chain {
+  counter-reset: node;
+  border-left: 2px solid var(--rule);
+  margin-left: 7px; padding-left: 18px;
+  display: flex; flex-direction: column;
+}
+.rcpt-body .node {
+  counter-increment: node; position: relative;
+  background: var(--surface); border: 2px solid var(--rule);
+  padding: 12px 14px; margin-bottom: 12px;
+}
+.rcpt-body .node::before {
+  content: ""; position: absolute; left: -25px; top: 13px;
+  width: 10px; height: 10px; border: 2px solid var(--rule); background: var(--info);
+}
+.rcpt-body .node:first-child::before { background: var(--action); }
+.rcpt-body .chain[data-verdict="BLOCK"] .node:last-child::before { background: var(--block); }
+.rcpt-body .node-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.rcpt-body .node-t { font-family: var(--display); font-size: 11px; letter-spacing: .06em; color: var(--muted); }
+.rcpt-body .node-t::before { content: counter(node) ". "; color: var(--ink); }
+.rcpt-body .node-src { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.rcpt-body .node-body { font-family: var(--sans); font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+.rcpt-body .node-body b { color: var(--ink); }
+.rcpt-body .hit { background: var(--quote-bg); color: var(--block); border-bottom: 2px solid var(--block); }
+.rcpt-body .pill {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em;
+  border: 1px solid var(--rule); padding: 1px 6px; color: var(--muted);
+}
+.rcpt-body .pill[data-trust="UNTRUSTED"] { color: var(--block); border-color: var(--block); }
+.rcpt-body .pill[data-trust="POLICY"] { color: var(--info); border-color: var(--info); }
+.rcpt-body .chain[data-verdict="BLOCK"] .node:last-child { background: var(--verdict-bg); }
+.rcpt-verdict {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
+  margin-top: 10px; padding: 10px 12px;
+  border: 2px solid var(--block); background: var(--surface);
+  font-family: var(--mono); font-size: 11.5px; color: var(--block);
+}
+.rcpt-verdict span { color: var(--muted); }
+@media (max-width: 760px) {
+  .rcpt-verdict { flex-direction: column; gap: 4px; }
+  .rcpt-head { flex-wrap: wrap; }
+  .rcpt-meta { margin-left: 0; }
+}
+
+/* the design system forbids blur; the overlay dims, it does not frost */
+.keys { backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        background: rgba(20,18,12,.66) !important; }
+body[data-theme="ledger"] .keys { background: rgba(6,8,11,.72) !important; }
+.keys-card { border-radius: 0 !important; border: 2px solid var(--rule) !important; }
+
+/* ── 44 · the hero gives the headline the width it needs for four lines ───── */
+.hero { grid-template-columns: minmax(0, 1.45fr) minmax(340px, .72fr); }
+@media (max-width: 1080px) { .hero { grid-template-columns: minmax(0, 1fr); } }

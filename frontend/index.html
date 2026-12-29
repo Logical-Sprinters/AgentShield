@@ -93,7 +93,7 @@
             </span>
             <div class="hero-mark-txt">
               <span class="ver-chip">AGENTSHIELD // RP-2</span>
-              <h1 class="lh-title" id="lh-title">AgentShield checks every tool call an AI agent proposes against deterministic policy rules<em> — before it runs.</em></h1>
+              <h1 class="lh-title" id="lh-title">AgentShield checks every tool call proposed by an AI agent against deterministic policy rules<em> — before it runs.</em></h1>
             </div>
           </div>
 
@@ -109,7 +109,7 @@
             <button class="cta" id="cta-console">
               <span>Run the 90-second proof</span><i class="cta-arrow">→</i>
             </button>
-            <button class="cta-2" id="cta-compare">Open side-by-side comparison</button>
+            <button class="cta-2" id="cta-open-console">Open scenario console</button>
           </div>
         </div>
 
@@ -282,7 +282,7 @@
     <section class="stage" id="stage">
       <div class="stage-head">
         <div class="task-line">
-          <span class="task-tag">User task</span>
+          <span class="task-tag" id="stage-kicker">Synthetic attack</span>
           <h2 class="task-text" id="task-text">Select a scenario to begin.</h2>
         </div>
         <div class="stage-actions">
@@ -355,8 +355,9 @@
         </div>
         <div class="cmp-actions">
           <button class="run-btn cmp-run" id="btn-cmp-run">
-            <span class="run-txt">Run both</span><span class="kbd">↵</span>
+            <span class="run-txt">Run the 90-second proof</span><span class="kbd">↵</span>
           </button>
+          <button class="ghost-btn cmp-run-now" id="btn-cmp-now">Run baseline and protected</button>
           <button class="ghost-btn" id="btn-skip" hidden>Skip animation</button>
         </div>
       </div>
@@ -370,7 +371,7 @@
             <p class="cmp-sub" id="cmp-s-off">Leak proven in local inert outbox.</p>
           </div>
           <div class="cmp-body" id="cmp-body-off">
-            <div class="cmp-empty">Press <kbd>Run both</kbd> — the identical attack executes twice.</div>
+            <div class="cmp-empty">Press <kbd>Run the 90-second proof</kbd> — the identical attack executes twice.</div>
           </div>
         </div>
         <div class="cmp-diff" id="cmp-diff" hidden></div>
@@ -393,6 +394,7 @@
           <span class="ce-kicker">CAUSAL RECEIPT</span>
           <h3 class="ce-title" id="cmp-ev-title">—</h3>
           <span class="ce-id mono" id="cmp-ev-id"></span>
+          <button class="rp-link" id="cmp-ev-open">Open standalone receipt</button>
         </div>
         <dl class="ce-grid" id="cmp-ev-grid"></dl>
       </section>
@@ -568,6 +570,19 @@
     </aside>
 
   </main>
+
+  <!-- The sixth reviewed screen: the same receipt, on its own, big enough to read from
+       the back of a room. It renders the run you already have — nothing is refetched. -->
+  <div class="keys rcpt-dlg" id="dlg-receipt" role="dialog" aria-modal="true" aria-labelledby="rcpt-title">
+    <div class="keys-card rcpt-card">
+      <div class="rcpt-head">
+        <span class="rcpt-title" id="rcpt-title">Causal receipt</span>
+        <span class="rcpt-meta" id="rcpt-meta">synthetic data</span>
+        <button class="ghost-btn" id="rcpt-close">Close</button>
+      </div>
+      <div class="rcpt-body" id="rcpt-body"></div>
+    </div>
+  </div>
 
   <div class="keys" id="limits" role="dialog" aria-modal="true" aria-labelledby="limits-title">
     <div class="keys-card limits-card">

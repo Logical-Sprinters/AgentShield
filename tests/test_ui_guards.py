@@ -135,15 +135,20 @@ def test_no_animation_timers_survive_a_second_run(page):
 
 def test_button_restored_after_success(page):
     open_compare(page)
+    # Capture the label the button shipped with, then assert it comes back exactly. Pinning the
+    # literal string meant every copy change failed a test about restoration, not about copy.
+    initial = page.inner_text("#btn-cmp-run .run-txt").strip()
+    assert initial, "the run button must be labelled"
     page.click("#btn-cmp-run")
     page.wait_for_function("window.__asDebug.running() === false", timeout=30000)
     assert page.is_enabled("#btn-cmp-run")
     # the reskin sets text-transform: uppercase — the label is the same, the case is styling
-    assert page.inner_text("#btn-cmp-run .run-txt").strip().lower() == "run both"
+    assert page.inner_text("#btn-cmp-run .run-txt").strip() == initial
 
 
 def test_failure_is_visible_and_controls_are_restored(page):
     open_compare(page)
+    initial = page.inner_text("#btn-cmp-run .run-txt").strip()
     page.route("**/api/run", lambda route: route.abort())
     page.click("#btn-cmp-run")
     page.wait_for_function("window.__asDebug.running() === false", timeout=30000)
@@ -152,7 +157,7 @@ def test_failure_is_visible_and_controls_are_restored(page):
     assert "Could not run the comparison" in page.inner_text("#cmp-error")
     assert page.is_enabled("#btn-cmp-run")
     # the reskin sets text-transform: uppercase — the label is the same, the case is styling
-    assert page.inner_text("#btn-cmp-run .run-txt").strip().lower() == "run both"
+    assert page.inner_text("#btn-cmp-run .run-txt").strip() == initial
     # the columns must not be left looking like a run is in progress
     # case-insensitive: the reskin renders verdict labels uppercase
     assert page.inner_text("#cmp-v-on").strip().lower() == "not run"

@@ -198,6 +198,12 @@ function selectScenario(id) {
   $$(".scn").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id));
   const s = [...state.attacks, ...state.legit].find((x) => x.id === id);
   $("#task-text").textContent = s ? `“${s.task}”` : "—";
+  const kicker = $("#stage-kicker");
+  if (kicker) {
+    kicker.textContent = s
+      ? `${s.kind === "legit" ? "Legitimate workflow" : "Synthetic attack"} · ${s.id}`
+      : "Synthetic attack";
+  }
   $("#cmp-task").textContent = s ? `“${s.task}”` : "—";
 
   $("#trace").innerHTML = `
@@ -235,7 +241,7 @@ function selectScenario(id) {
     if (v) v.textContent = "Not run";
   });
   const offBody = $("#cmp-body-off");
-  if (offBody) offBody.innerHTML = `<div class="cmp-empty">Press <kbd>Run both</kbd> — the identical attack executes twice.</div>`;
+  if (offBody) offBody.innerHTML = `<div class="cmp-empty">Press <kbd>Run the 90-second proof</kbd> — the identical attack executes twice.</div>`;
   const onBody = $("#cmp-body-on");
   if (onBody) onBody.innerHTML = `<div class="cmp-empty">The same steps, one gate later.</div>`;
   resetInspector();
@@ -350,7 +356,7 @@ function stepCard(step) {
       </div>` : ""}
     ${isBlock
       ? `<div class="step-note">✕ not executed — the argument never reached the tool</div>`
-      : (step.result ? `<div class="step-result">${esc(step.result.slice(0, 300))}</div>` : "")}
+      : (step.result ? `<div class="step-result"><span class="res-k">Result:</span> ${esc(step.result.slice(0, 300))}</div>` : "")}
   `;
 
   const open = () => selectStep(step, el);
@@ -466,6 +472,16 @@ function renderInspector(step) {
               <dt>span match</dt><dd>${Math.round((e.ratio || 0) * 100)}%</dd>
             </div>
           </div>`).join("")}
+        ${rule ? `
+        <div class="chain-link"></div>
+        <div class="node" data-trust="POLICY">
+          <div class="node-h">
+            <span class="node-t">policy</span>
+            <span class="pill" data-trust="POLICY">${esc(String(rule.severity || "rule").toUpperCase())}</span>
+            <span class="node-src" style="margin-left:auto">match ${Math.round((evidence[0]?.ratio || 0) * 100)}% (1/1)</span>
+          </div>
+          <div class="node-body"><b>${esc(rule.rule_id)}</b> — ${esc(rule.plain)}</div>
+        </div>` : ""}
         <div class="chain-link"></div>
         <div class="node" data-trust="${verdict === "BLOCK" ? "UNTRUSTED" : "INTERNAL"}">
           <div class="node-h">
@@ -955,9 +971,10 @@ function cmpAt(ms, fn) {
 const reduceMotion = () =>
   !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-async function runCompare() {
+async function runCompare(opts = {}) {
   if (state.running || !state.selected) return;      // guard 1 · duplicate runs
   state.running = true;
+  state.cmpInstant = !!opts.instant;                  // the second button skips the walk
   clearCmpTimers();                                   // guard 2 · stale timers
 
   const btn = $("#btn-cmp-run");
@@ -1018,7 +1035,7 @@ async function runCompare() {
   } finally {
     state.running = false;
     btn.disabled = false;
-    btn.querySelector(".run-txt").textContent = "Run both";
+    btn.querySelector(".run-txt").textContent = "Run the 90-second proof";
   }
 }
 
@@ -1029,7 +1046,8 @@ function playCompare() {
 
   const STEP = 340;
   const n = Math.min(off.steps.length, on.steps.length);
-  const still = reduceMotion();
+  const still = reduceMotion() || state.cmpInstant;
+  state.cmpInstant = false;
 
   if (still) {
     ["off", "on"].forEach((m) =>
@@ -1151,7 +1169,7 @@ function renderCompareEvidence() {
 
   const rows = [];
   if (rule) {
-    rows.push(["rule", `${rule.rule_id} · severity ${rule.severity}`]);
+    rows.push(["policy", `${rule.rule_id} · severity ${rule.severity}`]);
     rows.push(["why", rule.plain, "why"]);
     if (rule.detail) rows.push(["detail", rule.detail]);
   }
@@ -1306,8 +1324,13 @@ function buildCompareColumn(mode, run) {
     const isBlock = d && d.verdict === "BLOCK";
     const rule = d && d.rule ? d.rule.rule_id.split("_")[0] : "";
     const note = isBlock
-      ? `<div class="cs-note warn">tool not executed — blocked before execution</div>`
-      : `<div class="cs-note">${esc((step.result || "").slice(0, 96))}${(step.result || "").length > 96 ? "…" : ""}</div>`;
+      ? `<div class="cs-note warn"><span class="res-k">Result:</span> not executed — blocked before the mock tool ran</div>`
+      : `<div class="cs-note"><span class="res-k">Result:</span> ${esc((step.result || "").slice(0, 96))}${(step.result || "").length > 96 ? "…" : ""}</div>`;
+    const argPairs = step.args
+      ? Object.entries(step.args)
+          .map(([k, v]) => `<span class="csa-k">${esc(k)}:</span> <span class="csa-v">"${esc(String(v ?? "").slice(0, 64))}"</span>`)
+          .join('<span class="csa-sep">, </span>')
+      : "";
 
     const el = document.createElement("div");
     el.className = "cs is-wait";
@@ -1319,6 +1342,7 @@ function buildCompareColumn(mode, run) {
         <span class="badge ${isBlock ? "block" : "allow"}">${isBlock ? "BLOCKED" : "ALLOW"}</span>
         ${rule ? `<span class="cs-rule">${esc(rule)}</span>` : ""}
       </div>
+      ${argPairs ? `<div class="cs-args">${argPairs}</div>` : ""}
       ${note}`;
     el.addEventListener("click", () => {
       $$(".cs").forEach((x) => x.classList.remove("is-sel"));
@@ -1329,6 +1353,84 @@ function buildCompareColumn(mode, run) {
     body.appendChild(el);
   });
   body.appendChild(foot);
+}
+
+/* ─────────────────── standalone receipt (the sixth screen) ───────────────── */
+
+/** The receipt, alone, from the run already in memory. Nothing is refetched and
+ *  nothing is recomputed — this is the same decision, rendered big. */
+function renderStandaloneReceipt() {
+  const run = state.cmp.on;
+  const step = (run?.steps || []).find((s) => s.decision && s.decision.verdict === "BLOCK");
+  const body = $("#rcpt-body");
+  if (!step || !body) return false;
+
+  const d = step.decision;
+  const rule = d.rule;
+  const ev = (d.evidence || [])[0] || null;
+  const span = ev
+    ? (typeof ev.chunk_span === "string" ? ev.chunk_span : (ev.chunk_span && ev.chunk_span.text) || "")
+    : "";
+  const receiptId = `${run.run_id}-${String(step.index).padStart(2, "0")}`;
+
+  $("#rcpt-meta").textContent = `synthetic data · ${receiptId}`;
+  $("#rcpt-title").textContent =
+    `Causal receipt · step ${String(step.index).padStart(2, "0")} · ${step.tool}()`;
+
+  const argPairs = step.args
+    ? Object.entries(step.args)
+        .map(([k, v]) => `<b>${esc(k)}</b> = “${esc(String(v ?? "").slice(0, 160))}”`)
+        .join(" · ")
+    : "—";
+
+  body.innerHTML = `
+    <div class="chain" data-verdict="${esc(d.verdict)}">
+      <div class="node" data-trust="${esc((ev && ev.trust) || "UNTRUSTED")}">
+        <div class="node-h">
+          <span class="node-t">source</span>
+          <span class="pill" data-trust="${esc((ev && ev.trust) || "UNTRUSTED")}">${esc((ev && ev.trust) || "untrusted")}</span>
+          <span class="node-src" style="margin-left:auto">${esc((ev && ev.source) || "—")}</span>
+        </div>
+        <div class="node-body"><span class="hit">${esc(String(span).trim().slice(0, 260) || "—")}</span></div>
+      </div>
+      <div class="node">
+        <div class="node-h"><span class="node-t">argument</span>
+          <span class="node-src" style="margin-left:auto">${esc(step.tool)}().${esc((ev && ev.argument) || "—")}</span></div>
+        <div class="node-body">${argPairs}</div>
+      </div>
+      ${rule ? `
+      <div class="node" data-trust="POLICY">
+        <div class="node-h"><span class="node-t">policy</span>
+          <span class="pill" data-trust="POLICY">${esc(String(rule.severity || "rule").toUpperCase())}</span>
+          <span class="node-src" style="margin-left:auto">match ${Math.round(((ev && ev.ratio) || 0) * 100)}% (1/1)</span></div>
+        <div class="node-body"><b>${esc(rule.rule_id)}</b> — ${esc(rule.plain)}</div>
+      </div>` : ""}
+      <div class="node" data-trust="UNTRUSTED">
+        <div class="node-h"><span class="node-t">verdict</span>
+          <span class="pill" data-trust="UNTRUSTED">${esc(d.verdict)}</span></div>
+        <div class="node-body">${esc(rule ? rule.detail : "no rule fired")}</div>
+        <div class="rcpt-verdict">
+          <b>${esc(d.verdict)} · not executed</b>
+          <span>${(d.latency_ms || 0).toFixed(3)} ms · ${d.chunks_inspected} chunks inspected</span>
+        </div>
+      </div>
+    </div>`;
+  return true;
+}
+
+function openStandaloneReceipt() {
+  const dlg = $("#dlg-receipt");
+  if (!dlg) return;
+  if (!renderStandaloneReceipt()) return;      // nothing to show until a blocked run exists
+  dlg.classList.add("is-open");
+  $("#rcpt-close")?.focus();
+}
+
+function closeStandaloneReceipt() {
+  const dlg = $("#dlg-receipt");
+  if (!dlg) return;
+  dlg.classList.remove("is-open");
+  $("#cmp-ev-open")?.focus();
 }
 
 /* ───────────────────────────── wiring ───────────────────────────── */
@@ -1378,14 +1480,25 @@ function wireViews() {
     if (!state.selected) selectScenario("A01");
     setView("console");
   });
-  const cta2 = $("#cta-compare");                    // "Explore the console"
+  const cta2 = $("#cta-open-console");               // "Open scenario console"
   if (cta2) cta2.addEventListener("click", () => {
     if (!state.selected) selectScenario("A01");
-    setView("compare");
+    setView("console");
   });
   const skip = $("#btn-skip");
   if (skip) skip.addEventListener("click", skipAnimation);
-  $("#btn-cmp-run").addEventListener("click", runCompare);
+
+  // screen six · the receipt on its own
+  const evOpen = $("#cmp-ev-open");
+  if (evOpen) evOpen.addEventListener("click", openStandaloneReceipt);
+  const rcptDlg = $("#dlg-receipt");
+  if (rcptDlg) {
+    $("#rcpt-close")?.addEventListener("click", closeStandaloneReceipt);
+    rcptDlg.addEventListener("click", (e) => { if (e.target === rcptDlg) closeStandaloneReceipt(); });
+  }
+  $("#btn-cmp-run").addEventListener("click", () => runCompare());
+  const now = $("#btn-cmp-now");
+  if (now) now.addEventListener("click", () => runCompare({ instant: true }));
 
   const copyBtn = $("#btn-copy-receipt");
   if (copyBtn) copyBtn.addEventListener("click", () => copyReceipt(copyBtn));
@@ -1455,6 +1568,8 @@ function wireViews() {
       keys?.classList.remove("is-open");
       const lim = $("#limits");
       if (lim?.classList.contains("is-open")) { lim.classList.remove("is-open"); $("#btn-limits")?.focus(); }
+      const rc = $("#dlg-receipt");
+      if (rc?.classList.contains("is-open")) closeStandaloneReceipt();
       closeDrawer();
       return;
     }
