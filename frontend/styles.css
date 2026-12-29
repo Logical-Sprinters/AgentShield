@@ -4505,3 +4505,113 @@ html, body {
 /* the rail's scroll region ends on air, not on a sliced row */
 .rail-list { padding-bottom: 12px; scroll-padding-block: 6px 12px; }
 .rail-list .scn:last-child { margin-bottom: 4px; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   59 · THE SESSION GATE — sign in / create account, as drawn
+   Two tabs, four fields, one inert SSO row. Nothing here authenticates
+   anything; it is the shape of the brief with the truth left in the copy.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.acc-gate { display: flex; flex-direction: column; gap: 16px; }
+
+/* the segmented control */
+.acc-tabs {
+  display: grid; grid-template-columns: 1fr 1fr;
+  border: 2px solid var(--rule); background: var(--surface);
+}
+.acc-tab {
+  appearance: none; border: 0; background: transparent; color: var(--ink);
+  font-family: var(--font-display); font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  padding: 13px 10px; cursor: pointer; line-height: 1;
+  transition: background var(--t-1) linear, color var(--t-1) linear;
+}
+.acc-tab + .acc-tab { border-left: 2px solid var(--rule); }
+.acc-tab:hover:not(.is-on) { background: var(--surface-2); }
+.acc-tab.is-on { background: var(--ink); color: var(--bg); }
+.acc-tab:focus-visible { outline: 3px solid var(--title); outline-offset: -3px; }
+
+/* panes */
+.acc-pane { display: flex; flex-direction: column; gap: 14px; }
+.acc-pane[hidden] { display: none !important; }
+.acc-h3 {
+  font-family: var(--font-display); font-size: 16px; line-height: 1.35; letter-spacing: .01em;
+  color: var(--ink); margin: 2px 0 -8px; text-transform: uppercase;
+}
+.acc-sub { margin: 0; font-size: 13px; line-height: 1.55; color: var(--muted); max-width: 46ch; }
+
+/* label + the reset link on one line */
+.acc-label-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.acc-label-row .acc-label { margin: 0; }
+.acc-link {
+  appearance: none; border: 0; background: transparent; padding: 0; cursor: pointer;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .02em;
+  color: var(--info); text-decoration: underline; text-underline-offset: 2px;
+  transition: color var(--t-1) linear;
+}
+.acc-link:hover { color: var(--ink); }
+
+/* input with the reveal button pinned inside it */
+.acc-input-wrap { position: relative; display: block; }
+.acc-input-wrap input { width: 100%; padding-right: 58px; }
+.acc-eye {
+  position: absolute; top: 50%; right: 10px; transform: translateY(-50%);
+  appearance: none; border: 0; background: transparent; cursor: pointer;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em;
+  color: var(--muted); padding: 2px 4px;
+  transition: color var(--t-1) linear;
+}
+.acc-eye:hover, .acc-eye[aria-pressed="true"] { color: var(--ink); }
+.acc-eye:focus-visible { outline: 2px solid var(--rule); outline-offset: 2px; }
+
+/* checkbox row, with its honest right-hand note */
+.acc-check { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.acc-check span:first-of-type { font-size: 13px; line-height: 1.45; }
+.acc-check-meta {
+  margin-left: auto; font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em;
+  color: var(--muted); text-transform: uppercase;
+}
+
+/* the divider that the brief puts before the SSO row */
+.acc-divider {
+  display: flex; align-items: center; gap: 12px; margin: 2px 0 0;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted);
+}
+.acc-divider::before, .acc-divider::after {
+  content: ""; flex: 1 1 auto; height: 2px; background: var(--rule-soft);
+}
+
+/* present, shaped like the brief, and plainly inert */
+.acc-sso { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.acc-sso-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 8px; border: 2px dashed var(--rule-soft); background: var(--surface-2);
+  color: var(--muted); font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em;
+  cursor: not-allowed; white-space: nowrap;
+}
+.acc-sso-mark { width: 8px; height: 8px; background: var(--rule-soft); display: inline-block; }
+.acc-sso-note { opacity: .9; text-transform: uppercase; letter-spacing: .02em; }
+
+.acc-note-sm { font-size: 12px; line-height: 1.55; color: var(--muted); margin: 0; max-width: 52ch; }
+
+/* the status line under the form */
+.acc-status { margin: 0; min-height: 1.2em; font-size: 13px; line-height: 1.5; color: var(--review); }
+.acc-status:empty { display: none; }
+
+/* the opened-session panel keeps its own spacing */
+.acc-session[hidden] { display: none !important; }
+.acc-session { display: flex; flex-direction: column; gap: 12px; }
+
+@media (max-width: 520px) {
+  .acc-tab { padding: 11px 8px; font-size: 11px; letter-spacing: .06em; }
+  .acc-check-meta { margin-left: 0; flex: 1 0 100%; }
+  .acc-sso { grid-template-columns: 1fr; }
+  .acc-h3 { font-size: 15px; }
+}
+
+/* the handshake rows stop wrapping mid-token on phones */
+@media (max-width: 560px) {
+  .hs-list code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}

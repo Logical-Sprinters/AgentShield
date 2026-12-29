@@ -335,3 +335,32 @@ audit_ui --spawn     exit 0 · 40 checks · all checks passed
 vendor_fonts --check no external font references
 390 px and 768 px, five views, both palettes: horizontal overflow 0
 ```
+
+## 11 · The session gate, with both tabs
+
+The sixth Stitch screen (`auth_sign_in_create_account`) is a full gate: a two-cell segmented
+control, a pane heading, four fields, a checkbox row with a right-aligned note, a primary button,
+an "or authenticate with" divider and a two-cell provider row. The build had only a single flat
+form — no tabs, no create-account pane — so this screen was the one place the port and the brief
+disagreed on structure rather than on pixels. It is now built as drawn:
+
+| brief | build |
+|---|---|
+| `SIGN IN` / `CREATE ACCOUNT` segmented control, active cell inverted | `.acc-tabs` + `.acc-tab.is-on`, arrow keys move between tabs |
+| `SIGN IN TO YOUR WORKSPACE`, one-line sub | `Sign in to your workspace` + `.acc-sub` |
+| Work email, prefilled sample | `#acc-email`, the sample is the *placeholder*, never a value |
+| Access passphrase + `Reset passphrase` | label row with the link; `SHOW`/`HIDE` toggles the input type |
+| `Bind workstation session (12h)` … `TLS 1.3` | same row, right-hand note reads `no network · local only` |
+| primary button | `Sign in to AgentShield` |
+| "or authenticate with" divider, `GITHUB SSO` / `HARDWARE KEY` | divider kept; both cells present, **disabled**, each stamped `NOT WIRED` |
+
+The two provider buttons were explicitly rejected earlier in this project as fake affordances, so
+they are drawn to the brief and permanently inert, with a paragraph under them that says why. The
+`TLS 1.3` label went the same way: nothing in this build opens a socket, so the note reports the
+truth instead. Create-account adds operator name and confirm-passphrase, and the only validation in
+the whole screen is a local match check between those two fields.
+
+Gates: `56 passed` (two new browser guards — both tabs switch and stay labelled, a mismatch blocks,
+a submit opens a badge that says `SYNTHETIC` and never `SIGNED IN`), `audit_ui --spawn` now walks
+all five views at six widths in both palettes: `all checks passed`, access contrast `5.03–5.86`,
+rings `5.03–6.38`, `small_text=0`, no overflow at 320 px.

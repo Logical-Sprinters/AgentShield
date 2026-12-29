@@ -1734,28 +1734,89 @@ document.addEventListener("click", (e) => {
 })();
 
 /* ───────────────────────── access :: synthetic session ─────────────────────────
-   There is no account, no password check and no request here. The form exists so the
-   screen matches the design brief; submitting it flips a local flag and says so plainly. */
+   Two tabs, four fields, one checkbox — and not one of them is checked. There is no
+   account table, no hash, no request and no storage: the panes exist so the screen
+   matches the design brief, and every submission flips a local flag that says so. */
 
 (function wireAccess() {
   const form = $("#acc-form");
   if (!form) return;
+
+  const gate = $("#acc-gate");
   const session = $("#acc-session");
   const status = $("#acc-status");
-  const reset = $("#acc-reset");
+  const badge = $("#acc-badge");
+  const tabs = $$(".acc-tab");
+  const panes = { signin: $("#acc-pane-signin"), signup: $("#acc-pane-signup") };
+  let mode = "signin";
+
+  const say = (msg) => { if (status) status.textContent = msg || ""; };
+
+  function pickMode(next, focus) {
+    mode = next in panes ? next : "signin";
+    tabs.forEach((t) => {
+      const on = t.dataset.pane === mode;
+      t.classList.toggle("is-on", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    Object.entries(panes).forEach(([k, el]) => { if (el) el.hidden = k !== mode; });
+    say("");
+    const first = panes[mode]?.querySelector("input");
+    if (first && focus) first.focus();
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => pickMode(tab.dataset.pane));
+    tab.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+      pickMode(next.dataset.pane, true);
+    });
+  });
+
+  /* the reveal button toggles the type attribute; the value is never read */
+  $$(".acc-eye").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const field = document.getElementById(btn.dataset.for);
+      if (!field) return;
+      const shown = field.type === "text";
+      field.type = shown ? "password" : "text";
+      btn.textContent = shown ? "SHOW" : "HIDE";
+      btn.setAttribute("aria-pressed", shown ? "false" : "true");
+      field.focus();
+    });
+  });
+
+  $("#acc-reset-pass")?.addEventListener("click", () => {
+    say("No account database in this build — there is nothing to reset. Any passphrase signs in.");
+  });
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    // nothing is read, checked or sent — the inputs are not even inspected
-    form.hidden = true;
+    if (mode === "signup") {
+      const a = $("#acc-pass-new");
+      const b = $("#acc-pass2");
+      /* the only check in the whole screen, and it never leaves the browser */
+      if (a && b && a.value !== b.value) {
+        say("Passphrases do not match. Re-enter.");
+        b.focus();
+        return;
+      }
+    }
+    gate.hidden = true;
     session.hidden = false;
-    if (status) status.textContent = "";
+    if (badge) badge.textContent = mode === "signup" ? "ACCOUNT CREATED · SYNTHETIC" : "SESSION OPEN · SYNTHETIC";
+    say("");
     session.querySelector("#acc-console")?.focus();
   });
 
-  reset?.addEventListener("click", () => {
+  $("#acc-reset")?.addEventListener("click", () => {
     session.hidden = true;
-    form.hidden = false;
+    gate.hidden = false;
+    pickMode("signin");
     $("#acc-email")?.focus();
   });
 

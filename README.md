@@ -76,7 +76,10 @@ Keyboard: `1`–`5` switch views, `R` runs, `P` flips the palette, `?` lists eve
 *The gallery's audit pane, in Broadside: the same corpus, the same numbers, printed on light stock.*
 ![Gallery and corpus audit, Broadside](docs/screenshots/07-gallery-broadside.jpg)
 
-![The access screen — a synthetic session gate, and it says so](docs/screenshots/08-access-ledger.jpg)
+![The access screen — sign in, and the session gate says what it is](docs/screenshots/08-access-ledger.jpg)
+
+*The same gate on the create-account tab: an operator per tab, nothing submitted, nothing stored.*
+![Create an operator account — local to this tab only](docs/screenshots/10-access-signup-ledger.jpg)
 
 ## Try it in 60 seconds
 

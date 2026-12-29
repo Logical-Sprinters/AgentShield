@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-VIEWS = ["overview", "console", "compare", "gallery"]
+VIEWS = ["overview", "console", "compare", "gallery", "access"]
 THEMES = ["ledger", "broadside"]
 WIDTHS = [320, 390, 768, 1024, 1280, 1440]
 

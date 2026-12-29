@@ -454,9 +454,9 @@
         </div>
 
         <p class="acc-lede">
-          This build has no accounts, no passwords and no network. The form on the right opens a
-          session in your browser only — nothing is sent, nothing is stored, and every run behind
-          it is still deterministic replay over synthetic data.
+          There is no account system behind this gate. The form on the right opens a session in
+          your browser only: nothing is verified, nothing is stored, nothing leaves the tab — and
+          every run behind it is deterministic replay over synthetic data.
         </p>
 
         <div class="pc-stages acc-stages">
@@ -492,35 +492,117 @@
         </div>
         <div class="acc-card-body">
           <div class="acc-session" id="acc-session" hidden>
-            <span class="acc-badge">SESSION OPEN · SYNTHETIC</span>
+            <span class="acc-badge" id="acc-badge">SESSION OPEN · SYNTHETIC</span>
             <p class="acc-session-txt" id="acc-session-txt">Replay sandbox bound. Every run stays deterministic and offline.</p>
             <button class="cta" id="acc-console"><span>Open the scenario console</span><i class="cta-arrow">→</i></button>
             <button class="ghost-btn" id="acc-reset">Close session</button>
           </div>
 
-          <form class="acc-form" id="acc-form" novalidate>
-            <p class="acc-note">
-              Any value works. Nothing below leaves this tab, and nothing is written to disk.
-            </p>
-            <label class="acc-field">
-              <span class="acc-label">Work email</span>
-              <input type="email" id="acc-email" name="email" autocomplete="off"
-                     placeholder="operator@example.invalid" />
-            </label>
-            <label class="acc-field">
-              <span class="acc-label">Passphrase</span>
-              <input type="password" id="acc-pass" name="pass" autocomplete="off"
-                     placeholder="anything" />
-            </label>
-            <label class="acc-check">
-              <input type="checkbox" id="acc-bind" checked />
-              <span>Keep this session to this tab (no storage)</span>
-            </label>
-            <button class="cta acc-submit" id="acc-submit" type="submit">
-              <span>Open synthetic session</span><i class="cta-arrow">→</i>
-            </button>
-            <p class="acc-status" id="acc-status" role="status"></p>
-          </form>
+          <div class="acc-gate" id="acc-gate">
+            <div class="acc-tabs" role="tablist" aria-label="Sign in or create an account">
+              <button class="acc-tab is-on" id="acc-tab-signin" type="button" role="tab"
+                      data-pane="signin" aria-selected="true" aria-controls="acc-pane-signin">Sign in</button>
+              <button class="acc-tab" id="acc-tab-signup" type="button" role="tab" tabindex="-1"
+                      data-pane="signup" aria-selected="false" aria-controls="acc-pane-signup">Create account</button>
+            </div>
+
+            <form class="acc-form" id="acc-form" novalidate>
+              <div class="acc-pane" id="acc-pane-signin" role="tabpanel" aria-labelledby="acc-tab-signin">
+                <h3 class="acc-h3">Sign in to your workspace</h3>
+                <p class="acc-sub">Enter your operator credentials to resume deterministic replay sessions.</p>
+
+                <label class="acc-field">
+                  <span class="acc-label">Work email</span>
+                  <input type="email" id="acc-email" name="email" autocomplete="off"
+                         placeholder="elena.vance@acme-labs.io" />
+                </label>
+
+                <div class="acc-field">
+                  <span class="acc-label-row">
+                    <span class="acc-label">Access passphrase</span>
+                    <button class="acc-link" id="acc-reset-pass" type="button">Reset passphrase</button>
+                  </span>
+                  <span class="acc-input-wrap">
+                    <input type="password" id="acc-pass" name="pass" autocomplete="off" placeholder="anything" />
+                    <button class="acc-eye" id="acc-eye" type="button" aria-pressed="false"
+                            aria-label="Show passphrase" data-for="acc-pass">SHOW</button>
+                  </span>
+                </div>
+
+                <label class="acc-check">
+                  <input type="checkbox" id="acc-bind" checked />
+                  <span>Bind workstation session (12h)</span>
+                  <span class="acc-check-meta">no network · local only</span>
+                </label>
+
+                <button class="cta acc-submit" id="acc-submit" type="submit">
+                  <span id="acc-submit-label">Sign in to AgentShield</span><i class="cta-arrow">→</i>
+                </button>
+
+                <p class="acc-divider"><span>or authenticate with</span></p>
+                <div class="acc-sso">
+                  <button class="acc-sso-btn" type="button" disabled aria-disabled="true">
+                    <i class="acc-sso-mark" aria-hidden="true"></i>GITHUB SSO<span class="acc-sso-note">not wired</span>
+                  </button>
+                  <button class="acc-sso-btn" type="button" disabled aria-disabled="true">
+                    <i class="acc-sso-mark" aria-hidden="true"></i>HARDWARE KEY<span class="acc-sso-note">not wired</span>
+                  </button>
+                </div>
+                <p class="acc-note acc-note-sm">
+                  This build has no account database and no external egress, so SSO and hardware keys
+                  are inert on purpose. Use the form above: any value opens a synthetic session in this tab.
+                </p>
+              </div>
+
+              <div class="acc-pane" id="acc-pane-signup" role="tabpanel" aria-labelledby="acc-tab-signup" hidden>
+                <h3 class="acc-h3">Create an operator account</h3>
+                <p class="acc-sub">One operator per tab. Nothing is submitted, verified or stored.</p>
+
+                <label class="acc-field">
+                  <span class="acc-label">Operator name</span>
+                  <input type="text" id="acc-name" autocomplete="off" placeholder="Operator" />
+                </label>
+
+                <label class="acc-field">
+                  <span class="acc-label">Work email</span>
+                  <input type="email" id="acc-email-new" autocomplete="off" placeholder="operator@example.invalid" />
+                </label>
+
+                <div class="acc-field">
+                  <span class="acc-label-row">
+                    <span class="acc-label">Access passphrase</span>
+                  </span>
+                  <span class="acc-input-wrap">
+                    <input type="password" id="acc-pass-new" autocomplete="new-password" placeholder="anything" />
+                    <button class="acc-eye" id="acc-eye-new" type="button" aria-pressed="false"
+                            aria-label="Show passphrase" data-for="acc-pass-new">SHOW</button>
+                  </span>
+                </div>
+
+                <label class="acc-field">
+                  <span class="acc-label">Confirm passphrase</span>
+                  <input type="password" id="acc-pass2" autocomplete="new-password" placeholder="anything" />
+                </label>
+
+                <label class="acc-check">
+                  <input type="checkbox" id="acc-bind-new" checked />
+                  <span>Bind workstation session (12h)</span>
+                  <span class="acc-check-meta">no network · local only</span>
+                </label>
+
+                <button class="cta acc-submit" id="acc-submit-new" type="submit">
+                  <span>Create operator account</span><i class="cta-arrow">→</i>
+                </button>
+
+                <p class="acc-note acc-note-sm">
+                  There is no account table, no hash and no server — the account lives in this tab until
+                  you close it, and the passphrase is never read, checked or sent.
+                </p>
+              </div>
+
+              <p class="acc-status" id="acc-status" role="status"></p>
+            </form>
+          </div>
         </div>
       </div>
 

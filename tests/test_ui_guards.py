@@ -227,3 +227,55 @@ def test_console_baseline_slot_is_populated_on_first_load(page):
     text = page.inner_text("#compare-strip")
     assert "—" not in text.replace("BASELINE", "").replace("DEFENDED", ""), text
     assert "LEAK" in text and "BLOCKED" in text
+
+
+# ── §4 · the session gate says what it is ────────────────────────────────────
+# The Access screen must look like the brief (sign in / create account) without ever
+# pretending to authenticate. These two tests pin the parts that would be easy to
+# break while restyling: both tabs exist and switch, and a submit opens a session
+# that is labelled synthetic rather than a signed-in account.
+
+def test_session_gate_has_both_tabs_and_switches(page):
+    page.click('.view-btn[data-view="access"]')
+    page.wait_for_function("document.body.dataset.view === 'access'")
+    page.wait_for_timeout(300)
+
+    assert page.is_visible("#acc-tab-signin")
+    assert page.is_visible("#acc-tab-signup")
+    assert page.is_visible("#acc-pane-signin")
+    assert not page.is_visible("#acc-pane-signup")
+
+    page.click("#acc-tab-signup")
+    page.wait_for_timeout(250)
+    assert page.is_visible("#acc-pane-signup")
+    assert not page.is_visible("#acc-pane-signin")
+    assert page.get_attribute("#acc-tab-signup", "aria-selected") == "true"
+    # the inert providers stay inert: present, disabled, and labelled
+    sso = page.query_selector_all(".acc-sso-btn")
+    assert len(sso) == 2
+    assert all(btn.is_disabled() for btn in sso)
+    assert "not wired" in page.inner_text(".acc-sso")
+
+
+def test_submitting_the_gate_opens_a_labelled_synthetic_session(page):
+    page.click('.view-btn[data-view="access"]')
+    page.wait_for_function("document.body.dataset.view === 'access'")
+    page.wait_for_timeout(300)
+
+    page.click("#acc-tab-signup")
+    page.wait_for_timeout(150)
+    page.fill("#acc-pass-new", "one")
+    page.fill("#acc-pass2", "two")
+    page.click("#acc-submit-new")
+    page.wait_for_timeout(200)
+    assert "do not match" in page.inner_text("#acc-status")
+    assert page.is_visible("#acc-gate")          # a mismatch never opens a session
+
+    page.fill("#acc-pass2", "one")
+    page.click("#acc-submit-new")
+    page.wait_for_timeout(300)
+    assert page.is_visible("#acc-session")
+    assert not page.is_visible("#acc-gate")
+    badge = page.inner_text("#acc-badge")
+    assert "SYNTHETIC" in badge
+    assert "SIGNED IN" not in badge.upper()
