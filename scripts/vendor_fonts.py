@@ -37,7 +37,10 @@ UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
 )
-KEEP_SUBSETS = ("latin", "latin-ext")
+# latin only: the interface is English, and latin already covers the punctuation it uses
+# (·, —, ’, →). latin-ext is ~440 KB of glyphs no screen can reach — the sort of weight
+# that is invisible in a demo and obvious in a diff.
+KEEP_SUBSETS = ("latin",)
 
 CDN_PATTERN = re.compile(r"https?://(fonts\.googleapis\.com|fonts\.gstatic\.com)")
 
