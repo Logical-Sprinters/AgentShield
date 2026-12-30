@@ -169,10 +169,8 @@ function wireScrollEdge() {
   const paint = () => {
     const stuck = window.scrollY > 4;
     bars.forEach((b) => b.classList.toggle("is-stuck", stuck));
-    /* The stage head pins inside its own scroller so the task and the run controls stay
-       reachable. Once you are reading the trace, the baseline strip is no longer what you
-       need -- it folds away and the head becomes a 1-line title bar. */
-    if (node) node.classList.toggle("is-compact", (stage.scrollTop || 0) > 48);
+    /* The stage head is pinned at a fixed height and never resizes: an earlier build
+       folded it after 48 px of trace scroll, which read as a jump rather than as a header. */
     ticking = false;
   };
   const onScroll = () => {
