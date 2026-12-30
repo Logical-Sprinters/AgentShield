@@ -843,3 +843,81 @@ live-model run, a deployed URL, a video. Two structural notes are worth adding t
 the stylesheet still has 60+ later blocks overriding earlier ones (§14.1 was the cost of that),
 and `--gut` is now load-bearing for the header, so a change to it moves the whole page's left
 edge.
+
+## 15 · The palette: Sand and Espresso
+
+Requested as a colour decision, not a code change, so the first three rounds happened entirely
+outside the tree — candidate palettes rendered into the running page at runtime, contact sheets
+built from those renders, and `git status` left clean the whole time. Fourteen dark candidates and
+five light ones were drawn up and measured; the pair chosen was **Sand** (light) and **Espresso**
+(dark), with the dark chrome brought back to the shared teal so the two modes keep one accent.
+
+### 15.1 · What the two themes are now
+
+| role | Espresso (dark, `ledger`) | Sand (light, `broadside`) |
+|---|---|---|
+| page | `#17110D` | `#EADFC7` |
+| panel | `#261D16` | `#FAF4E6` |
+| ink | `#F7EEDF` | `#1D1A13` |
+| rule | `#EFE6D3` | `#1D1A13` |
+| chrome | `#2FA79B` | `#0A5F5B` |
+| action | `#E0A21F` | `#DCA020` |
+| blocked / allowed | `#FF8371` / `#4FD8A6` | `#A8200F` / `#1B6B44` |
+| link | `#8FB8FF` | `#1E4C9E` |
+
+Both modes are now made of the same two warm stocks — sepia-black at night, sand by day — with one
+teal for chrome and one brass for the primary action. The role does not change when the theme does;
+only the temperature inverts. That was the whole argument against the first choice (brass bars in
+dark, teal bars in light), and it is why the dark chrome is teal in the shipped build.
+
+### 15.2 · A palette is not two blocks
+
+The change exposed how many places the old colours actually lived. Four had to move, and three of
+them were invisible to the lock file:
+
+1. **The palette blocks** (`:root, body[data-theme="ledger"]` and `body[data-theme="broadside"]`) —
+   the 76 tokens `palette_lock.py` freezes.
+2. **A second, later full dark palette** in §48 ("Arcade, done properly"), which re-declared `--bg`,
+   `--surface`, `--title`, `--action` and eleven more. Being later in the file it won, so the first
+   pass of this change looked applied in the stylesheet and *did not apply on screen* — the console
+   still painted `#0D1117 / #1A222D / #FFC23B`. It is now reduced to the two stock steps it
+   genuinely added (`--surface-3`, `--rule-soft`); the colours have one home.
+3. **The receipt, the trace and the compare evidence** carry their own per-theme token blocks, so
+   they had to be re-pointed by hand or the receipt kept the old teal bar on a new page.
+4. **The three plate tints** (`--quote-bg`, `--untrusted-bg`, `--verdict-bg`) were cool pink and
+   olive; warmed to sit on Sand and on Espresso rather than on white and on blue-black.
+
+A fifth nearly bit: a "spec teal re-cut" block near the end of the sheet re-declares `--title` for
+the dark theme and would have silently restored the electric teal over the new chrome.
+
+### 15.3 · Measured, not asserted
+
+```
+audit_ui.py --spawn   TEXT CONTRAST (rendered, per screen per palette)
+                        ledger    access 5.13 · overview 5.71 · console 5.61 · compare 5.71 · gallery 5.71
+                        broadside access 5.67 · overview 5.67 · console 5.92 · compare 5.92 · gallery 5.92
+                      FOCUS   ledger min ring 6.41 · broadside 6.15      (both themes, every control)
+                      OVERLAP 0 hits 320→1920 · text under 11px: 0
+```
+
+The dark theme's worst rendered pair was 4.53 before this pass (on the old Arcade stock) and is
+5.13 now. Light was 5.67–5.92 before the change and is unchanged by it. Every pair clears AA; the
+11 px floor is untouched.
+
+### 15.4 · Verification — build `2026.12.30.7`
+
+```
+pytest -q (PYTHONPATH=backend)      66 passed
+palette_lock.py --check             76/76 colour tokens unchanged in both themes  (re-recorded)
+vendor_fonts.py --check             no external font references
+audit_ui.py --spawn                 exit 0 — all checks passed, contrast 10/10, focus 10/10,
+                                    0 overlaps, 0 text under 11px
+check_interactions.py               78/78 checks passed
+make eval                           attack success 22/22 → 0/22, false blocks 0/20,
+                                    p50 0.298 ms · p95 1.39 ms
+```
+
+Screenshots: 42 files, all recaptured from `2026.12.30.7`.
+
+Nothing outside the paint changed: no markup, no JavaScript, no API, no policy, no corpus. The
+theme keys are still `ledger`/`broadside`, so a browser that remembers a theme keeps it.

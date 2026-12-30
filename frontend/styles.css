@@ -37,117 +37,117 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ══════════════════════════════════════════════════════════════════════════
-   TWO MACHINES, ONE GRID — Arcade (dark) · Paper (light)
+   TWO MACHINES, ONE GRID — Espresso (dark) · Sand (light)
    The theme keys stay `ledger`/`broadside` because app.js toggles data-theme and
    no JavaScript may change. Only the values move.
    ══════════════════════════════════════════════════════════════════════════ */
 
-:root, body[data-theme="ledger"] {          /* ARCADE */
+:root, body[data-theme="ledger"] {          /* ESPRESSO — warm print, at night */
   color-scheme: dark;   /* native widgets — the <option> popup above all — paint dark */
-  --bg:        #14181F;
-  --bg-2:      #191E27;
-  --surface:   #1E2530;
-  --surface-2: #242C39;
-  --ink:       #F2EBD9;
-  --ink-2:     #D9D2C1;
-  --muted:     #B3AC9C;
-  --faint:     #9C9686;
-  --rule:      #F2EBD9;   /* hard 2px borders, not hairlines */
-  --rule-strong:#F2EBD9;
+  --bg:        #17110D;
+  --bg-2:      #1E1712;
+  --surface:   #261D16;
+  --surface-2: #2F241B;
+  --ink:       #F7EEDF;   /* 16.26:1 on --bg */
+  --ink-2:     #DED3BF;
+  --muted:     #B8AA93;   /* 7.25:1 on --surface */
+  --faint:     #A4967F;
+  --rule:      #EFE6D3;   /* hard 2px borders, not hairlines */
+  --rule-strong:#EFE6D3;
 
-  --title:     #1FB5AE;   /* window chrome */
-  --title-ink: #0E1116;
-  --action:    #F2B632;   /* primary buttons */
-  --action-ink:#0E1116;
+  --title:     #2FA79B;   /* window chrome: the same teal the light theme uses */
+  --title-ink: #08130F;   /* 6.41:1 on --title */
+  --action:    #E0A21F;   /* primary buttons: brass, as in Sand */
+  --action-ink:#17110D;   /* 8.34:1 on --action */
 
-  --accent:    #1FB5AE;
-  --accent-action:#F2B632;
-  --accent-hi: #2ACFC7;
-  --accent-soft:#123836;
-  --accent-ink:#0E1116;
-  --focus:     #F2EBD9;
-  --focus-inv: #F2EBD9;
-  --cta-chip:  rgba(14,17,22,.24);
-  --saffron:   #F2B632;
+  --accent:    #2FA79B;
+  --accent-action:#E0A21F;
+  --accent-hi: #3FBFAE;
+  --accent-soft:#143029;
+  --accent-ink:#08130F;
+  --focus:     #F7EEDF;
+  --focus-inv: #F7EEDF;
+  --cta-chip:  rgba(23,17,13,.22);
+  --saffron:   #D8A13C;
 
-  --danger:    #FF6B6B;   /* blocked / leaked only */
-  --danger-soft:#3A1A1C;
-  --good:      #5BE08F;   /* allowed only */
-  --good-soft: #12301F;
-  --warn:      #F2B632;
+  --danger:    #FF8371;   /* blocked / leaked only */
+  --danger-soft:#3B2019;
+  --good:      #4FD8A6;   /* allowed only */
+  --good-soft: #123026;
+  --warn:      #D8A13C;
   --warn-soft: #33280F;
-  --info:      #6FA3FF;   /* links / selection only */
-  --info-soft: #16213A;
+  --info:      #8FB8FF;   /* links / selection only */
+  --info-soft: #182338;
 
-  --band:      #1E2530;
-  --band-text: #F2EBD9;
-  --band-muted:#B3AC9C;
-  --band-rule: #F2EBD9;
-  --band-accent:#F2B632;
+  --band:      #261D16;
+  --band-text: #F7EEDF;
+  --band-muted:#B8AA93;
+  --band-rule: #EFE6D3;
+  --band-accent:#E0A21F;
 
-  --code-bg:   #0B0E13;
-  --code-fg:   #F2EBD9;
+  --code-bg:   #100C09;
+  --code-fg:   #F7EEDF;
   --grain:     none;
   --shadow-hard: var(--shadow-1);
   --shadow-hard-sm: var(--shadow-1);
   --shadow-pop: var(--shadow-2);
   --shadow-soft: var(--shadow-1);
-  --dither-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%23F2EBD9' opacity='.05'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23F2EBD9' opacity='.05'/%3E%3C/svg%3E");
+  --dither-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%23F7EEDF' opacity='.05'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23F7EEDF' opacity='.05'/%3E%3C/svg%3E");
 }
 
-body[data-theme="broadside"] {               /* PAPER */
+body[data-theme="broadside"] {               /* SAND — a bound report in daylight */
   color-scheme: light;
-  --bg:        #F1E9D6;
-  --bg-2:      #EADFC6;
-  --surface:   #FFFDF5;
-  --surface-2: #F8F2E2;
-  --ink:       #1A1A1A;
-  --ink-2:     #33322D;
-  --muted:     #55534A;
-  --faint:     #63614F;   /* 4.73:1 on --bg-2 */
-  --rule:      #1A1A1A;
-  --rule-strong:#1A1A1A;
+  --bg:        #EADFC7;   /* the desk */
+  --bg-2:      #E1D5B8;
+  --surface:   #FAF4E6;   /* the sheet laid on it */
+  --surface-2: #F2E9D6;
+  --ink:       #1D1A13;   /* 13.13:1 on --bg */
+  --ink-2:     #39342A;
+  --muted:     #544C3B;
+  --faint:     #5C5544;   /* 5.08:1 on --bg-2 — the floor of this palette */
+  --rule:      #1D1A13;
+  --rule-strong:#1D1A13;
 
-  --title:     #0F7C78;
-  --title-ink: #FFFFFF;
-  --action:    #F2B632;
-  --action-ink:#1A1A1A;
+  --title:     #0A5F5B;   /* deeper forest teal than Paper's, so it stops
+                             being the brightest thing on a page of paper */
+  --title-ink: #FFFFFF;   /* 7.50:1 on --title */
+  --action:    #DCA020;   /* brass */
+  --action-ink:#1D1A13;   /* 7.52:1 on --action */
 
-  --accent:    #0D716D;   /* 4.82:1 on --bg — #0F7C78 is 4.16 and only passes as a bar */ 
-  --accent-action:#F2B632;
-  --accent-hi: #0B6662;
-  --accent-soft:#CDE9E6;
-  --accent-ink:#1A1A1A;
-  --focus:     #1A1A1A;
-  --focus-inv: #FFFDF5;
-  --cta-chip:  rgba(26,26,26,.16);
-  --saffron:   #8A5A10;
+  --accent:    #08504C;
+  --accent-action:#DCA020;
+  --accent-hi: #074541;
+  --accent-soft:#CBE3DD;
+  --accent-ink:#1D1A13;
+  --focus:     #1D1A13;
+  --focus-inv: #FAF4E6;
+  --cta-chip:  rgba(29,26,19,.18);
+  --saffron:   #7A4E0C;
 
-  --danger:    #B42318;
-  --danger-soft:#F7DAD6;
-  --good:      #1F7A4D;   /* spec value; 5.22:1 on --surface, 4.40:1 on --bg — never used on --bg */
-  --good-soft: #D8EDE1;
-  --warn:      #8A5A10;
-  --warn-soft: #F6E8C9;
-  --info:      #2456B8;
-  --info-soft: #DDE6F7;
+  --danger:    #A8200F;
+  --danger-soft:#F2D3C8;
+  --good:      #1B6B44;   /* 5.92:1 on --surface — never used on --bg */
+  --good-soft: #D3E8DA;
+  --warn:      #7A4E0C;
+  --warn-soft: #F0E2C0;
+  --info:      #1E4C9E;
+  --info-soft: #D9E1F2;
 
-  --band:      #FFFDF5;
-  --band-text: #1A1A1A;
-  --band-muted:#55534A;
-  --band-rule: #1A1A1A;
-  --band-accent:#0D716D;
+  --band:      #FAF4E6;
+  --band-text: #1D1A13;
+  --band-muted:#544C3B;
+  --band-rule: #1D1A13;
+  --band-accent:#08504C;
 
-  --code-bg:   #0E1116;
+  --code-bg:   #17140E;
   --code-fg:   #F2EBD9;
   --grain:     none;
   --shadow-hard: var(--shadow-1);
   --shadow-hard-sm: var(--shadow-1);
   --shadow-pop: var(--shadow-2);
   --shadow-soft: var(--shadow-1);
-  --dither-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%231A1A1A' opacity='.06'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%231A1A1A' opacity='.06'/%3E%3C/svg%3E");
+  --dither-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%231D1A13' opacity='.06'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%231D1A13' opacity='.06'/%3E%3C/svg%3E");
 }
-
 
 
 
@@ -1998,14 +1998,14 @@ body {
   --ink-2: #D9D2C1;
   --muted: #B3AC9C;
   --faint: #9C9686;
-  --rule: #46505C;
-  --rule-strong: #5E6A78;
-  --accent: #1FB5AE;
-  --danger: #FF6B6B;
-  --good: #5BE08F;
-  --warn: #F2B632;
-  --info: #6FA3FF;
-  --focus: #F2EBD9;
+  --rule: #55493D;          /* warm hairlines on the dark plate, in both themes */
+  --rule-strong: #6B6152;
+  --accent: #2FA79B;
+  --danger: #FF8371;
+  --good: #4FD8A6;
+  --warn: #E8B549;
+  --info: #8FB8FF;
+  --focus: #F7EEDF;
   background: var(--code-bg); color: var(--code-fg);
   border: 1px solid var(--rule);
   box-shadow: 4px 4px 0 var(--rule);
@@ -3667,57 +3667,57 @@ body[data-view="compare"] .audit { display: none; }
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* the three tints the design system defines but the sheet was missing */
-body[data-theme="broadside"] {
-  --quote-bg:     #F8DDD9;
-  --untrusted-bg: #F7EAD1;
-  --verdict-bg:   #FBE7E4;
+body[data-theme="broadside"] {          /* warmed to sit on Sand, not on white */
+  --quote-bg:     #F4DCD4;
+  --untrusted-bg: #F4E7C8;
+  --verdict-bg:   #F7E2DA;
 }
-body[data-theme="ledger"] {
-  --quote-bg:     #2A1B1F;
-  --untrusted-bg: #23241C;
-  --verdict-bg:   #2A1B1F;
+body[data-theme="ledger"] {             /* and to sit on Espresso, not on blue-black */
+  --quote-bg:     #2C1A15;
+  --untrusted-bg: #262016;
+  --verdict-bg:   #2C1A15;
 }
 
 /* ── the plate: theme paper, teal bar, ink on it ─────────────────────────── */
 body[data-theme="broadside"] #inspector,
 body[data-theme="broadside"] .trace,
 body[data-theme="broadside"] #cmp-evidence {
-  --surface:   #FFFDF5;
-  --surface-2: #E7DEC8;
-  --bg:        #F1E9D6;
-  --bg-2:      #EADFC6;
-  --ink:       #1A1A1A;
-  --ink-2:     #38352E;
-  --muted:     #575248;
-  --faint:     #7A7468;
-  --rule:      #1A1A1A;
-  --rule-strong:#1A1A1A;
-  --title:     #0F7C78;
+  --surface:   #FAF4E6;
+  --surface-2: #F2E9D6;
+  --bg:        #EADFC7;
+  --bg-2:      #E1D5B8;
+  --ink:       #1D1A13;
+  --ink-2:     #39342A;
+  --muted:     #544C3B;
+  --faint:     #5C5544;
+  --rule:      #1D1A13;
+  --rule-strong:#1D1A13;
+  --title:     #0A5F5B;
   --title-ink: #FFFFFF;
-  --block:     #B42318;
-  --allow:     #1F7A4D;
-  --info:      #2456B8;
-  --action:    #F2B632;
+  --block:     #A8200F;
+  --allow:     #1B6B44;
+  --info:      #1E4C9E;
+  --action:    #DCA020;
 }
 body[data-theme="ledger"] #inspector,
 body[data-theme="ledger"] .trace,
 body[data-theme="ledger"] #cmp-evidence {
-  --surface:   #1E2530;
-  --surface-2: #27303E;
-  --bg:        #14181F;
-  --bg-2:      #191E27;
-  --ink:       #F2EBD9;
-  --ink-2:     #D1C9B8;
-  --muted:     #A69F91;
-  --faint:     #8C8579;
-  --rule:      #F2EBD9;
-  --rule-strong:#F2EBD9;
-  --title:     #1FB5AE;
-  --title-ink: #14181F;
-  --block:     #FF6B6B;
-  --allow:     #5BE08F;
-  --info:      #6FA3FF;
-  --action:    #F2B632;
+  --surface:   #261D16;
+  --surface-2: #2F241B;
+  --bg:        #17110D;
+  --bg-2:      #1E1712;
+  --ink:       #F7EEDF;
+  --ink-2:     #DED3BF;
+  --muted:     #B8AA93;
+  --faint:     #A4967F;
+  --rule:      #EFE6D3;
+  --rule-strong:#EFE6D3;
+  --title:     #2FA79B;
+  --title-ink: #08130F;
+  --block:     #FF8371;
+  --allow:     #4FD8A6;
+  --info:      #8FB8FF;
+  --action:    #E0A21F;
 }
 #inspector, .trace, #cmp-evidence {
   background: var(--surface) !important;
@@ -4266,36 +4266,16 @@ body { -webkit-overflow-scrolling: touch; }
    nearly identical greys.
    ══════════════════════════════════════════════════════════════════════════ */
 
+/* the stock steps this re-cut introduced are the two tokens the palette block
+   does not carry; the colours themselves live in ONE place, at the top. */
 body[data-theme="ledger"] {
-  --bg:        #0D1117;   /* the page */
-  --bg-2:      #121821;   /* bars, insets */
-  --surface:   #1A222D;   /* cards */
-  --surface-2: #222C39;   /* chips, nested blocks */
-  --surface-3: #2A3644;
-  --ink:       #F4EEE0;
-  --ink-2:     #DCD5C4;
-  --muted:     #B0A997;
-  --faint:     #8E8878;
-  --rule:      #EFE7D4;               /* loud: panel frames, chips */
-  --rule-soft: #39434F;               /* quiet: inner dividers, table lines */
-  --rule-strong:#FFFFFF;
-  --shadow-hard: var(--shadow-1);
-  --shadow-hard-sm: var(--shadow-1);
-  --shadow-pop: var(--shadow-2);
-  --shadow-soft: var(--shadow-1);
-  --title:     #1FC2BA;
-  --title-ink: #08100F;
-  --action:    #FFC23B;
-  --action-ink:#100D05;
-  --accent:    #1FC2BA;
-  --code-bg:   #090D12;
-  --code-fg:   #F4EEE0;
-  --dither-img: none;
+  --surface-3: #2F241B;               /* chips, nested blocks */
+  --rule-soft: #4A3B2E;               /* quiet: inner dividers, table lines */
 }
 
 body[data-theme="broadside"] {
-  --rule-soft: #B9AF95;
-  --surface-3: #EFE6D2;
+  --surface-3: #EFE3C8;
+  --rule-soft: #B8AA8B;
 }
 
 /* where the double line hurt most, the quiet rule does the work */
@@ -4483,11 +4463,11 @@ html { scroll-behavior: smooth; }
 .trace .empty .pipe-arrow { display: none; }
 .trace .empty .empty-hint, .trace .empty p { color: var(--muted); font-size: 12px; }
 
-/* Arcade: the chrome was one step too electric; this is the spec teal */
+/* Espresso: the chrome is the shared teal, one step down from the electric value */
 body[data-theme="ledger"] {
-  --title: #1FB5AE;
-  --accent: #1FB5AE;
-  --accent-hi: #37CFC7;
+  --title: #2FA79B;
+  --accent: #2FA79B;
+  --accent-hi: #3FBFAE;
 }
 
 /* the quiet rule is what separates rows in dark; keep it from reading as a gap */
