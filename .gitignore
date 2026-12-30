@@ -9,6 +9,9 @@ data/zones/sink/*
 !data/zones/outbox/.gitkeep
 !data/zones/sink/.gitkeep
 
+# generated on demand by `make shots` — never committed
+docs/screenshots/
+
 # deploy / local
 .vercel/
 *.zip

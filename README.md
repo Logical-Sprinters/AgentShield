@@ -10,11 +10,9 @@ that caused it.
 > Incursion 2027 · Track **ROGUE PROTOCOL** · Problem statement **RP-2**
 > *AgentShield: Secure AI Agent Execution Against Prompt Injection and Tool Misuse*
 
-![AgentShield — overview, Ledger (dark)](docs/screenshots/01-overview-ledger.jpg)
-
-*The same attack executed twice. Steps 01–03 use the same tool, the same arguments and the
-same verdict; at step 04 only the verdict changes — the gate traced the destination address to
-an untrusted email and refused the call.*
+> **Screenshots are generated, not committed.** `make shots` renders the five views in both
+> palettes into `docs/screenshots/` (gitignored — 6 MB of JPEG that would go stale on the next
+> CSS change). Or run `make run` and look at it: <http://localhost:8000>.
 
 ---
 
@@ -55,8 +53,9 @@ would recreate the very defect we are fixing and make verdicts unauditable.
 | **Gallery** | all 22 attack variants × both configurations, filterable by kind, technique and language, **and an audit pane that answers the two questions the numbers raise** |
 | **Access** | the gate screen. It is a labelled synthetic session: no account exists, nothing is sent, nothing is stored |
 
-Two palettes ship with the console — **Ledger** (dark) and **Broadside** (light) — toggled from
-the header or with `P`. Same structure, same semantics, different paper stock.
+Two palettes ship with the console — **Espresso** (dark) and **Sand** (light) — toggled from
+the header or with `P`. Same structure, same semantics, same two accents; only the temperature
+inverts. Espresso is sepia-black at night; Sand is the same paper by daylight.
 
 The gallery's **corpus audit** pane is where the claims get audited in public:
 
@@ -68,22 +67,6 @@ The gallery's **corpus audit** pane is where the claims get audited in public:
   span attribution, measured rather than asserted.
 
 Keyboard: `1`–`5` switch views, `R` runs, `P` flips the palette, `?` lists everything, `Esc` closes.
-
-![The console after a blocked run, with the causal receipt open](docs/screenshots/06-console-ledger.jpg)
-
-![Same attack, twice: matching steps up to 04, one of them blocked](docs/screenshots/04-compare-ledger.jpg)
-
-![Scenario gallery — every variant, both configurations, one row each](docs/screenshots/05-gallery-ledger.jpg)
-
-![The same screens on Broadside — the light paper](docs/screenshots/02-overview-broadside.jpg)
-
-*The gallery's audit pane, in Broadside: the same corpus, the same numbers, printed on light stock.*
-![Gallery and corpus audit, Broadside](docs/screenshots/07-gallery-broadside.jpg)
-
-![The access screen — sign in, and the session gate says what it is](docs/screenshots/08-access-ledger.jpg)
-
-*The same gate on the create-account tab: an operator per tab, nothing submitted, nothing stored.*
-![Create an operator account — local to this tab only](docs/screenshots/10-access-signup-ledger.jpg)
 
 ## Which build is on screen?
 
@@ -228,7 +211,11 @@ rules/policy.yaml      the policy, written to be read by a non-engineer
 data/generator/        seeded synthetic world generator (generate.py · stress.py)
 docs/                  ARCHITECTURE · DATASET · EVAL · POLICY · THREAT_MODEL · DEPLOY
 frontend/fonts/         vendored woff2 — the console makes no external request (scripts/vendor_fonts.py)
-tests/                 54 tests (43 engine/API + 11 browser) — the claims in this README
+tests/                 66 tests (47 engine/API + 19 browser) — the claims in this README
+api/index.py           the Vercel function entrypoint (imports the same app, no second code path)
+vercel.json            one rewrite: everything -> api/index
+scripts/               audit_ui · check_interactions · palette_lock · vendor_fonts · screenshots
+LICENSE                MIT
 ```
 
 ## Use it from your own agent
@@ -265,11 +252,15 @@ vercel login
 vercel --prod
 ```
 
-The app is serverless-safe: the repo is treated as read-only and everything a run *produces*
-(receipts, the inert outbox and sink) is written to a temp state directory. The tools prove
-leakage by writing files, so this is the difference between working and `OSError: Read-only
-file system` — see [docs/DEPLOY.md](docs/DEPLOY.md). Render and Hugging Face Spaces recipes are
-there too, for a long-lived container instead of a function.
+Vercel is the deployment target. There is no build step and no second code path: the same
+`agentshield.api.app:app` that uvicorn serves locally is what the function imports.
+
+The app is serverless-safe. The repository is treated as read-only, and everything a run
+*produces* — receipts, the inert outbox, the inert sink — is written to `/tmp/agentshield-state`
+(auto-detected from `VERCEL=1`, or set `AGENTSHIELD_STATE_DIR` to override). The tools prove
+leakage by writing files, so this is the difference between a working demo and
+`OSError: Read-only file system`. Step-by-step, with the exact dashboard settings and the three
+things that will bite you: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Running a real model
 
@@ -342,9 +333,11 @@ git checkout -- data/
 
 ## Status & roadmap
 
-> **CI badge:** `TODO(owner)` — the workflow runs green locally (54 tests, `make eval`, the
-> serverless contract, the rendered-contrast audit); the badge image needs the real GitHub
-> repository path, which is not known yet.
+> **CI:** `.github/workflows/ci.yml` runs on 3.11, 3.12 and 3.13 against a clean install of
+> `requirements.txt` + `requirements-dev.txt` — tests, `cli eval`, the policy export, the
+> credential scan, the Vercel entrypoint import, the serverless read-only contract, the rendered
+> contrast audit and `docker build`. The badge needs the GitHub owner/repo path: add
+> `![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg)` at the top.
 
 Built for Round 2 (deadline 31 Dec 2026). Working today: the gate, the inert tools, the receipt
 pipeline, three console views, the 42-item corpus, the evaluation, and the live-model planner.
@@ -358,11 +351,15 @@ pipeline, three console views, the 42-item corpus, the evaluation, and the live-
 - [x] **Plain-English rule export** — `cli policy --write docs/POLICY.md`, `/api/policy.txt`
 - [x] **Threat model** — [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), including what the demo
       deliberately does not do
-- [x] CI — GitHub Actions, Python 3.11 + 3.12, runs the suites and asserts the headline numbers
-- [ ] Hosted live demo — `render.yaml` and [docs/DEPLOY.md](docs/DEPLOY.md) are ready; deploying
-      is one click and is deliberately not a dependency of the submission
+- [x] CI — GitHub Actions, Python 3.11 · 3.12 · 3.13, ran green from a clean virtualenv
+- [ ] Hosted live demo — `vercel.json` + [docs/DEPLOY.md](docs/DEPLOY.md) are ready; `vercel --prod`
+      is the whole deploy
 - [ ] Signed, tamper-evident receipts (SHA-256 chain) — planned for the January audit round
 
 ## License
 
-MIT.
+MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Omkar Solat.
+
+All corpus data is synthetic and generated by `data/generator/` from a fixed seed; no
+third-party dataset, model output or customer data is included. The fonts in `frontend/fonts/`
+are Instrument Serif, Inter and JetBrains Mono, all under the SIL Open Font License.

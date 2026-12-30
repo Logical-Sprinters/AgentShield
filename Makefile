@@ -1,7 +1,7 @@
 PY      ?= python3
 export PYTHONPATH := backend
 
-.PHONY: help data stress run eval test docker clean reset-data
+.PHONY: help data stress run run-llm eval test shots docker clean reset-data
 
 help:
 	@echo "make data    regenerate the synthetic world (seeded)"
@@ -9,6 +9,7 @@ help:
 	@echo "make run-llm  same console, real model (needs GROQ_API_KEY etc.)"
 	@echo "make eval    run 22 attacks + 20 legit tasks + ablation + stress set"
 	@echo "make test    run the test suite"
+	@echo "make shots   capture the 42 screenshots into docs/screenshots/ (gitignored)"
 	@echo "make docker  build and run the single-container demo"
 	@echo "make reset-data  discard local changes under data/ (see README: 'Why is git dirty?')"
 
@@ -35,6 +36,11 @@ reset-data:
 
 test:
 	$(PY) -m pytest -q
+
+# Screenshots are generated, never committed: 6 MB of JPEG goes stale on the next
+# CSS change. Needs a running server, or `--spawn` to start one for the capture.
+shots:
+	$(PY) scripts/screenshots.py --spawn
 
 docker:
 	docker compose up --build

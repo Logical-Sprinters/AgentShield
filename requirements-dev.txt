@@ -1,3 +1,9 @@
-# Developer / CI only — the app runs without these.
+# Developer / CI only — the app itself runs without any of these.
 pytest>=8.0
 playwright>=1.44
+
+# starlette's TestClient (used by tests/test_surface.py) imports httpx lazily and
+# raises at call time, not at import time — so a missing httpx shows up as a red
+# test rather than a broken install. This line is why CI used to fail on a clean
+# runner while passing on a workstation that happened to have httpx already.
+httpx>=0.27

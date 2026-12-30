@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13"]
 
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +37,20 @@ jobs:
         env:
           PYTHONPATH: backend
         run: python -m pytest -q
+
+      - name: Browser guards must actually run
+        # tests/test_ui_guards.py skips itself when chromium cannot launch, which is the
+        # right behaviour on a laptop and the wrong behaviour here: a skipped guard is a
+        # guard that did not run. Chromium is installed above, so a skip is a failure.
+        env:
+          PYTHONPATH: backend
+        run: |
+          out=$(python -m pytest -q tests/test_ui_guards.py -rs 2>&1) || { echo "$out"; exit 1; }
+          echo "$out"
+          if echo "$out" | grep -q "SKIPPED"; then
+            echo "::error::the browser guards skipped — chromium is not usable in this runner"
+            exit 1
+          fi
 
       - name: Evaluation (asserts the headline numbers)
         env:

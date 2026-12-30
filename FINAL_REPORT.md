@@ -921,3 +921,117 @@ Screenshots: 42 files, all recaptured from `2026.12.30.7`.
 
 Nothing outside the paint changed: no markup, no JavaScript, no API, no policy, no corpus. The
 theme keys are still `ledger`/`broadside`, so a browser that remembers a theme keeps it.
+
+## 16 · CI was red, the archive was fat, and the host changed
+
+Three things arrived together: the GitHub Actions run was failing on **both** matrix jobs, the
+archive carried material that has no business in a submission, and the deployment target was
+narrowed to Vercel.
+
+### 16.1 · Why CI failed — and why it looked fine here
+
+Both jobs (3.11 and 3.12) failed at the same step, `python -m pytest -q`, with a clean install of
+`requirements.txt` + `requirements-dev.txt`. The suite passed on the workstation. That gap is the
+whole story:
+
+```
+RuntimeError: The starlette.testclient module requires the httpx2 package to be installed.
+```
+
+`starlette.testclient` imports **httpx** lazily, at first use, not at import time. A workstation
+with httpx already present runs the suite; a clean runner raises inside the test. Two tests failed
+on it: `test_ablation_and_stress_are_served_and_are_the_measured_numbers` and
+`test_a_read_only_checkout_writes_only_into_the_state_dir` — i.e. exactly the two that assert the
+published numbers and the serverless contract.
+
+Reproduced by building a clean virtualenv from the two requirements files and nothing else:
+
+```
+before  2 failed, 45 passed, 19 skipped
+after  47 passed, 19 skipped          (the 19 skips were chromium, see below)
+```
+
+**Fix:** `httpx>=0.27` in `requirements-dev.txt`, with a comment explaining the lazy import, so the
+next person to touch the file knows why the line exists rather than deleting it as unused.
+
+Two further changes to the workflow, both about not being lied to by a green build:
+
+- **`3.13` added to the matrix.** The tree is developed on 3.13; the matrix tested 3.11 and 3.12.
+  A syntax compatibility check (`ast.parse(..., feature_version=(3, 11))` over every `.py` file)
+  returns 0 incompatible files, so the widest matrix costs nothing but minutes.
+- **A step that fails if the browser guards skip.** `tests/test_ui_guards.py` skips itself when
+  chromium will not launch — correct on a laptop, wrong in CI, where chromium is installed three
+  steps earlier. The step greps the pytest output for `SKIPPED` and fails the job. A skipped guard
+  is a guard that did not run, and 19 of them skipping silently is how a UI regression reaches a
+  judge.
+
+### 16.2 · What came out of the archive
+
+| Removed | Size | Why |
+|---|---|---|
+| `docs/screenshots/` | 5.5 MB, 42 files | stale the moment the CSS moves; regenerated instead |
+| `docs/fidelity/` + `FIDELITY_AUDIT.md` | 1.7 MB, 6 pairs | internal design-fidelity review, superseded by §1–§15 |
+| `REPORT_STITCH_PORT.md` | 28 KB | working report; `FINAL_REPORT.md` is the record that ships |
+| `UI_UX_FINISHING_REPORT.md` | 20 KB | same |
+| `REPORT_PIXEL_RESKIN.md` | 16 KB | same |
+| `docs/R2_BUILD_PLAN.md` | 20 KB | the internal plan — phases, beat sheet, submission checklist |
+| `docs/STATUS.md` | 6 KB | internal status log, dated 29 Dec, stale by definition |
+| `render.yaml` | 0.5 KB | the target is Vercel; a dead Blueprint file is a trap |
+| `runs/`, `.pytest_cache/` | 15 MB | local run artefacts, never tracked, were sitting in the tree |
+
+The tree is **2.7 MB** without `.git` (it was ~9.5 MB). Nothing was destroyed: the removed files
+are in `repo-archive/` beside the workspace, and recoverable from git history at `c0a23fe`.
+
+**Screenshots are now generated, not stored.** `scripts/screenshots.py` (and `make shots`) renders
+all 42 — 13 desktop views × 2 palettes + 8 mobile views × 2 palettes — against a running server or
+one it spawns itself. `docs/screenshots/` is gitignored. Verified: `wrote 42 files … 5.5M`.
+
+The README's eight inline images referenced files that no longer exist; they are replaced by one
+honest note pointing at `make shots` and at `make run`.
+
+### 16.3 · Vercel is the only target
+
+`docs/DEPLOY.md` was rewritten around Vercel: the two `vercel` commands and the two questions it
+asks, the `functions.includeFiles` list and why each entry is there, the read-only/`/tmp`
+behaviour, the cold start, and the three ways a deploy goes wrong (deploying a different commit
+than you submitted, a provider key on a public URL, running `vercel` from a subdirectory). The
+Render and Hugging Face sections are gone, and `render.yaml` with them. The Dockerfile stays — CI
+still builds it — but it is documented as the local path, not the deployment path.
+
+### 16.4 · License
+
+`LICENSE` — MIT, Copyright (c) 2026 Omkar Solat. The README states it, `VERSION` records it, and
+the README also states the data position: every corpus item is synthetic and generated from a
+fixed seed, and the three typefaces are SIL OFL.
+
+### 16.5 · Verification — build `2026.12.30.8`
+
+Run from a **clean virtualenv** built only from `requirements.txt` + `requirements-dev.txt`
+(`httpx 0.29.0 · fastapi 0.170.6 · starlette 1.11.2`), against a tree with no `.git`:
+
+```
+pytest -q                           66 passed                    (47 + 19 browser guards)
+tests/test_ui_guards.py -rs         19 passed, 0 skipped  ->    the new CI step passes
+agentshield.cli eval                attack success 22/22 -> 0/22, false blocks 0/20,
+                                    p50 0.261 ms · p95 1.359 ms
+agentshield.cli policy --write      non-empty policy export
+api.index import                    vercel entrypoint ok
+test_surface.py -k state_dir       1 passed (read-only repo, writable state)
+audit_ui.py --spawn --json          exit 0 — contrast 10/10
+                                      ledger 5.13 / 5.71 / 5.61 / 5.71 / 5.71
+                                      broadside 5.67 / 5.67 / 5.92 / 5.92 / 5.92
+scripts/screenshots.py --spawn     wrote 42 files
+```
+
+On the working tree, at build `2026.12.30.8`:
+
+```
+palette_lock.py --check             76/76 colour tokens unchanged in both themes
+check_interactions.py               78/78 checks passed
+```
+
+### 16.6 · Still outstanding
+
+The hosted URL (one `vercel --prod`, needs your account), the live-model run (needs your key), the
+video, and the GitHub owner path for the CI badge. The cascade re-cut and the `!important` count
+from §14.7 are still open, and are still the two structural debts in the stylesheet.

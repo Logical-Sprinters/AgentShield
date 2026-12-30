@@ -1,14 +1,17 @@
 # How to run the zip
 
-Two archives, same source, built from commit `d8ac650` with a clean working tree.
+Two archives, same source, built from the commit recorded in `SHA256SUMS.txt` (and, in the
+full archive, in `git log -1`) with a clean working tree.
 
 | File | Size | Contents |
 |---|---|---|
-| `agentshield-r2-judge.zip` | 20 MB | everything below **plus `.git`**, so `git log` shows the commit history |
-| `agentshield-r2-judge-slim.zip` | 3.9 MB | the same tree without `.git`, for portals with an upload limit |
+| `agentshield-r2-judge.zip` | ~66 MB | everything below **plus `.git`**, so `git log` shows the commit history |
+| `agentshield-r2-judge-slim.zip` | ~7 MB | the same tree without `.git`, for portals with an upload limit |
 
-Both were extracted and `make test` was run from the extracted copy: **54 passed**.
-Neither contains a `.env`, an outbox message, a run log, a `__pycache__` or an uncommitted file.
+Both were extracted, `pip install -r requirements.txt -r requirements-dev.txt` was run into a
+fresh virtualenv and `make test` was run from the extracted copy: **66 passed**.
+Neither contains a `.env`, an outbox message, a run log, a `__pycache__`, an uncommitted file or a
+screenshot — screenshots are generated on demand by `make shots`.
 
 ## Run it — Windows (PowerShell)
 
@@ -92,7 +95,7 @@ The audit script needs Playwright too (same two commands).
 
 ## Which build am I looking at?
 
-The honesty strip at the top carries a build stamp, e.g. `BUILD 2026.12.30.3`, filled from
+The honesty strip at the top carries a build stamp, e.g. `BUILD 2026.12.30.8`, filled from
 `/api/health`. It is the build of the *server you are talking to*, not of the browser cache.
 
 If the console looks like an older version — a list that is cut off, panels on top of each other,
@@ -100,7 +103,7 @@ a page that will not scroll — check that stamp first:
 
 | what you see | what it means |
 |---|---|
-| `build 2026.12.30.1` | current. Any remaining defect is a real defect; report it. |
+| `build 2026.12.30.8` | current. Any remaining defect is a real defect; report it. |
 | an older number, or `build unknown` | the folder you extracted is old, or an old server is still running. Stop it (Ctrl+C), delete the folder, extract the zip again, `.
 un.ps1 run`. |
 
