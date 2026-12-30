@@ -9,7 +9,7 @@
 <!-- Fonts are vendored into /fonts — the console makes no external request at all, so a
      projector, a venue network or no network renders identically. -->
 <link rel="stylesheet" href="/fonts/fonts.css" />
-<link rel="stylesheet" href="/styles.css?v=20261230.3" />
+<link rel="stylesheet" href="/styles.css?v=20261230.5" />
 </head>
 <body data-view="access" data-auth="out">
 <div class="app">
@@ -47,8 +47,19 @@
     <div class="top-actions">
       <span class="live" id="planner-badge" title="Which planner is driving the agent"><i></i>OFFLINE · REPLAY</span>
       <button class="ghost-btn" id="btn-planner" hidden title="Switch between the deterministic replay and a real model">Use live model</button>
-      <button class="ghost-btn" id="btn-rules" title="View policy rules">Rules</button>
-      <button class="ghost-btn" id="btn-theme" title="Switch theme">Dark</button>
+      <button class="icon-act" id="btn-rules" title="Policy rules" aria-label="Policy rules">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M3 2.5h7.2L13 5.3v8.2H3z" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M10 2.5V5.5h3.2M5.2 8h5.6M5.2 10.6h5.6" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+      </button>
+      <button class="icon-act theme-act" id="btn-theme" title="Switch theme" aria-label="Switch theme">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/>
+        </svg>
+        <span class="theme-act-name" id="theme-name">Dark</span>
+      </button>
       <span class="who" id="who" hidden></span>
       <button class="ghost-btn" id="btn-signout" hidden title="Leave the demo workspace">Sign out</button>
       <span class="ps-chip" title="Incursion 2027 · ROGUE PROTOCOL">RP-2</span>
@@ -71,16 +82,28 @@
     <button class="link-btn" id="btn-limits" aria-haspopup="dialog">Known limitations</button>
   </div>
 
+  <!-- GATE ACTIVITY :: the corpus deciding, on a loop. The events are replayed from the
+       frozen benchmark, so the strip says DEMO REPLAY and never implies a live feed. -->
+  <div class="ticker" id="ticker" role="region" aria-label="Gate activity, demo replay">
+    <span class="ticker-label">
+      <i class="ticker-dot" aria-hidden="true"></i>
+      <span class="ticker-name">Gate live</span>
+      <span class="ticker-provenance">DEMO REPLAY</span>
+      <span class="sr-only" id="ticker-sr">Replay of the frozen benchmark corpus.</span>
+    </span>
+    <div class="ticker-window">
+      <div class="ticker-track" id="ticker-track" aria-hidden="true"></div>
+    </div>
+    <button class="ticker-pause" id="ticker-pause" type="button" aria-pressed="false"
+            title="Pause the activity strip">Pause</button>
+  </div>
+
   <!-- ─────────────── body ─────────────── -->
   <main class="shell">
 
 
     <!-- OVERVIEW :: the argument, in one screen -->
     <section class="landing" id="view-overview">
-      <div class="ticker" aria-hidden="true">
-        <span class="ticker-label"><i class="ticker-dot"></i>gate live</span>
-        <div class="ticker-window"><div class="ticker-track" id="ticker-track"></div></div>
-      </div>
       <!-- HERO :: what this is, and the two ways in -->
       <div class="hero">
         <div class="hero-copy">
@@ -93,7 +116,7 @@
               </svg>
             </span>
             <div class="hero-mark-txt">
-              <span class="ver-chip">AGENTSHIELD // RP-2</span>
+              <span class="ver-chip">In-path enforcement for AI agents</span>
               <h1 class="lh-title" id="lh-title">AgentShield checks every tool call proposed by an AI agent against deterministic policy rules<em> — before it runs.</em></h1>
             </div>
           </div>

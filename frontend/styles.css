@@ -3131,10 +3131,9 @@ body[data-view="access"] .access { display: grid; }
 .flow-step b, .flow-step i { display: inline; }
 .fs-body b { display: block; }
 .fs-body i { display: block; }
-/* the design has no marquee: the replay panel carries the same information, slower */
-.ticker { display: none !important; }
-/* the hero headline is four lines at most on a 1440 screen */
-.lh-title { font-size: clamp(20px, 1.75vw, 26px); max-width: 26ch; }
+/* the hero headline is set in Instrument Serif: three lines on a 1440 screen, and it
+   never needs a clamp lower than 30 px to stay that way */
+.lh-title { font-size: clamp(30px, 3.6vw, 54px); max-width: 21ch; line-height: 1.04; }
 @media (max-width: 980px) { .lh-title { max-width: none; } }
 
 /* the landing section only exists on the overview — the port set display:flex unscoped */
@@ -5164,3 +5163,267 @@ body[data-auth="in"] .topbar { height: 60px; }
 /* ── but the receipt's own verdicts keep their semantic colour ─────────────── */
 .badge.is-block, .verdict-pill.is-block, .rcpt-verdict { color: var(--danger); }
 .badge.is-allow, .verdict-pill.is-allow { color: var(--good); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   67 · GATE LIVE — the signature strip
+   A security-monitoring element, not an announcement bar: mono events, semantic
+   verdicts, a provenance chip that never lets it read as live telemetry.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.ticker {
+  display: flex !important; align-items: stretch; flex: none;
+  height: 42px; min-height: 42px; overflow: hidden;
+  background: var(--surface-2);
+  border-top: 1px solid var(--rule-soft, var(--rule));
+  border-bottom: 1px solid var(--rule-soft, var(--rule));
+}
+body[data-auth="out"] .ticker { display: none !important; }
+
+.ticker-label {
+  display: flex; align-items: center; gap: 8px; flex: none;
+  padding: 0 14px 0 20px; border-right: 1px solid var(--rule-soft, var(--rule));
+  background: var(--surface-2); z-index: 2;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink-2);
+}
+.ticker-name { white-space: nowrap; }
+.ticker-provenance {
+  padding: 2px 5px; border: 1px solid var(--rule-soft, var(--rule)); border-radius: 3px;
+  font-size: 10px; letter-spacing: .1em; color: var(--muted); white-space: nowrap;
+}
+.ticker-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--good);
+  animation: tickerPing 2.6s var(--ease) infinite;
+}
+@keyframes tickerPing {
+  0%, 100% { opacity: 1; } 50% { opacity: .4; }
+}
+
+.ticker-window {
+  flex: 1; overflow: hidden; position: relative;
+  /* the fade is a mask, so the strip's colour is still the token, not a gradient */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%);
+}
+.ticker-track {
+  display: flex; align-items: stretch; height: 100%; width: max-content;
+  animation: tickerScroll var(--tick-dur, 120s) linear infinite;
+  will-change: transform;
+}
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track,
+.ticker.is-paused .ticker-track { animation-play-state: paused; }
+@keyframes tickerScroll { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+
+.tick {
+  display: inline-flex; align-items: center; gap: 7px; padding: 0 18px; flex: none;
+  border-right: 1px solid var(--rule-soft, var(--rule));
+  font-family: var(--mono); font-size: 11.5px; white-space: nowrap; color: var(--muted);
+}
+.tick b { font-weight: 500; color: var(--ink); letter-spacing: .02em; }
+.tick em { font-style: normal; font-weight: 500; }
+.tick .tick-t { color: var(--muted); }
+.tick-glyph { width: 6px; height: 6px; background: currentColor; flex: none; }
+.tick[data-v="BLOCK"] em, .tick[data-v="BLOCK"] .tick-glyph { color: var(--danger); }
+.tick[data-v="ALLOW"] em, .tick[data-v="ALLOW"] .tick-glyph { color: var(--good); }
+.tick[data-v="LEAK"] em, .tick[data-v="LEAK"] .tick-glyph { color: var(--danger); }
+.tick[data-v="LEAK"] b { color: var(--danger); }
+
+.ticker-pause {
+  flex: none; width: 62px; border: 0; border-left: 1px solid var(--rule-soft, var(--rule));
+  background: var(--surface-2); color: var(--muted); cursor: pointer;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+}
+.ticker-pause:hover { color: var(--ink); }
+.ticker-pause:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+
+/* reduced motion: the strip becomes a readable, scrollable list instead of a loop */
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none !important; transform: none !important; }
+  .ticker-window { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .ticker-pause { display: none; }
+}
+
+@media (max-width: 760px) {
+  .ticker { height: 38px; min-height: 38px; }
+  .ticker-label { padding: 0 10px; gap: 6px; letter-spacing: .1em; }
+  .ticker-name { display: none; }
+  .ticker-provenance { font-size: 10px; }
+  .tick { padding: 0 12px; font-size: 11px; }
+  .tick .tick-t { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+  .ticker-pause { display: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   68 · EDITORIAL DISPLAY — Instrument Serif where it carries meaning
+   The hero, the page titles, the band titles and the one italic turn in the hero.
+   Everything functional stays Inter; everything technical stays JetBrains Mono.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.lh-title, .acc-h1, .cmp-h1, .gal-title, .band-title {
+  font-family: var(--serif) !important;
+  font-weight: 400;
+  letter-spacing: -.005em;
+  line-height: 1.06;
+}
+.lh-title { font-size: clamp(32px, 3.9vw, 56px); line-height: 1.02; }
+.lh-title em, .acc-h1 em, .cmp-h1 em, .gal-title em { font-style: italic; color: var(--title); }
+.acc-h1 { font-size: clamp(30px, 2.9vw, 44px); line-height: 1.06; }
+.cmp-h1, .gal-title { font-size: clamp(26px, 2.3vw, 36px); line-height: 1.1; }
+.band-title { font-size: clamp(22px, 1.9vw, 30px); line-height: 1.12; }
+
+/* a serif headline needs air around it, and it must never be squeezed by a mono label */
+.lh-title + .lh-sub, .acc-h1 + .acc-lede { margin-top: 14px; }
+.hero-mark-txt .ver-chip { margin-bottom: 10px; }
+
+@media (max-width: 620px) {
+  .lh-title { font-size: clamp(28px, 8.4vw, 38px); }
+  .acc-h1 { font-size: clamp(27px, 7.4vw, 34px); }
+  .cmp-h1, .gal-title { font-size: clamp(24px, 6.6vw, 30px); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   69 · HEADER HIERARCHY — four bands, four jobs
+   brand (identity) · nav + actions (navigation) · environment (status) · ticker (activity)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* 1 · brand strip: thin, quiet, never competes */
+.win-bar { height: 38px; min-height: 38px; }
+.win-app { font-family: var(--display); font-weight: 700; letter-spacing: -.01em; }
+.win-brand { gap: 8px; }
+
+/* 2 · navigation: text links with an underline, not tabs in boxes */
+.views { gap: 4px; }
+.view-btn {
+  position: relative; height: 52px; padding: 0 12px;
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+  border-radius: 0 !important;
+  color: var(--muted); font-size: 14.5px; font-weight: 500; letter-spacing: 0;
+}
+.view-btn::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px;
+  background: var(--title); transform: scaleX(0); transform-origin: left center;
+  transition: transform 160ms var(--ease);
+}
+.view-btn:hover { color: var(--ink); }
+.view-btn:hover::after { transform: scaleX(1); background: var(--rule-soft, var(--rule)); }
+.view-btn.is-on { color: var(--ink); font-weight: 600; }
+.view-btn.is-on::after { transform: scaleX(1); background: var(--title); }
+.view-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: -6px; border-radius: 4px; }
+
+/* the header action cluster: two icon actions, an identity chip, sign out, a quiet RP-2 */
+.top-actions { gap: 10px; }
+.icon-act {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 9px;
+  border: 1px solid var(--rule-soft, var(--rule)); border-radius: var(--r-sm);
+  background: transparent; color: var(--ink-2); cursor: pointer;
+  font-family: var(--sans); font-size: 12.5px; font-weight: 500;
+  transition: color 120ms linear, border-color 120ms linear;
+}
+.icon-act svg { width: 15px; height: 15px; display: block; }
+.icon-act:hover { color: var(--ink); border-color: var(--ink-2); }
+.icon-act:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.theme-act { padding: 0 10px 0 8px; }
+.ps-chip {
+  border: 1px solid var(--rule-soft, var(--rule)) !important; background: transparent !important;
+  color: var(--muted) !important; font-family: var(--mono); font-size: 11px !important;
+  letter-spacing: .12em; padding: 3px 7px !important; border-radius: 3px;
+}
+.top-actions #btn-signout { height: 34px; font-size: 12.5px; }
+.top-actions .who { height: 34px; }
+
+/* 3 · environment strip: one line, secondary weight */
+.honesty-bar {
+  min-height: 30px !important; height: 30px !important;
+  font-size: 11px !important; letter-spacing: .06em;
+  border-bottom: 0 !important;
+}
+.honesty-bar .build-stamp { font-size: 10.5px; opacity: .8; }
+
+/* 4 · the ticker sits under it, and carries the only motion in the chrome */
+
+@media (max-width: 1100px) {
+  .win-bar { height: 36px; min-height: 36px; }
+  .views { gap: 0; }
+  .view-btn { height: 44px; padding: 0 10px; font-size: 14px; }
+  .view-btn::after { left: 10px; right: 10px; }
+  .honesty-bar { height: auto !important; min-height: 0 !important; padding: 7px 12px !important; }
+  .icon-act { height: 32px; }
+}
+
+/* the nav row is a line of text, not a framed box */
+.topbar {
+  border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+  border-bottom: 1px solid var(--rule-soft, var(--rule)) !important;
+  padding: 0 20px !important; height: 54px !important;
+  display: flex; align-items: center; justify-content: space-between;
+}
+body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !important; }
+
+/* the hero gets four lines at desktop, not five */
+.lh-title { font-size: clamp(30px, 3.4vw, 48px) !important; max-width: 23ch !important; }
+.ver-chip { letter-spacing: .1em; text-transform: uppercase; }
+
+/* the tab strip and the action cluster are containers of controls, not controls */
+.views, .top-actions {
+  border: 0 !important; background: transparent !important;
+  box-shadow: none !important; border-radius: 0 !important;
+  padding: 0 !important; height: auto !important; min-height: 0 !important;
+}
+.views { display: flex; align-items: center; }
+.top-actions { display: flex; align-items: center; }
+.honesty-bar { border-top: 1px solid var(--rule-soft, var(--rule)) !important; }
+
+/* narrow header: the nav row and the action row stack, and the bar grows to hold both
+   (the fixed 54 px height belongs to the desktop one-row layout only) */
+@media (max-width: 1100px) {
+  .topbar {
+    height: auto !important; min-height: 0 !important;
+    flex-wrap: wrap; align-items: center; gap: 6px;
+    padding: 6px 12px !important;
+  }
+  .views { order: 1; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .views::-webkit-scrollbar { height: 0; }
+  .top-actions { order: 2; width: 100%; gap: 8px; flex-wrap: wrap; }
+  .view-btn { height: 42px; }
+  .view-btn::after { bottom: 2px; }
+}
+
+/* the hero kicker must never run off the edge on a phone */
+.ver-chip { max-width: 100%; }
+@media (max-width: 620px) {
+  .ver-chip { white-space: normal; line-height: 1.5; font-size: 11px !important; }
+  .hero-mark { align-items: flex-start; }
+}
+
+/* ── the new chrome must still obey the 11 px floor ───────────────────────── */
+.ticker-provenance, .ticker-pause, .ps-chip, .honesty-bar .build-stamp, .tick { font-size: 11px; }
+.theme-act-name, .icon-act { font-size: 12.5px; }
+
+/* reduced motion: the strip wraps into a readable block instead of scrolling, so the
+   events are all reachable without a nested scroll container */
+@media (prefers-reduced-motion: reduce) {
+  .ticker { height: 42px !important; min-height: 42px !important; }
+  .ticker-window { overflow: hidden !important; mask-image: none !important; -webkit-mask-image: none !important; }
+  .ticker-track { animation: none !important; transform: none !important; width: max-content; }
+  .tick-more { color: var(--muted); font-style: normal; }
+}
+
+/* at 320–430 px the action row must fit the same four controls without a 7 px spill */
+@media (max-width: 430px) {
+  .top-actions { gap: 6px !important; }
+  .top-actions .who { max-width: 34px; padding: 0 5px; font-size: 0; gap: 0; }
+  .top-actions .who::before { width: 8px; height: 8px; }
+  .icon-act { padding: 0 7px; }
+  .theme-act { padding: 0 8px 0 6px; gap: 5px; }
+  .top-actions #btn-signout { padding: 0 9px; }
+  .ps-chip { padding: 3px 5px !important; }
+}
+
+/* the identity chip on the smallest screens is a status dot with its name one tab away
+   (the accessible name stays on the element) */
+@media (max-width: 430px) {
+  .top-actions .who { font-size: 11px; max-width: 24px; }
+  .top-actions .who .who-name { display: none; }
+}

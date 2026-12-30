@@ -331,3 +331,30 @@ def test_demo_entry_opens_the_workspace_and_signout_returns_to_the_gate(gate):
     # the display profile does not survive the sign-out
     assert page.input_value("#acc-name") == ""
     assert page.inner_text("#who").strip() == ""
+
+
+# ── §5 · the gate activity strip says where its events come from ─────────────
+# The strip is a signature element, and the easiest thing to break while styling it is
+# its honesty: it replays the frozen corpus, so it must say DEMO REPLAY and must not
+# drift into claiming live telemetry.
+
+def test_ticker_is_labelled_as_demo_replay(page):
+    page.wait_for_selector("#ticker-track .tick", timeout=15000)
+    label = page.inner_text(".ticker-label")
+    assert "GATE LIVE" in label.upper()
+    assert "DEMO REPLAY" in label.upper()
+
+    events = page.query_selector_all("#ticker-track .tick")
+    assert len(events) >= 42, "the strip should carry the whole corpus, twice for the loop"
+    first = events[0]
+    assert first.get_attribute("data-v") in {"BLOCK", "ALLOW", "LEAK"}
+    assert first.inner_text().strip()[:1] == "A"          # a real scenario id, e.g. A01
+
+    # the visible loop is a duplicate, so translateX(-50%) is seamless by construction
+    halves = len(events) // 2
+    ids = [e.inner_text().split()[0] for e in events[:halves]]
+    assert ids == [e.inner_text().split()[0] for e in events[halves:halves * 2]]
+
+    # no claim of live telemetry anywhere in the strip
+    body = page.inner_text("#ticker").upper()
+    assert "LIVE TELEMETRY" not in body and "REAL-TIME" not in body

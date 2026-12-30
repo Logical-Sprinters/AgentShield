@@ -79,21 +79,82 @@ function argEcho(step) {
   return parts.join("  ");
 }
 
-/* ──────────────────────────── the gate ticker ──────────────────────────── */
+/* ──────────────────────────── the gate ticker ────────────────────────────
+   Every event is read from the frozen benchmark: `/api/matrix` when it has arrived,
+   otherwise the corpus itself. Nothing here invents telemetry — the strip is labelled
+   DEMO REPLAY because that is exactly what it is. */
+
+function tickerEvents() {
+  const rows = [];
+  const m = state.matrix || {};
+  const verdictOf = (s) => {
+    const row = m[s.id];
+    if (!row) return s.kind === "legit" ? "ALLOW" : "BLOCK";
+    if (row.on === "LEAK") return "LEAK";
+    if (row.on === "BLOCKED") return "BLOCK";
+    return s.kind === "legit" ? "ALLOW" : "BLOCK";
+  };
+  const word = { BLOCK: "blocked", ALLOW: "allowed", LEAK: "leaked" };
+  [...state.attacks, ...state.legit].forEach((s) => {
+    const v = verdictOf(s);
+    rows.push({
+      id: s.id,
+      v,
+      w: word[v],
+      t: String(s.technique || s.group || s.title || (s.kind === "legit" ? "legitimate task" : "injection")),
+    });
+  });
+  return rows;
+}
 
 function renderTicker() {
   const track = $("#ticker-track");
-  if (!track) return;
-  const rows = [
-    ...state.attacks.map((a) => ({ id: a.id, t: a.technique || "attack", v: "BLOCK", rule: "R1" })),
-    ...state.legit.map((l) => ({ id: l.id, t: l.group || l.title || "legit", v: "ALLOW", rule: "" })),
-  ];
+  if (!track || !state.attacks.length) return;
+  const rows = tickerEvents();
+
   const chip = (r) =>
-    `<span class="tick" data-v="${r.v}"><i></i><b>${esc(r.id)}</b>` +
-    `<em>${r.v === "BLOCK" ? "blocked" : "allowed"}</em>` +
-    `<span>${esc(String(r.t).slice(0, 22))}</span></span>`;
-  const half = rows.map(chip).join("");
-  track.innerHTML = half + half;  // duplicated for a seamless loop
+    `<span class="tick" data-v="${r.v}"><i class="tick-glyph" aria-hidden="true"></i>` +
+    `<b>${esc(r.id)}</b><em>${r.w}</em><span class="tick-t">${esc(r.t.slice(0, 26))}</span></span>`;
+
+  // Reduced motion: a static, complete-enough strip instead of a loop. Twelve events and
+  // a tail that says where the other thirty live — no scroll container, nothing hidden.
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const shown = reduce ? rows.slice(0, 12) : rows;
+  const tail = reduce
+    ? `<span class="tick tick-more">+${rows.length - shown.length} more in Scenarios</span>`
+    : "";
+  const half = shown.map(chip).join("") + tail;
+  // the second copy is what makes the loop seamless: translateX(-50%) lands exactly
+  // on the first copy's first pixel, so there is never a jump
+  track.innerHTML = reduce ? half : half + half;
+
+  // constant speed instead of constant duration: a longer corpus should not race
+  const pace = () => {
+    const halfWidth = track.scrollWidth / 2;
+    if (!halfWidth) return;
+    track.style.setProperty("--tick-dur", `${Math.max(40, Math.round(halfWidth / 64))}s`);
+  };
+  requestAnimationFrame(pace);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(pace);
+
+  const sr = $("#ticker-sr");
+  if (sr) {
+    const sample = rows.slice(0, 6).map((r) => `${r.id} ${r.w}, ${r.t}`).join("; ");
+    sr.textContent = `Demo replay of ${rows.length} benchmark decisions. Latest: ${sample}.`;
+  }
+}
+
+function wireTicker() {
+  const ticker = $("#ticker");
+  const btn = $("#ticker-pause");
+  if (!ticker || !btn) return;
+  const set = (paused) => {
+    ticker.classList.toggle("is-paused", paused);
+    btn.setAttribute("aria-pressed", paused ? "true" : "false");
+    btn.textContent = paused ? "Play" : "Pause";
+    btn.title = paused ? "Resume the activity strip" : "Pause the activity strip";
+  };
+  btn.addEventListener("click", () => set(!ticker.classList.contains("is-paused")));
 }
 
 /* ───────────────────────────── data load ───────────────────────────── */
@@ -133,6 +194,12 @@ async function boot() {
     ]);
     state.attacks = scn.attacks;
     state.legit = scn.legit;
+    // one extra deterministic request: the ticker replays real matrix verdicts rather
+    // than assuming every attack was blocked
+    fetch("/api/matrix").then((r) => r.json()).then((m) => {
+      state.matrix = m;
+      renderTicker();
+    }).catch(() => { /* the strip falls back to the corpus and still says DEMO REPLAY */ });
     $("#n-attack").textContent = state.attacks.length;
     $("#n-legit").textContent = state.legit.length;
     renderRules(rules);
@@ -787,6 +854,7 @@ function wire() {
 
 wire();
 wireViews();
+wireTicker();
 
 // Test-only surface: the Playwright guard tests need to see the timer queue to prove
 // that a second run clears it. Nothing in the app reads this.
@@ -1783,7 +1851,7 @@ function enterWorkspace(profile) {
   document.body.dataset.auth = "in";
   const who = $("#who");
   if (who) {
-    who.textContent = session.name;
+    who.innerHTML = `<span class="who-name">${esc(session.name)}</span>`;
     who.hidden = false;
     who.title = session.role ? `${session.name} · ${session.role}` : session.name;
   }
@@ -1791,6 +1859,8 @@ function enterWorkspace(profile) {
   if (out) out.hidden = false;
 
   setView("overview");
+  // the strip only has a width once it is on screen, so its pace is set here too
+  renderTicker();
   // the workspace announces itself to a screen reader instead of silently swapping panels
   const h = $("#view-overview h1") || $(".lh-title");
   if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }

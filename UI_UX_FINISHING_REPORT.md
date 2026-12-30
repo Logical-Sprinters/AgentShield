@@ -228,7 +228,7 @@ TEXT CONTRAST
 
 | Check | Command | Result |
 |---|---|---|
-| Unit + policy + browser suite | `pytest -q` | **58 passed, 1 warning** |
+| Unit + policy + browser suite | `pytest -q` | **59 passed, 1 warning** |
 | Same suite via make | `make test` | same suite (documented, not duplicated) |
 | Benchmark | `make eval` | attacks **22/22 baseline → 0/22 defended**, false blocks **0/20**, p50 0.239 ms · p95 1.15 ms, seed 20261208 — **unchanged** |
 | Palette freeze | `python3 scripts/palette_lock.py --check` | **76/76 unchanged** |
@@ -240,7 +240,7 @@ guided proof (Compare), scenario switching, Attack/Legit filter, single run, rec
 defended, divergence text, Scenarios filters + counts, rules drawer, known-limitations dialog, theme
 toggle persistence, keyboard shortcuts, sign out → gate.
 
-Frontend guard tests now also pin the new flow: fresh visit lands on the gate (workspace and nav hidden),
+Frontend guard tests pin the new flow and the ticker's provenance (12 guards): fresh visit lands on the gate (workspace and nav hidden),
 the gate asks for no secret and says so, demo entry opens Overview with the four views, sign out returns
 to the gate and clears the profile.
 
@@ -277,3 +277,80 @@ tab strip.
 4. `!important` count is 339. Many are load-bearing (the legacy cascade), and the new sections use them
    deliberately where they must beat an older rule; reducing that count is part of item 1.
 5. Browser zoom was spot-checked at 200 % on Overview and Console only, not on all five screens.
+
+---
+
+## 12 · Additional direction — gate ticker, editorial serif, navigation
+
+This section covers the decisions added after the visual reference from the project owners.
+The palette was re-verified after these changes: **`palette_lock --check` → 76/76 unchanged.**
+
+### 12.1 Gate live activity strip
+
+It was a hidden marquee inside the Overview hero (`display:none` since the port). It is now a
+first-class strip in the chrome, under the environment bar, present on all four workspace views
+and absent from the gate.
+
+- **What it shows**: 42 events, one per corpus scenario — scenario id, verdict word, technique
+  (`A01 blocked · plain`, `A20 allowed · legitimate task`).
+- **Where the verdicts come from**: `/api/matrix`, fetched once after boot, so a blocked call says
+  `blocked` because the backend said so and a leak would say `leaked`. If the matrix has not
+  arrived, the strip falls back to the corpus (attacks → blocked, legitimate → allowed) and still
+  carries the same label.
+- **Provenance**: the label reads `GATE LIVE` + a bordered `DEMO REPLAY` chip, and the screen
+  reader text says *"Demo replay of 42 benchmark decisions…"*. No claim of live telemetry exists
+  anywhere in the component; a guard test asserts the label, the duplicate half and the absence of
+  "live telemetry"/"real-time".
+- **Loop**: the track holds the event list twice and animates `translate3d(0)` → `translate3d(-50%)`,
+  so the seam lands on an identical pixel — no jump. Duration is computed from the measured half
+  width at 64 px/s (≈130 s for 42 events), so a longer corpus does not race.
+- **Pause**: hover, `:focus-within`, and a `Pause` button with `aria-pressed`. The button is hidden
+  on phones (hover does not exist there and the strip is short).
+- **Edges**: a `mask-image` fade over 72 px — a mask, not a gradient, so the strip's colour is still
+  the token.
+- **Reduced motion**: no loop at all. Twelve events plus a `+30 more in Scenarios` tail, one fixed
+  42 px row, no scroll container and no focusable overflow — the earlier wrap/scroller version
+  pushed the whole console down and overflowed 320 px, and the audit caught it.
+- **Mobile**: 38 px tall, `GATE LIVE` wordmark collapses to the dot + `DEMO REPLAY` chip, technique
+  strings cap at 120 px with an ellipsis, pause button hidden, never wider than the viewport.
+
+### 12.2 Instrument Serif
+
+The vendored family (regular + italic, no external request) is now the display face for exactly
+four things: the Overview hero, the Access headline, the Compare and Scenarios page titles, and the
+band titles. The hero's closing phrase is set in italic in the accent colour — the single editorial
+gesture in the product. Everything functional is Inter; everything technical is JetBrains Mono.
+Sizes: hero `clamp(32px, 3.9vw, 56px)` (four lines at 1440, five at 390 with natural wrapping),
+page titles `clamp(26px, 2.3vw, 36px)`, bands `clamp(22px, 1.9vw, 30px)`. Nothing else in the sheet
+asks for `--serif`.
+
+### 12.3 Navigation and header hierarchy
+
+Four bands, four jobs, each visually subordinate to the one above it:
+
+| Band | Height | Job |
+|---|---|---|
+| Brand strip | 38 px | identity: mark, wordmark, current view |
+| Navigation + actions | 54 px | four text links with an active underline; Rules (icon), theme (icon + state), identity chip, Sign out, quiet `RP-2` badge |
+| Environment | 30 px | execution mode, build stamp, known limitations |
+| Gate ticker | 42 px | the only motion in the chrome |
+
+- The tab boxes are gone: `.view-btn` is `border:0`, transparent, with a 2 px underline that scales
+  from the left on hover and stays put when active. No oversized rectangular tab borders remain.
+- **Rules** is now an icon action (document glyph, `aria-label="Policy rules"`, `title`), and the
+  **theme** control is a half-disc icon plus the current theme word — both 34 px tall, both with a
+  visible focus ring.
+- **RP-2** is a bordered monospace micro-badge in the muted colour, not a filled chip.
+- At ≤1100 px the nav row and the action row stack; at ≤430 px the identity chip reduces to its
+  status dot (the name stays as the accessible label) so the four controls fit at 320 px without a
+  7 px spill.
+
+### 12.4 Verification after this direction
+
+```
+audit_ui.py --spawn   → exit 0 · all checks passed (8 widths × 2 palettes × 5 screens)
+pytest -q             → 59 passed, 1 warning   (12 UI guards, incl. the new ticker honesty test)
+palette_lock --check  → 76/76 colour tokens unchanged
+```
+
+Screenshots in `docs/screenshots/` were re-shot after these changes (20 files, 2.58 MB).
