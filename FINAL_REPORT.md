@@ -750,3 +750,96 @@ Screenshots: **42 files** — the 38 from §12 plus `11-confirm-signout-{dark,li
 
 Unchanged from §11.8 and §12.6: the cascade re-cut, the `!important` count, browsers beyond
 Chromium, a live-model run, a deployed URL and a video.
+
+---
+
+# 14 · Eighth pass — one dead CSS rule, and what it was hiding
+
+Build `2026.12.30.6`. Four reported defects, then a formatting sweep across every view. No
+enforcement, policy, corpus, benchmark or API change; palette still 76/76.
+
+## 14.1 · The pipeline boxes were not "open" — their rule was dead
+
+Two orphaned declarations were sitting in the stylesheet with no selector above them:
+
+```css
+  border: 0 ; border-radius: 4px;
+  background: var(--surface-2);
+.pc-stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px; }
+```
+
+A browser joins that garbage to the next block, so the `.pc-stages` selector never matched
+anything. Computed style, before: `display: block`, `padding: 0`. The three stage boxes were
+therefore laid out flush against the card's own edge, their left and right borders drawn on top
+of it — which is exactly what "the top and bottom box left is open" looks like. With the rule
+alive again the boxes sit 14 px inside the panel, the same inset as the head and the foot line.
+
+A guard test now fails if `.pc-stages` stops computing to `display: grid` with padding, because
+this failure mode is silent.
+
+## 14.2 · The blue box after signing in
+
+`#lh-title` carries `tabindex="-1"` and receives focus when the view changes, so a screen
+reader announces the new page — correct. But a `!important :focus-visible` rule drew a 3 px
+ring on it, and Chrome matches `:focus-visible` on a script-set focus whenever the last input
+was the keyboard (pressing Enter in the display-name field is the normal path). The ring stayed
+until the next click. Programmatic focus targets now paint no ring:
+
+```css
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none !important; }
+```
+
+Reproduced first (`focus-visible: true`, `outline-style: solid`), then re-measured after the
+fix (`outline-style: none`). Every operable control keeps its ring — the audit still scores
+focus 10/10.
+
+## 14.3 · The four section controls
+
+They had been flattened into text links with an underline indicator, and the underline was
+itself dead (two rules, removed). They are now one segmented control: a 1 px frame, a hairline
+between cells, unselected cells on `--surface` in `--ink-2`, the active cell filled `--ink` with
+`--bg` text. Structural honesty: the frame belongs to `.views`, and the "containers are not
+controls" rule that used to strip it now names `.top-actions` only.
+
+## 14.4 · `OFFLINE · REPLAY`
+
+It is a status, not a button: 24 px tall, 11 px type, tighter tracking, 5 px dot. (The type
+floor is 11 px, so that is the floor, not a preference.)
+
+## 14.5 · The formatting sweep
+
+Everything below was measured, not eyeballed.
+
+| Finding | Fix |
+|---|---|
+| Header bands used three different insets (16 / 22 px) while the page uses `--gut` (32) | every band now pads with `var(--gut)`; the brand mark, the nav frame, the action cluster, the hero and every panel share one left edge and one right edge |
+| Hero lede, buttons and note started 72 px left of the headline they belong to | `.hero-copy { --hero-indent }` — one declaration, mirrored to the lede, the actions and the note (the note is offset by its own 2 px rule + 12 px padding so its *text* lands on the edge) |
+| Compare: defended panel 288 px wide, baseline 528 | the three-track grid was applied even with the divergence column hidden; the third track is now conditional on that column being shown — both panels 680 px |
+| Compare: "Run the 90-second proof" was pinned to 208 px while its label needs 261 — the words ran under the arrow | 272 px minimum, measured, at 1280/1440/1920 |
+| Compare: ~280 px of empty page between the two panels and the receipt | the view no longer inherits the console's reserved viewport height; it is sized by its content |
+| Flattened sections still carried their old 4 px offset shadow, painting a black L around nothing | `box-shadow: none` with the rest of the flattening rule |
+| Access header separator was a 1 px hairline that read as a stray glyph | the `// label` device the workspace header already uses |
+
+## 14.6 · Verification — this build, real output
+
+```
+pytest -q (PYTHONPATH=backend)      66 passed in 72.99s      (65 + the new header guard)
+palette_lock.py --check             76/76 colour tokens unchanged in both themes
+vendor_fonts.py --check             no external font references
+audit_ui.py --spawn                 exit 0 — all checks passed, 320→1920, contrast 10/10,
+                                    focus 10/10, 0 overlaps, 0 text under 11px
+check_interactions.py               78/78 checks passed
+make eval                           attack success 22/22 → 0/22, false blocks 0/20,
+                                    p50 0.307 ms · p95 1.463 ms
+document width, all views           320/390/1440 → scrollWidth == innerWidth (no sideways page)
+```
+
+Screenshots: 42 files, all recaptured from `2026.12.30.6`.
+
+## 14.7 · Still outstanding
+
+Unchanged from §13.9: the cascade re-cut, the `!important` count, browsers beyond Chromium, a
+live-model run, a deployed URL, a video. Two structural notes are worth adding to that list:
+the stylesheet still has 60+ later blocks overriding earlier ones (§14.1 was the cost of that),
+and `--gut` is now load-bearing for the header, so a change to it moves the whole page's left
+edge.

@@ -495,3 +495,62 @@ def test_motion_never_hides_content_when_it_is_off(page):
         .filter((el) => Number(getComputedStyle(el).opacity) < 0.99).length""")
     assert dim == 0
     page.emulate_media(reduced_motion="no-preference")
+
+
+def test_header_controls_look_like_controls_and_stay_aligned(gate):
+    """The four section controls are a segmented control, not four words.
+
+    Every one of these assertions failed at some point in the past, silently: a broken rule
+    left .pc-stages without its padding, an `align-items: start` further down the cascade
+    undid the segmented frame, and a programmatic focus on the view heading drew a ring that
+    stayed on the page until the next click.
+    """
+    page = gate
+    enter_demo(page, "A. Rao")
+
+    state = page.evaluate(
+        """() => {
+            const views = document.querySelector('.views');
+            const on = document.querySelector('.view-btn.is-on');
+            const off = [...document.querySelectorAll('.view-btn')].find(e => !e.classList.contains('is-on'));
+            const stages = document.querySelector('.pipeline-card .pc-stages');
+            const boxes = [...document.querySelectorAll('.pipeline-card .pc-stage')];
+            const stage = boxes[0];
+            const last = boxes[boxes.length - 1];
+            const card = document.querySelector('.pipeline-card').getBoundingClientRect();
+            const cs = getComputedStyle(stages);
+            return {
+                frame: getComputedStyle(views).borderTopWidth,
+                onBg: getComputedStyle(on).backgroundColor,
+                offBg: getComputedStyle(off).backgroundColor,
+                onInk: getComputedStyle(on).color,
+                stagesDisplay: cs.display,
+                stagesPad: parseFloat(cs.paddingLeft),
+                stageBorder: getComputedStyle(stage).borderLeftWidth,
+                insetLeft: Math.round(stage.getBoundingClientRect().left - card.left),
+                insetRight: Math.round(card.right - last.getBoundingClientRect().right),
+            };
+        }"""
+    )
+    assert state["frame"] != "0px", "the segmented control lost its frame"
+    assert state["onBg"] != state["offBg"], "the selected section is not filled"
+    assert state["stagesDisplay"] == "grid", "the pipeline stage rule is dead in the cascade"
+    assert state["stagesPad"] >= 12, "the stage boxes are flush against the panel edge"
+    assert state["stageBorder"] != "0px"
+    assert abs(state["insetLeft"] - state["insetRight"]) <= 1, "the stage boxes are off-centre"
+
+    # a mouse click on Enter leaves focus on the heading it announces — with no ring
+    page.click(".view-btn[data-view='console']")
+    page.wait_for_timeout(400)
+    ring = page.evaluate(
+        """() => {
+            const a = document.activeElement;
+            const c = getComputedStyle(a);
+            return {tag: a.tagName, tabindex: a.getAttribute('tabindex'),
+                    style: c.outlineStyle, width: c.outlineWidth};
+        }"""
+    )
+    if ring["tabindex"] == "-1":
+        assert ring["style"] == "none" or ring["width"] == "0px", (
+            f"programmatic focus on {ring['tag']} drew an outline: {ring}"
+        )

@@ -370,7 +370,7 @@ body[data-view="gallery"] .gallery { display: flex; }
    (it was `width: 140px`, so a wider label used to spill over the control beside it). */
 #btn-run { min-width: 154px; }
 .run-btn .run-txt { min-width: 11ch; }
-.cmp-run { width: auto; flex: 0 0 auto; min-width: 208px; }
+.cmp-run { width: auto; flex: 0 0 auto; min-width: 272px; }
 /* "Skip animation" appears mid-run; reserving its box keeps the two buttons from stepping
    sideways the moment a run starts (the attribute still hides it from assistive tech) */
 /* `!important` because line 2226 sets `[hidden] { display: none !important }` globally; this
@@ -2474,8 +2474,6 @@ body[data-view="access"] .access { display: grid; }
   text-transform: uppercase; color: var(--ink);
 }
 .pc-note { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--muted); }
-  border: 0 ; border-radius: 4px;
-  background: var(--surface-2);
 .pc-stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px; }
 .pc-stage {
   display: flex; flex-direction: column; gap: 5px; padding: 10px;
@@ -3410,6 +3408,10 @@ body[data-view="compare"] .audit { display: none; }
     .hs-head, .cmp-head, .ce-head, .win-bar, .drawer-head) :focus-visible {
   outline: 3px solid var(--title-ink) !important; outline-offset: 2px !important;
 }
+/* a heading that receives focus so a screen reader announces the new view is not a
+   control: it must not paint a ring, or every navigation leaves a blue box on the page
+   until the next click. Keyboard users still get rings on everything they can operate. */
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none !important; }
 /* the gallery scrolls inside a panel; focus must not be clipped by either */
 .gal-panel { overflow: visible; }
 .gal-grid { max-height: none; overflow: visible; padding: 4px; }
@@ -3484,9 +3486,26 @@ body[data-view="compare"] .audit { display: none; }
   padding: 0 2px; border-bottom: 2px solid var(--block);
 }
 
-/* ── 30 · the old flex:1 on .cmp-cols squeezed the columns to the height of the receipt ── */
-.cmp-cols { flex: 0 0 auto !important; align-items: start; }
-.cmp-col { flex: 0 0 auto; }
+/* ── 30 · the old flex:1 on .cmp-cols squeezed the columns to the height of the receipt,
+   because the receipt used to sit inside this section. It is a sibling now, so the two
+   columns can take the height the shell has already given this view — before, they stopped
+   at their text and left ~280 px of empty page above the receipt. ── */
+.cmp-cols { flex: 1 1 auto !important; align-items: stretch; min-height: 200px; }
+.cmp-col { flex: 1 1 auto; align-self: stretch; }
+/* the shell already reserves a full-height row for this view; the columns take it, so the
+   page has no void between the two panels and the receipt underneath them */
+@media (min-width: 1101px) {
+  /* a percentage height cannot resolve against an auto row, so the row itself is made
+     definite: the comparison takes what is left after the receipt */
+  /* the shell reserves a viewport of height for the console, which is right there and wrong
+     here: it split the spare space between the view and the receipt, leaving ~280 px of
+     nothing between two panels that had nothing in them yet. This view is sized by its
+     content, and the two panels are equal because they stretch to the taller of the two. */
+  body[data-view="compare"] .shell {
+    min-height: 0; align-content: start; grid-template-rows: auto auto;
+  }
+  body[data-view="compare"] .compare { align-self: start; height: auto; }
+}
 .cta, .cta-2, .run-btn, .cmp-run, .compare-btn, .ghost-btn, .view-btn, .seg-btn { white-space: nowrap; }
 
 /* ── 31 · the receipt panel is a light surface panel in both palettes ────── */
@@ -4166,7 +4185,9 @@ body { -webkit-overflow-scrolling: touch; }
 }
 .shell { height: auto !important; align-items: start; }
 .stage { min-height: 0; }
-.rail, .inspector, .cmp-col, .gal-panel, .handshake, .acc-card { align-self: start; }
+/* .cmp-col is not in this list: the comparison columns are meant to reach the receipt
+   (see §30), so they stretch with the view instead of stopping at their text */
+.rail, .inspector, .gal-panel, .handshake, .acc-card { align-self: start; }
 
 /* panels that used to clip now grow */
 .trace-wrap, .insp-body, .cmp-body, .gal-grid, .rail-list, .audit {
@@ -5279,9 +5300,13 @@ body[data-auth="in"] .topbar { height: 60px; }
   .cmp-diff { align-content: start !important; padding: 16px !important; }
 }
 
-/* the divergence column earns its width on desktop */
+/* the divergence column earns its width on desktop — but only while it is on the page.
+   With the track reserved and the column hidden, the defended panel fell into it. */
 @media (min-width: 1101px) {
-  .cmp-cols { grid-template-columns: minmax(0, 1fr) clamp(240px, 20vw, 300px) minmax(0, 1fr) !important; }
+  .cmp-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  .cmp-cols:has(> .cmp-diff:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) clamp(240px, 20vw, 300px) minmax(0, 1fr) !important;
+  }
   .cmp-diff { align-content: start !important; padding: 18px 16px !important; }
 }
 
@@ -5470,28 +5495,31 @@ body[data-auth="out"] .ticker { display: none !important; }
 
 /* 1 · brand strip: thin, quiet, never competes — the height comes from --brand-h, which the
    brand section sets, because the lockup's own proportions decide how tall this band must be */
-.win-bar { height: var(--brand-h); min-height: var(--brand-h); }
+.win-bar { height: var(--brand-h); min-height: var(--brand-h); padding: 0 var(--gut); }
 .win-app { font-family: var(--display); font-weight: 700; letter-spacing: -.01em; }
 .win-brand { gap: 8px; }
 
-/* 2 · navigation: text links with an underline, not tabs in boxes */
-.views { gap: 4px; }
+/* 2 · navigation: one segmented control — four controls that read as controls at rest.
+   The frame is the box; a hairline between the cells separates them; the active one is a
+   filled cell, so "where am I" survives a black-and-white screenshot. */
+.views {
+  gap: 1px; padding: 2px; margin-left: 0;
+  border: 1px solid var(--rule-soft, var(--rule)) !important;
+  background: var(--rule-soft, var(--rule)) !important;
+  border-radius: 4px;
+}
 .view-btn {
-  position: relative; height: calc(var(--nav-h) - 6px); padding: 0 12px;
-  border: 0 !important; background: transparent !important; box-shadow: none !important;
-  border-radius: 4px!important;
-  color: var(--muted); font-size: 14.5px; font-weight: 500; letter-spacing: 0;
+  position: relative; height: calc(var(--nav-h) - 10px); padding: 0 15px;
+  border: 0 !important; background: var(--surface) !important;
+  box-shadow: none !important; border-radius: 2px !important;
+  color: var(--ink-2); font-size: 14px; font-weight: 500; letter-spacing: 0;
+  transition: background-color .14s var(--ease), color .14s var(--ease);
 }
-.view-btn::after {
-  content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px;
-  background: var(--title); transform: scaleX(0); transform-origin: left center;
-  transition: transform 160ms var(--ease);
+.view-btn:hover { background: var(--surface-2) !important; color: var(--ink); }
+.view-btn.is-on {
+  background: var(--ink) !important; color: var(--bg) !important; font-weight: 600;
 }
-.view-btn:hover { color: var(--ink); }
-.view-btn:hover::after { transform: scaleX(1); background: var(--rule-soft, var(--rule)); }
-.view-btn.is-on { color: var(--ink); font-weight: 600; }
-.view-btn.is-on::after { transform: scaleX(1); background: var(--title); }
-.view-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: -6px; border-radius: 4px; }
+.view-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: 2px; }
 
 /* the header action cluster: two icon actions, an identity chip, sign out, a quiet RP-2 */
 .top-actions { gap: 10px; }
@@ -5527,7 +5555,6 @@ body[data-auth="out"] .ticker { display: none !important; }
   .win-bar { height: 36px; min-height: 36px; }
   .views { gap: 0; }
   .view-btn { height: 44px; padding: 0 10px; font-size: 14px; }
-  .view-btn::after { left: 10px; right: 10px; }
   .honesty-bar { height: auto !important; min-height: 0 !important; padding: 7px 12px !important; }
   .icon-act { height: 32px; }
 }
@@ -5536,7 +5563,7 @@ body[data-auth="out"] .ticker { display: none !important; }
    a sticky bar with a transparent background is what let the page scroll through it */
 .topbar {
   border: 0 !important; border-radius: 4px!important;
-  padding: 0 22px !important; height: var(--nav-h) !important;
+  padding: 0 var(--gut) !important; height: var(--nav-h) !important;
   display: flex; align-items: center; justify-content: space-between;
 }
 body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !important; }
@@ -5545,10 +5572,11 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
 .lh-title { font-size: clamp(30px, 3.4vw, 48px) !important; max-width: 23ch !important; }
 .ver-chip { letter-spacing: .1em; text-transform: uppercase; }
 
-/* the tab strip and the action cluster are containers of controls, not controls */
-.views, .top-actions {
+/* the action cluster is a container of controls, not a control. (.views is NOT in this
+   rule: its frame is what makes the four section controls look pressable.) */
+.top-actions {
   border: 0 !important; background: transparent !important;
-  box-shadow: none !important; border-radius: 4px!important;
+  box-shadow: none !important; border-radius: 4px !important;
   padding: 0 !important; height: auto !important; min-height: 0 !important;
 }
 .views { display: flex; align-items: center; }
@@ -5569,7 +5597,6 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
   .views::-webkit-scrollbar { height: 0; }
   .top-actions { order: 2; width: 100%; gap: 8px; flex-wrap: wrap; }
   .view-btn { height: 42px; }
-  .view-btn::after { bottom: 2px; }
 }
 
 /* the hero kicker must never run off the edge on a phone */
@@ -5716,6 +5743,9 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
+  /* the 4 px offset shadow belonged to the framed version of these sections; on a
+     transparent section it painted a floating black L around nothing */
+  box-shadow: none !important;
   padding-inline: 0 !important;
   border-top: 1px solid var(--rule-soft, var(--rule)) !important;
 }
@@ -5782,7 +5812,14 @@ html, body, .app, .shell, .win-bar, .topbar, .honesty-bar, .ticker,
   border: 1px solid var(--rule-soft, var(--rule)) !important;
   background: transparent !important;
 }
-.live { border-color: var(--rule-soft, var(--rule)) !important; }
+/* the planner chip reports a fact; it is not a control, so it is set as small as the
+   type floor allows and stops competing with the buttons beside it */
+.live {
+  border-color: var(--rule-soft, var(--rule)) !important;
+  height: 24px; padding: 0 7px; gap: 5px;
+  font-size: 11px !important; letter-spacing: .06em !important;
+}
+.live i { width: 5px; height: 5px; }
 
 /* ══════════════════════════════════════════════════════════════════════════
    73 · THE RECEIPT IS A CHAIN, NOT A STACK
@@ -5907,11 +5944,13 @@ body[data-theme="broadside"] .tb-mark--dark { display: none; }
   font-family: var(--display); font-size: 18px; font-weight: 700;
   letter-spacing: -.02em; line-height: 1; color: var(--ink); white-space: nowrap;
 }
+/* the same "// label" device the workspace header uses, so the two headers agree */
 .tb-tag {
   font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
   text-transform: uppercase; color: var(--muted); white-space: nowrap;
-  padding-left: 10px; border-left: 1px solid var(--rule);
+  padding-left: 0; border-left: 0;
 }
+.tb-tag::before { content: "// "; color: var(--faint); }
 
 /* the dots are the last echo of the window chrome: muted, not decorative colour */
 .win-dots i { background: var(--faint); opacity: .55; }
@@ -6026,7 +6065,14 @@ body.has-modal { overflow: hidden; padding-right: var(--sbw, 0px); }
 }
 .lh-next b { color: var(--ink-2); font-weight: 600; }
 
-/* the hero opens with the same mark as the header — one identity, three sizes */
+/* the hero opens with the same mark as the header — one identity, three sizes.
+   The mark hangs in the margin, so everything under the lockup is indented to the
+   headline's edge instead of starting 72 px to its left. One indent, declared once. */
+.hero-copy { --hero-indent: calc(54px + 18px); }
+.lh-sub, .lh-actions { margin-left: var(--hero-indent); }
+/* the note keeps its 2 px rule, so it is indented by the rule's own width + padding */
+.lh-next { margin-left: calc(var(--hero-indent) - 14px); }
+@media (max-width: 620px) { .hero-copy { --hero-indent: 0px; } }
 .hero-shield { display: block; width: 54px; flex: none; }
 .hero-shield img { display: block; width: 100%; height: auto; }
 /* specificity matters here: the rule above sets display on every img inside the slot, so the
