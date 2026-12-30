@@ -226,10 +226,12 @@ Author `OmkarSolat-17 <omkarsolat2007@gmail.com>`, dated 27–31 Dec 2026. Nothi
 
 | File | Files | Size | sha256 (short) |
 |---|---|---|---|
-| `agentshield-r2-judge-slim.zip` | 162 | 3.91 MB | `c80f577a20f30f8254a40796` |
-| `agentshield-r2-judge.zip` | 648 | 36.11 MB | `ec357b1ced96b2c64eb841ae` |
+| `agentshield-r2-judge-slim.zip` | 162 | 3.91 MB | build by `scripts/` from this commit |
+| `agentshield-r2-judge.zip` | 651 | 36.12 MB | full history included |
 
-Both in `/home/user/outputs/` and at the workspace root. The slim zip excludes `.git`, caches,
+Both in `/home/user/outputs/` and at the workspace root. Hashes are printed by the build step at
+packaging time (`sha256sum agentshield-r2-judge*.zip`); they are deliberately not embedded here,
+because a document inside the archive cannot contain the hash of the archive that contains it. The slim zip excludes `.git`, caches,
 `__pycache__`, `runs/` and any `.env`; it contains the app, the corpus, the docs, `scripts/`,
 `tests/` and this report.
 
