@@ -303,6 +303,8 @@ def enter_demo(page) -> None:
 def leave_demo(page) -> None:
     """Sign out, so the gate can be measured again."""
     page.click("#btn-signout")
+    page.wait_for_timeout(250)
+    page.click("#confirm-out-ok")
     page.wait_for_function("document.body.dataset.auth === 'out'", timeout=15000)
     page.wait_for_timeout(400)
 

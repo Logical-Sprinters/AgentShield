@@ -326,7 +326,7 @@ def branding(page, ck: Checker) -> None:
                                   && e.getBoundingClientRect().width > 0).length,
                     nameSize: parseFloat(getComputedStyle(name).fontSize),
                     brandAlign: getComputedStyle(document.querySelector('.win-brand')).alignItems,
-                    onOneRow: Math.abs((nr.top + nr.bottom) / 2 - (vr.top + vr.bottom) / 2) < 14};
+                    centres: Math.abs((nr.top + nr.bottom) / 2 - (vr.top + vr.bottom) / 2)};
         }""")
         ck.check(f"{theme}: exactly one mark is rendered", info["count"] == 1, str(info["count"]))
         ck.check(f"{theme}: the right artwork for the palette",
@@ -338,8 +338,9 @@ def branding(page, ck: Checker) -> None:
         ck.check(f"{theme}: the wordmark is set once, as type", info["names"] == 1, str(info["names"]))
         ck.check(f"{theme}: the wordmark is legible, not artwork scale", info["nameSize"] >= 16,
                  f'{info["nameSize"]:.0f}px')
-        ck.check(f"{theme}: the name and the view label share a baseline",
-                 info["brandAlign"] == "baseline" and info["onOneRow"], info["brandAlign"])
+        ck.check(f"{theme}: the name, the mark and the view label sit on one optical line",
+                 info["brandAlign"] == "center" and info["centres"] < 4,
+                 f'{info["brandAlign"]} · centres differ {info["centres"]:.1f}px')
         ck.check(f"{theme}: the brand is named once for assistive tech",
                  info["named"] == "AgentShield", str(info["named"]))
 

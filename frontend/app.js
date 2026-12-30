@@ -855,21 +855,41 @@ function renderRules(rules) {
   $("#rules-ver").textContent = rules.version;
   const count = $("#rules-count");
   if (count) count.textContent = `${rules.rules.length} rules · deterministic`;
-  const cards = rules.rules.map((r) => `
-    <div class="rule-card">
+  const by = (a) => rules.rules.filter((r) => r.action === a).length;
+  const tools = rules.egress_tools || [];
+  const cards = rules.rules.map((r, i) => {
+    const applies = r.applies_to === "egress_tools"
+      ? (tools.length ? tools.join(" · ") : "egress tools")
+      : (r.applies_to || "every tool call");
+    return `
+    <article class="rule-card">
       <div class="rule-card-top">
+        <span class="rule-n">${String(i + 1).padStart(2, "0")}</span>
         <span class="rule-id">${esc(r.id)}</span>
         <span class="badge ${r.action === "block" ? "block" : r.action === "allow" ? "allow" : "flag"}">${esc(r.action)}</span>
         <span class="pill">${esc(r.severity)}</span>
-        <span class="pill">${esc(r.applies_to || "all")}</span>
       </div>
-      <div class="rule-plain">${esc(r.plain)}</div>
-      ${r.description ? `<div class="rule-desc">${esc(r.description)}</div>` : ""}
-    </div>`).join("");
+      <p class="rule-plain">${esc(r.plain)}</p>
+      ${r.description ? `<p class="rule-desc">${esc(r.description)}</p>` : ""}
+      <dl class="rule-meta">
+        <div><dt>fires on</dt><dd>${esc(applies)}</dd></div>
+        <div><dt>priority</dt><dd>${esc(String(r.priority))}</dd></div>
+        <div><dt>evaluated</dt><dd>${r.implemented ? "every proposed call, before execution" : "not in this build"}</dd></div>
+      </dl>
+    </article>`;
+  }).join("");
 
   $("#rules-body").innerHTML = `
+    <div class="rules-sum">
+      <div><b>${rules.rules.length}</b><span>rules</span></div>
+      <div><b>${by("block")}</b><span>block</span></div>
+      <div><b>${by("flag")}</b><span>flag</span></div>
+      <div><b>${by("allow")}</b><span>allow</span></div>
+    </div>
+    <p class="rules-note">Evaluated in priority order against the fully resolved call. The first
+       terminal verdict wins — an allow never overrides a block.</p>
     ${cards}
-    <div class="sec" style="margin-top:16px">
+    <div class="rules-allow">
       <div class="sec-h">allow-listed internal destinations</div>
       <div class="code">domains:   ${esc((rules.internal_destinations.domains || []).join(", "))}
 addresses: ${esc((rules.internal_destinations.addresses || []).join(", "))}
@@ -1959,16 +1979,20 @@ function setTheme(theme) {
   if (btn) {
     const i = THEMES.findIndex(([k]) => k === theme);
     const [key, label] = THEMES[(i + 1 + THEMES.length) % THEMES.length];
-    // the button names the palette that is on, because that is what the screen shows
-    btn.textContent = THEMES[i][1];
-    btn.title = `Theme: ${THEMES[i][1]} — switch to ${label}`;
+    // the control is an icon pair: CSS shows the moon under the dark palette and the sun under
+    // the light one. The accessible name is the only place the word still appears.
+    const name = $(`#theme-name`);
+    if (name) name.textContent = THEMES[i][1];
+    btn.title = `Palette: ${THEMES[i][1]} — switch to ${label}`;
+    btn.setAttribute("aria-label", `Palette: ${THEMES[i][1]}. Switch to ${label}`);
     btn.dataset.current = theme;
   }
   try { localStorage.setItem(THEME_KEY, theme); } catch { /* sandboxed */ }
 }
 
 document.addEventListener("click", (e) => {
-  if (e.target.id !== "btn-theme") return;
+  // the control holds two <svg> icons now, so the click lands on a child, not the button
+  if (!(e.target instanceof Element) || !e.target.closest("#btn-theme")) return;
   const i = THEMES.findIndex(([k]) => k === currentTheme());
   setTheme(THEMES[(i + 1) % THEMES.length][0]);
 });
@@ -2081,5 +2105,15 @@ function signOut() {
     say("");
   });
 
-  $("#btn-signout")?.addEventListener("click", signOut);
+  /* leaving discards the profile, so it asks. The dialog is the same modal layer everything
+     else uses: Esc, backdrop click and focus return all come from openModal/closeModal. */
+  $("#btn-signout")?.addEventListener("click", () => {
+    const dlg = $("#confirm-out");
+    if (dlg) openModal(dlg, { focus: "#confirm-out-cancel" });
+  });
+  $("#confirm-out-cancel")?.addEventListener("click", () => closeModal($("#confirm-out")));
+  $("#confirm-out-ok")?.addEventListener("click", () => {
+    closeModal($("#confirm-out"), { returnTo: $("#acc-name") });
+    signOut();
+  });
 })();

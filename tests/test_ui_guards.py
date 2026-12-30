@@ -322,8 +322,19 @@ def test_demo_entry_opens_the_workspace_and_signout_returns_to_the_gate(gate):
     assert [t.inner_text().strip() for t in tabs] == ["Overview", "Console", "Compare", "Scenarios"]
     assert page.inner_text("#who").strip() == "A. Rao"
 
+    # signing out asks first: the dialog opens, cancelling keeps the session
     page.click("#btn-signout")
-    page.wait_for_timeout(400)
+    page.wait_for_timeout(350)
+    assert page.is_visible("#confirm-out"), "sign-out must confirm before discarding the profile"
+    assert page.evaluate("document.body.dataset.auth") == "in"
+    page.click("#confirm-out-cancel")
+    page.wait_for_timeout(300)
+    assert page.evaluate("document.body.dataset.auth") == "in"
+
+    page.click("#btn-signout")
+    page.wait_for_timeout(300)
+    page.click("#confirm-out-ok")
+    page.wait_for_timeout(500)
     assert page.evaluate("document.body.dataset.auth") == "out"
     assert page.evaluate("document.body.dataset.view") == "access"
     assert page.is_visible("#acc-submit")
@@ -457,7 +468,7 @@ def test_brand_mark_is_single_undistorted_and_named_once(page, server):
                                 && e.getBoundingClientRect().width > 0).length,
                 size: parseFloat(getComputedStyle(name).fontSize),
                 align: getComputedStyle(document.querySelector('.win-brand')).alignItems,
-                sameRow: Math.abs((nr.top + nr.bottom) / 2 - (vr.top + vr.bottom) / 2) < 14,
+                centres: Math.abs((nr.top + nr.bottom) / 2 - (vr.top + vr.bottom) / 2),
                 named: document.querySelector('.win-brand').getAttribute('aria-label')};
     }""")
     assert state["count"] == 1, "exactly one mark variant should render"
@@ -465,7 +476,7 @@ def test_brand_mark_is_single_undistorted_and_named_once(page, server):
     assert abs(state["shown"] - state["natural"]) / state["natural"] < 0.06, "aspect ratio must be kept"
     assert state["words"] == 1, "the wordmark is set once, in type"
     assert state["size"] >= 16, "the wordmark must be legible at header scale"
-    assert state["align"] == "baseline" and state["sameRow"], "name and view label share a baseline"
+    assert state["align"] == "center" and state["centres"] < 4, "name and view label share one optical line"
     assert state["named"] == "AgentShield", "the brand group must carry the accessible name once"
     # the artwork is served, not referenced into the void
     resp = page.request.get(server.rstrip("/") + state["src"])

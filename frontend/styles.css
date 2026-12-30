@@ -197,11 +197,6 @@ body {
   font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
   color: var(--faint); line-height: 1;
 }
-.ps-chip {
-  font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
-  color: var(--ink-2); border-bottom: 1.5px solid var(--accent);
-  padding-bottom: 1px; margin-left: 4px;
-}
 
 /* nav as text links with an underline, not pills */
 .views { display: flex; gap: 22px; margin-left: 8px; }
@@ -913,9 +908,43 @@ mark.t[data-trust="USER"]      { background: var(--accent-soft); border-color: v
   .drawer-foot-hint { display: none; }
 }
 
-.rule-card { border-top: 1px solid var(--rule); padding: 16px 0; }
-.rule-card:first-child { border-top: 0; padding-top: 0; }
-.rule-card-top { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.rules-sum {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--rule); background: var(--surface-2); margin: 14px 0 0;
+}
+.rules-sum > div {
+  padding: 9px 10px; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px;
+}
+.rules-sum > div:first-child { border-left: 0; }
+.rules-sum b { font-family: var(--display); font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1; }
+.rules-sum span {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted);
+}
+.rules-note {
+  margin: 10px 0 16px; font-size: 11.5px; line-height: 1.6; color: var(--muted);
+  padding-left: 10px; border-left: 2px solid var(--title);
+}
+.rules-allow { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule-strong); }
+
+.rule-card { border-top: 1px solid var(--rule); padding: 15px 0 13px; }
+.rule-card:first-of-type { border-top: 0; padding-top: 0; }
+.rule-card-top { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; flex-wrap: wrap; }
+.rule-n {
+  font-family: var(--mono); font-size: 11px; color: var(--title);
+  letter-spacing: .06em; padding-right: 2px;
+}
+.rule-meta {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0; margin: 12px 0 0; border-top: 1px solid var(--rule-soft, var(--rule));
+}
+.rule-meta > div { padding: 8px 10px 2px 0; }
+.rule-meta dt {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 3px;
+}
+.rule-meta dd { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--ink-2); }
+@media (max-width: 520px) { .rule-meta { grid-template-columns: minmax(0, 1fr); } }
 .rule-id {
   font-family: var(--mono); font-size: 11.5px; color: var(--ink); letter-spacing: -.01em;
 }
@@ -1628,6 +1657,19 @@ body[data-view="gallery"] .gallery { grid-column: 1; }
 .sheet-head h3 { margin: 0; }
 .sheet-sub { margin: 6px 0 0; font-size: 12px; color: var(--muted); max-width: 38ch; line-height: 1.5; }
 .keys-card h3 { margin: 0 0 16px; font-family: var(--serif); font-weight: 400; font-size: 26px; }
+
+/* confirm sheet: a question, one paragraph of consequence, two actions */
+.confirm-card { width: min(460px, 92vw); }
+.confirm-card h3 { margin: 0 0 10px; }
+.confirm-sub {
+  margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); max-width: 46ch;
+}
+.confirm-actions {
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--rule-soft, var(--rule));
+}
+.confirm-actions .ghost-btn { min-height: 44px; }
+.confirm-go { min-height: 44px; }
 .keys-row { display: flex; justify-content: space-between; gap: 20px; padding: 7px 0;
   border-bottom: 1px dotted var(--rule-strong); font-size: 12.5px; color: var(--ink-2); }
 .keys-row:last-of-type { border-bottom: 0; }
@@ -2239,7 +2281,6 @@ body { background: var(--bg); }
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   height: var(--brand-h); min-height: var(--brand-h);
   background: var(--bg); color: var(--ink);
-  border-top: 3px solid var(--title);
   border-bottom: 1px solid var(--rule-strong);
 }
 .win-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
@@ -2270,9 +2311,9 @@ body[data-view="access"]   .win-view::after { content: "Access"; }
 /* ── top row: tab strip left, controls right ─────────────────────────────── */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 12px 16px;
-  padding: 12px var(--gut); border-bottom: 1px solid var(--rule);
-  background: var(--bg);
+  flex-wrap: wrap; gap: 10px 16px;
+  padding: 4px var(--gut); border-bottom: 1px solid var(--rule);
+  background: var(--bg); min-height: 44px;
 }
 .views {
   display: flex; align-items: center; gap: 2px; padding: 3px;
@@ -2293,7 +2334,7 @@ body[data-view="access"]   .win-view::after { content: "Access"; }
 .view-btn.is-on::after { display: none; content: none; }
 
 .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.top-actions .ghost-btn, .top-actions .live, .top-actions .ps-chip { box-shadow: 3px 3px 0 var(--rule); }
+.top-actions .ghost-btn, .top-actions .live { box-shadow: 3px 3px 0 var(--rule); }
 .top-actions .ghost-btn {
   padding: 7px 14px; background: var(--surface); color: var(--ink);
   border: 1px solid var(--rule); border-radius: 4px;
@@ -2303,7 +2344,7 @@ body[data-view="access"]   .win-view::after { content: "Access"; }
 .top-actions .ghost-btn:hover { background: var(--surface-2); }
 .top-actions .ghost-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--rule); }
 .top-actions .live {
-  display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px;
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px;
   background: var(--surface-2); border: 1px solid var(--rule);
   font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
   text-transform: uppercase; color: var(--ink); line-height: 1;
@@ -2313,11 +2354,6 @@ body[data-view="access"]   .win-view::after { content: "Access"; }
   border: 1px solid var(--rule); flex: none;
 }
 .top-actions .live.is-live i { background: var(--action); }
-.top-actions .ps-chip {
-  display: inline-flex; align-items: center; padding: 7px 9px;
-  background: var(--title); color: var(--title-ink); border: 1px solid var(--rule);
-  font-family: var(--mono); font-size: 11px; letter-spacing: .1em; line-height: 1;
-}
 
 /* ── honesty strip: the sentences that may never become decoration ───────── */
 .honesty-bar {
@@ -3358,7 +3394,7 @@ body[data-view="compare"] .audit { display: none; }
 .ce-grid dt, .ce-grid dd, .band-spec dt, .band-spec dd, .lf-item, .win-view,
 .verdict-stamp, .verdict-when, .verdict-pill, .landing-foot .cta-ghost,
 .gal-legend .lg, .rp-link, .audit-note, .cov-empty, .win-sep, .win-app,
-.top-actions .live, .top-actions .ps-chip, .honesty-bar,
+.top-actions .live, .honesty-bar,
 .view-btn, .seg-btn, .pc-title, .rail-count, .rail-title, .rp-title,
 .gal-panel-title, .hs-title, .acc-card-title, .acc-card-meta, .acc-label,
 .acc-note, .acc-status, .hs-foot, .cmp-lede, .gal-sub, .lh-bench,
@@ -3849,16 +3885,19 @@ body[data-theme="ledger"] #cmp-evidence {
 .gf-btn:focus-visible { outline: 3px solid var(--info); outline-offset: -3px; }
 body[data-theme="ledger"] .gf-btn:focus-visible { outline-color: var(--title); }
 
-.gf-sel { display: inline-flex; align-items: center; gap: 8px; }
-.gf-sel > span { font-size: 12px; color: var(--muted); }
+.gf-sel { display: inline-flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.gf-sel > span {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+}
 .gf-sel select {
   appearance: none; font-family: var(--mono); font-size: 11.5px;
   background-color: var(--surface); color: var(--ink);
   border: 1px solid var(--rule-strong); border-radius: 3px;
-  padding: 7px 28px 7px 10px; cursor: pointer;
+  padding: 0 30px 0 10px; height: 34px; cursor: pointer;
   /* the chevron rides on currentColor-adjacent grey, so it reads in both themes from one rule */
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='square'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 9px center; background-size: 9px 6px;
+  background-repeat: no-repeat; background-position: right 10px center; background-size: 11px 7px;
   color-scheme: inherit;
   transition: border-color .14s var(--ease), background-color .14s var(--ease);
 }
@@ -4024,7 +4063,14 @@ body[data-theme="ledger"] .gf-sel select:focus-visible { outline-color: var(--ti
 /* the design system forbids blur; the overlay dims, it does not frost */
 .keys { backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
         background: rgba(20,18,12,.66) !important; }
-body[data-theme="ledger"] .keys { background: rgba(6,8,11,.72) !important; }
+/* a scrim has to separate the sheet from the page. `--code-bg` at 68% is invisible over a page
+   that is already that colour, which is why the dialogs looked like they had no backdrop at all
+   in the dark palette. Both layers now use one neutral scrim per palette: black at 60% (the same
+   black the shadow tokens use) under Arcade, warm umber at 66% under Paper. */
+body[data-theme="ledger"] .keys { background: rgba(0, 0, 0, .60) !important; }
+body[data-theme="ledger"] .drawer-scrim { background: rgba(0, 0, 0, .60) !important; }
+body[data-theme="broadside"] .keys { background: rgba(20, 18, 12, .55) !important; }
+body[data-theme="broadside"] .drawer-scrim { background: rgba(20, 18, 12, .55) !important; }
 .keys-card { border-radius: 4px!important; border: 1px solid var(--rule) !important; }
 
 /* ── 44 · the hero gives the headline the width it needs for four lines ───── */
@@ -4109,7 +4155,7 @@ body { -webkit-overflow-scrolling: touch; }
 
 /* the two bars stay put while the page moves under them */
 .win-bar { position: sticky; top: 0; z-index: 70; }
-.topbar  { position: sticky; top: 40px; z-index: 65; }
+.topbar  { position: sticky; top: var(--brand-h); z-index: 65; }
 .honesty-bar { position: relative; z-index: 50; }
 
 /* every view flows; nothing is a nested scroll trap */
@@ -4539,7 +4585,7 @@ body[data-view="gallery"] .gallery, body[data-view="gallery"] .gal-panel { width
   .top-actions {
     flex: 0 0 auto; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
   }
-  .top-actions .live, .top-actions .ps-chip { display: none; }
+  .top-actions .live { display: none; }
   .top-actions .ghost-btn { padding: 6px 8px; font-size: 11px; }
   .top-actions .ghost-btn#btn-rules { display: none; }
 
@@ -4559,8 +4605,7 @@ body[data-view="gallery"] .gallery, body[data-view="gallery"] .gal-panel { width
     flex: 0 0 auto !important; width: auto !important; max-width: none !important;
     margin-left: auto; gap: 6px;
   }
-  .top-actions .ghost-btn, .top-actions .ps-chip { flex: 0 0 auto; white-space: nowrap; }
-  .top-actions .ps-chip { display: inline-flex; }
+  .top-actions .ghost-btn { flex: 0 0 auto; white-space: nowrap; }
 }
 
 @media (max-width: 760px) {
@@ -4629,14 +4674,14 @@ html, body {
   border: 1px solid var(--rule); background: var(--surface);
 }
 .acc-tab {
-  appearance: none; border: 0; background: transparent; color: var(--ink);
+  appearance: none; border: 0; background: transparent; color: var(--ink-2);
   font-family: var(--font-display); font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
-  padding: 13px 10px; cursor: pointer; line-height: 1;
+  padding: 9px 10px; cursor: pointer; line-height: 1;
   transition: background var(--t-1) linear, color var(--t-1) linear;
 }
 .acc-tab + .acc-tab { border-left: 1px solid var(--rule); }
 .acc-tab:hover:not(.is-on) { background: var(--surface-2); }
-.acc-tab.is-on { background: var(--ink); color: var(--bg); }
+.acc-tab.is-on { background: var(--ink); color: var(--bg); font-weight: 600; }
 .acc-tab:focus-visible { outline: 3px solid var(--title); outline-offset: -3px; }
 
 /* panes */
@@ -4768,8 +4813,8 @@ html, body {
 
 /* the three bars stack as one pinned block, in document order */
 .win-bar     { position: sticky; top: 0; z-index: 70; }
-.topbar      { position: sticky; top: 40px; z-index: 66; }
-.honesty-bar { position: sticky; top: 104px; z-index: 64; }
+.topbar      { position: sticky; top: var(--brand-h); z-index: 66; }
+.honesty-bar { position: sticky; top: calc(var(--brand-h) + var(--nav-h)); z-index: 64; }
 
 /* columns pin below the whole block, not below two thirds of it */
 @media (min-width: 1101px) {
@@ -5015,8 +5060,18 @@ body[data-auth="out"] .win-view { display: none; }
 /* the access screen: two columns that actually breathe */
 .access { align-content: start; gap: 40px 56px; padding: 16px 0 40px; }
 .acc-left { display: flex; flex-direction: column; gap: 24px; max-width: 660px; }
-.acc-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-.acc-h1 { margin: 0; max-width: 17ch; }
+.acc-mark {
+  display: flex; flex-direction: row; align-items: flex-start; gap: 26px;
+}
+.acc-logo { flex: none; padding-top: 4px; }
+.acc-h1 { margin: 0; max-width: none; }
+/* everything after the headline lines up with the headline's own left edge, so the hero reads
+   as one column with a mark hanging in the margin — not as four blocks at two different x */
+.acc-left { --acc-indent: calc(66px + 26px); }
+.acc-left > .acc-lede,
+.acc-left > .acc-stages,
+.acc-left > .acc-stats,
+.acc-left > .acc-disclose { margin-left: var(--acc-indent); }
 .acc-lede { margin: 0; font-size: 16px; line-height: 1.62; color: var(--ink-2); max-width: 58ch; }
 .acc-stages { margin: 4px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .acc-stats { margin-top: 4px; }
@@ -5090,7 +5145,11 @@ body[data-auth="out"] .win-view { display: none; }
 @media (max-width: 620px) {
   .acc-card-body { padding: 18px 16px 20px; }
   .acc-sso { grid-template-columns: minmax(0, 1fr); }
-  .acc-mark { gap: 12px; }
+  /* on a phone the mark goes back above the headline: side-by-side at 390 px would
+     leave the sentence three characters wide */
+  .acc-left { --acc-indent: 0px; }
+  .acc-mark { flex-direction: column; gap: 16px; }
+  .acc-mark-img { height: 62px; }
   .acc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 }
 
@@ -5118,7 +5177,7 @@ body[data-auth="out"] .win-view { display: none; }
 .copy-btn { border-radius: 4px; font-size: 12px; }
 
 .acc-tab { font-size: 13.5px; font-weight: 600; text-transform: none; letter-spacing: 0; min-height: 42px; }
-.acc-tab.is-on { background: var(--surface-2); color: var(--ink); }
+.acc-tab.is-on { background: var(--ink); color: var(--bg); }
 .acc-card-title { font-size: 16px; font-weight: 600; text-transform: none; letter-spacing: -.005em; }
 .acc-card-meta { text-transform: none; letter-spacing: .02em; }
 
@@ -5167,7 +5226,9 @@ body[data-auth="in"] .topbar { height: 60px; }
 #stage .stage-head { gap: 10px; }
 #stage .stage-head .task-text { font-size: 17px; line-height: 1.35; }
 #stage .stage-head .stage-actions { padding-bottom: 6px; }
-#stage .stage-head .compare-strip { margin: 0 20px 8px; }
+#stage .stage-head .compare-strip { margin: 0 20px 8px; width: auto; }
+/* nothing in the console column is allowed to introduce a horizontal scroller */
+#stage { overflow-x: hidden; }
 
 /* ══════════════════════════════════════════════════════════════════════════
    66 · NARROW SCREENS — the header stops fighting itself
@@ -5388,7 +5449,7 @@ body[data-auth="out"] .ticker { display: none !important; }
 }
 .lh-title { font-size: clamp(32px, 3.9vw, 56px); line-height: 1.02; }
 .lh-title em, .acc-h1 em, .cmp-h1 em, .gal-title em { font-style: italic; color: var(--title); }
-.acc-h1 { font-size: clamp(34px, 3.4vw, 54px); line-height: 1.02; letter-spacing: -.012em; }
+.acc-h1 { font-size: clamp(36px, 3.9vw, 62px); line-height: 1.0; letter-spacing: -.015em; }
 .cmp-h1, .gal-title { font-size: clamp(26px, 2.3vw, 36px); line-height: 1.1; }
 .band-title { font-size: clamp(22px, 1.9vw, 30px); line-height: 1.12; }
 
@@ -5416,7 +5477,7 @@ body[data-auth="out"] .ticker { display: none !important; }
 /* 2 · navigation: text links with an underline, not tabs in boxes */
 .views { gap: 4px; }
 .view-btn {
-  position: relative; height: 52px; padding: 0 12px;
+  position: relative; height: calc(var(--nav-h) - 6px); padding: 0 12px;
   border: 0 !important; background: transparent !important; box-shadow: none !important;
   border-radius: 4px!important;
   color: var(--muted); font-size: 14.5px; font-weight: 500; letter-spacing: 0;
@@ -5445,10 +5506,6 @@ body[data-auth="out"] .ticker { display: none !important; }
 .icon-act:hover { color: var(--ink); border-color: var(--ink-2); }
 .icon-act:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .theme-act { padding: 0 10px 0 8px; }
-.ps-chip {
-  color: var(--muted) !important; font-family: var(--mono); font-size: 11px !important;
-  letter-spacing: .12em; padding: 3px 7px !important; border-radius: 4px;
-}
 .top-actions #btn-signout { height: 34px; font-size: 12.5px; }
 .top-actions .who { height: 34px; }
 
@@ -5523,8 +5580,8 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
 }
 
 /* ── the new chrome must still obey the 11 px floor ───────────────────────── */
-.ticker-provenance, .ticker-pause, .ps-chip, .honesty-bar .build-stamp, .tick { font-size: 11px; }
-.theme-act-name, .icon-act { font-size: 12.5px; }
+.ticker-provenance, .ticker-pause, .honesty-bar .build-stamp, .tick { font-size: 11px; }
+.icon-act { font-size: 12.5px; }
 
 /* reduced motion: the strip wraps into a readable block instead of scrolling, so the
    events are all reachable without a nested scroll container */
@@ -5543,7 +5600,6 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
   .icon-act { padding: 0 7px; }
   .theme-act { padding: 0 8px 0 6px; gap: 5px; }
   .top-actions #btn-signout { padding: 0 9px; }
-  .ps-chip { padding: 3px 5px !important; }
 }
 
 /* the identity chip on the smallest screens is a status dot with its name one tab away
@@ -5561,7 +5617,7 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
 
 :root {
   --brand-h: 38px;
-  --nav-h: 52px;
+  --nav-h: 46px;
   --env-h: 30px;
   --tick-h: 40px;
   --chrome: calc(var(--brand-h) + var(--nav-h) + var(--env-h));
@@ -5626,7 +5682,7 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
 .stage > .trace-wrap, .trace, .insp-body { background: transparent; }
 
 /* verdicts and status: compact rectangles, not pills */
-.badge, .verdict-pill, .pill, .vchip, .ver-chip, .ps-chip, .live, .who,
+.badge, .verdict-pill, .pill, .vchip, .ver-chip, .live, .who,
 .scn-out, .rk, .mpill, .policy-chip, .task-tag, .tag {
   border-radius: 3px !important;
 }
@@ -5654,7 +5710,9 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* sections: a rule on top, content on the page */
-.pipeline-card, .replay-panel, .band, .gal-panel, .cmp-col, .proof, .limits-card {
+/* .limits-card is deliberately absent: it is a dialog card, and the flattening rule below
+   was stripping its surface, leaving prose floating on a scrim with no panel behind it. */
+.pipeline-card, .replay-panel, .band, .gal-panel, .cmp-col, .proof {
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -5720,7 +5778,7 @@ html, body, .app, .shell, .win-bar, .topbar, .honesty-bar, .ticker,
 .gal-card .badge, .gal-card .verdict-pill { font-size: 11px; }
 
 /* status chips that must stay legible as chips keep a hairline, not a box */
-.live, .who, .ps-chip, .task-tag, .tag, .ver-chip {
+.live, .who, .task-tag, .tag, .ver-chip {
   border: 1px solid var(--rule-soft, var(--rule)) !important;
   background: transparent !important;
 }
@@ -5768,9 +5826,11 @@ html, body, .app, .shell, .win-bar, .topbar, .honesty-bar, .ticker,
 }
 .seg-btn { border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; }
 .seg-btn.is-on { border-bottom-color: var(--title) !important; background: transparent !important; color: var(--ink) !important; }
+/* background-*COLOUR*, not the shorthand: the shorthand wiped the chevron image that
+   tells you these two controls are dropdowns, which is why they read as flat labels */
 .gf-btn, .gf-sel select {
   border: 1px solid var(--rule-soft, var(--rule)) !important;
-  background: transparent !important; border-radius: 3px !important;
+  background-color: transparent !important; border-radius: 3px !important;
 }
 .gf-btn.is-on { border-color: var(--ink-2) !important; background: var(--surface-2) !important; }
 
@@ -5816,7 +5876,7 @@ body .stage-head .task-tag, #stage-kicker { color: var(--muted) !important; }
    stretched or re-cut — `height` is the only dimension set, so each ratio is intrinsic.
    ══════════════════════════════════════════════════════════════════════════════════════ */
 
-:root { --brand-h: 46px; }
+:root { --brand-h: 40px; }
 
 /* symbol at artwork scale, name set in type beside it; the baselines of the name and the
    `// VIEW` label are aligned, so the left edge reads as one line rather than two sizes
@@ -5825,14 +5885,14 @@ body .stage-head .task-tag, #stage-kicker { color: var(--muted) !important; }
 .win-mark--light { display: none; }
 body[data-theme="broadside"] .win-mark--light { display: block; }
 body[data-theme="broadside"] .win-mark--dark { display: none; }
-.win-brand { gap: 10px; min-width: 0; align-items: baseline; }
+.win-brand { gap: 9px; min-width: 0; align-items: center; }
 .win-name {
-  font-family: var(--display); font-size: 18px; font-weight: 700;
+  font-family: var(--display); font-size: 17px; font-weight: 700;
   letter-spacing: -.02em; line-height: 1; color: var(--ink);
   white-space: nowrap;
 }
-.win-sep { color: var(--muted); align-self: center; }
-.win-view { color: var(--ink-2); align-self: center; }
+.win-sep { color: var(--muted); }
+.win-view { color: var(--ink-2); }
 
 /* ENTRY HEADER :: the same identity, one bar. Before the session opens the tab strip is gone,
    so the empty row under the brand band is removed and this row carries the name instead. */
@@ -5856,10 +5916,16 @@ body[data-theme="broadside"] .tb-mark--dark { display: none; }
 /* the dots are the last echo of the window chrome: muted, not decorative colour */
 .win-dots i { background: var(--faint); opacity: .55; }
 
+/* palette switch: sun while the light palette is on, moon while the dark one is */
+.theme-act { padding: 0; width: 32px; justify-content: center; }
+.theme-act .theme-i { width: 15px; height: 15px; display: none; }
+body[data-theme="ledger"] .theme-act .theme-i--moon { display: block; }
+body[data-theme="broadside"] .theme-act .theme-i--sun { display: block; }
+
 /* Access screen: the symbol alone at hero scale — the name is already set once in the header,
    so this prints the mark, not a second wordmark */
 .acc-logo { display: block; }
-.acc-mark-img { display: block; height: 64px; width: auto; flex: none; }
+.acc-mark-img { display: block; height: 82px; width: auto; flex: none; }
 .acc-mark-img--light { display: none; }
 body[data-theme="broadside"] .acc-mark-img--light { display: block; }
 body[data-theme="broadside"] .acc-mark-img--dark { display: none; }

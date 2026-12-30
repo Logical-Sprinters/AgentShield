@@ -650,3 +650,103 @@ Screenshots re-captured from `2026.12.30.4`: 38 files, same naming as §11.
 
 The cascade re-cut, the `!important` count, browser coverage beyond Chromium, a live-model run, a
 deployed URL and a video are all still outstanding. Nothing above claims them.
+
+---
+
+# 13 · Seventh pass — nav, sheets and the rules drawer
+
+Build `2026.12.30.5`. One list of sixteen UI defects, worked through in one go. No enforcement
+logic, policy, corpus, benchmark or API change; the palette is untouched at 76/76.
+
+## 13.1 · Console: the horizontal scroller is gone
+
+The stage column was 652 px wide with 672 px of content: `.compare-strip` carried `margin: 0 20px`
+*and* `width: 100%`, so its own margins pushed it 40 px past the column and the console grew a
+horizontal scrollbar under the trace. The strip now measures `auto` inside those margins, and
+`#stage` is `overflow-x: hidden` as a guard. Measured after a run: `scrollWidth 652 = clientWidth
+652`. Nothing shifts sideways when a run starts.
+
+## 13.2 · Header
+
+| | before | after |
+|---|---|---|
+| coloured top edge on the brand band | 3 px teal line | removed |
+| brand band | 42 px | 40 px |
+| nav row | 52 px | 46 px |
+| chrome above content | 92 px | **86 px** |
+| `OFFLINE · REPLAY` chip | 7 × 11 px padding | 5 × 9 px, 26 px tall |
+| palette control | icon + the word "Dark" | sun / moon icon only |
+| RP-2 chip | present | removed from the markup and its four CSS rules deleted |
+
+The wordmark sits on one optical line with the mark and the `// VIEW` label: `align-items: center`
+on the group (baseline alignment put the 17 px name visibly above its 11 px neighbour). The band
+heights now come from `--brand-h` / `--nav-h` and the sticky offsets are derived from them, so the
+honesty bar can no longer pin 18 px below where the nav actually ends.
+
+The theme control broke while it was being made icon-only: the click handler tested
+`e.target.id === "btn-theme"`, and with an `<svg>` inside, the target is the path. It now uses
+`closest("#btn-theme")`.
+
+## 13.3 · Sign-out confirms
+
+`#btn-signout` opens a confirmation sheet ("Sign out of the demo workspace?") with *Stay signed in*
+and *Sign out*. It uses the same modal layer as every other sheet: focus moves in and returns,
+Escape closes, the backdrop closes, the page behind is inert. Cancelling leaves the session intact;
+confirming clears the profile and returns to the entry screen. Both test suites were updated to
+click through it rather than expecting the old instant sign-out.
+
+## 13.4 · Known limitations had no backdrop
+
+Two separate faults, both found by inspecting the open sheet:
+
+1. `.limits-card` was in the "open sections" flattening rule, which strips background, border and
+   padding from in-page sections — so the dialog's card was **transparent**, prose floating on a scrim.
+2. That scrim was `color-mix(--code-bg 68%)`, and `--code-bg` is already the page colour in the dark
+   palette, so the dimming was invisible. Both modal layers now use one neutral scrim per palette
+   (black 60 % under Arcade, warm umber 55 % under Paper).
+
+## 13.5 · Policy rules, with structure
+
+The drawer rendered three bare lines per rule. It now opens with a summary strip (5 rules · 3 block ·
+1 flag · 1 allow), a one-line note on evaluation order, and per rule: an index, the id, the action
+badge, the severity, the plain-English statement, the description, and a three-cell meta row —
+**fires on** (the actual egress tool names from `/api/rules`), **priority**, **evaluated**. Then the
+allow-list block. Every field is read from the API response; nothing is invented.
+
+## 13.6 · Entry screen
+
+- The `ROGUE PROTOCOL · RP-2` chip is gone.
+- The headline sits **beside** the mark, at `clamp(36px, 3.9vw, 62px)`; the lede, stage strip, stats
+  and disclosure are indented to the headline's left edge so the hero reads as one column with a mark
+  hanging in the margin. Under 620 px the mark returns above the headline.
+- Tabs: the selected one is `--ink` on `--bg` at 600 weight (it had been knocked back to
+  `--surface-2`, which made both tabs look unselected), and the row is 42 px not 52 px.
+
+## 13.7 · Scenarios filters read as dropdowns
+
+`Technique` and `Language` were flat boxes: the chevron was a background image on the `<select>`, and
+a later rule used the `background` **shorthand** with `!important`, wiping it. It is
+`background-color` now, so the arrow survives, at 11 × 7 px, with the label set above the control in
+mono caps instead of inline beside it.
+
+## 13.8 · Verification — this build, real output
+
+```
+pytest -q (PYTHONPATH=backend)      65 passed in 70.30s
+palette_lock.py --check             76/76 colour tokens unchanged in both themes
+vendor_fonts.py --check             no external font references
+audit_ui.py --spawn                 exit 0 — all checks passed (contrast 10/10 min 4.16,
+                                    focus 10/10, 0 overlaps, 0 small-text, 320→1920)
+check_interactions.py               78/78 checks passed
+make eval                           attack success 22/22 → 0/22, false blocks 0/20,
+                                    p50 0.3 ms · p95 1.375 ms
+console stage, after a run          scrollWidth 652 = clientWidth 652 (no horizontal scroll)
+```
+
+Screenshots: **42 files** — the 38 from §12 plus `11-confirm-signout-{dark,light}` and
+`11-confirm-signout-{dark,light}-390`. All captured from `2026.12.30.5`.
+
+## 13.9 · Still outstanding
+
+Unchanged from §11.8 and §12.6: the cascade re-cut, the `!important` count, browsers beyond
+Chromium, a live-model run, a deployed URL and a video.

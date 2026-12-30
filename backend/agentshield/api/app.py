@@ -36,7 +36,7 @@ FRONTEND = ROOT / "frontend"
 # confusing failure mode this project has had is a browser holding an old styles.css:
 # the page looks broken, the server is fine, and nobody can tell which is which. The
 # footer now carries the build the page is actually talking to.
-BUILD = "2026.12.30.4"
+BUILD = "2026.12.30.5"
 
 app = FastAPI(title="AgentShield", version="0.1.0", docs_url="/api/docs")
 

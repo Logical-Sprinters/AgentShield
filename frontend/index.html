@@ -12,7 +12,7 @@
 <!-- Fonts are vendored into /fonts — the console makes no external request at all, so a
      projector, a venue network or no network renders identically. -->
 <link rel="stylesheet" href="/fonts/fonts.css" />
-<link rel="stylesheet" href="/styles.css?v=20261231.11" />
+<link rel="stylesheet" href="/styles.css?v=20261231.12" />
 </head>
 <body data-view="access" data-auth="out">
 <div class="app">
@@ -70,16 +70,22 @@
           <path d="M10 2.5V5.5h3.2M5.2 8h5.6M5.2 10.6h5.6" fill="none" stroke="currentColor" stroke-width="1.3"/>
         </svg>
       </button>
-      <button class="icon-act theme-act" id="btn-theme" title="Switch theme" aria-label="Switch theme">
-        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/>
-          <path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/>
+      <!-- one icon, two states: sun while the light palette is on, moon while the dark one is.
+           The word "Dark"/"Light" is gone; the accessible name carries it instead. -->
+      <button class="icon-act theme-act" id="btn-theme" title="Switch palette" aria-label="Switch palette">
+        <svg class="theme-i theme-i--moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8 5.7 5.7 0 1 0 13.2 9.6z"
+                fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
         </svg>
-        <span class="theme-act-name" id="theme-name">Dark</span>
+        <svg class="theme-i theme-i--sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <circle cx="8" cy="8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M8 1.2v1.9M8 12.9v1.9M1.2 8h1.9M12.9 8h1.9M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M12.8 3.2l-1.4 1.4M4.6 11.4l-1.4 1.4"
+                fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <span class="sr-only" id="theme-name">Dark</span>
       </button>
       <span class="who" id="who" hidden></span>
       <button class="ghost-btn" id="btn-signout" hidden title="Leave the demo workspace">Sign out</button>
-      <span class="ps-chip" title="Incursion 2027 · ROGUE PROTOCOL">RP-2</span>
     </div>
   </header>
 
@@ -498,10 +504,7 @@
             <img class="acc-mark-img acc-mark-img--dark" src="/assets/brand/agentshield-mark-dark.png"
                  alt="" width="248" height="306" decoding="async" />
           </span>
-          <div>
-            <span class="ver-chip">ROGUE PROTOCOL · RP-2</span>
-            <h1 class="acc-h1">Stop malicious instructions <em>before</em> your agent executes them.</h1>
-          </div>
+          <h1 class="acc-h1">Stop malicious instructions <em>before</em> your agent executes them.</h1>
         </div>
 
         <p class="acc-lede">
@@ -685,6 +688,24 @@
     </div>
   </div>
 
+  <!-- SIGN-OUT CONFIRM :: leaving throws away the display profile, so it asks first -->
+  <div class="keys confirm-sheet" id="confirm-out" role="dialog" aria-modal="true"
+       aria-labelledby="confirm-out-title" aria-describedby="confirm-out-sub">
+    <div class="keys-card confirm-card">
+      <h3 id="confirm-out-title">Sign out of the demo workspace?</h3>
+      <p class="confirm-sub" id="confirm-out-sub">
+        The display profile lives in this tab only. Signing out discards it and returns you to the
+        entry screen; anything you ran is deterministic replay and can be produced again.
+      </p>
+      <div class="confirm-actions">
+        <button class="ghost-btn" id="confirm-out-cancel" type="button">Stay signed in</button>
+        <button class="cta confirm-go" id="confirm-out-ok" type="button">
+          <span>Sign out</span><i class="cta-arrow" aria-hidden="true">→</i>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="keys" id="limits" role="dialog" aria-modal="true" aria-labelledby="limits-title">
     <div class="keys-card limits-card">
       <h3 id="limits-title">Known limitations</h3>
@@ -767,6 +788,6 @@
   </section>
 </div>
 
-<script type="module" src="/app.js?v=20261231.2"></script>
+<script type="module" src="/app.js?v=20261231.3"></script>
 </body>
 </html>
