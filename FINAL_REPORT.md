@@ -281,6 +281,8 @@ spill at 320 px.
 
 # Fourth pass · Visual Architecture Correction (29–30 Dec 2026)
 
+**Build `2026.12.30.2`** · palette `76/76` · everything quoted below was run on this build, in this workspace.
+
 The owners rejected the third-pass build: *clustered, too many curved boxes, heavy*. This pass treated
 that as three separate faults with three root causes, fixed each at the cause, and left the identity
 (palettes, type, ticker, access-first flow) untouched.
