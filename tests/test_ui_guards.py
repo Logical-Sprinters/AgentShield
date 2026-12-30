@@ -358,3 +358,120 @@ def test_ticker_is_labelled_as_demo_replay(page):
     # no claim of live telemetry anywhere in the strip
     body = page.inner_text("#ticker").upper()
     assert "LIVE TELEMETRY" not in body and "REAL-TIME" not in body
+
+
+# ── the fourth/fifth-pass systems, guarded at the level they can break ─────────
+def test_policy_drawer_is_a_real_dialog(page):
+    """Header, subtitle, one close control, one scroller — asserted in the DOM, not by eye."""
+    page.click("#btn-rules")
+    page.wait_for_timeout(350)
+    panel = page.query_selector("#drawer-panel")
+    assert panel.get_attribute("role") == "dialog"
+    assert panel.get_attribute("aria-modal") == "true"
+    assert page.query_selector("#drawer-title").inner_text().strip().lower() == "policy rules"
+    assert page.query_selector("#drawer-sub").inner_text().strip()
+    close = page.query_selector("#drawer-close")
+    assert close and close.get_attribute("aria-label")
+    box = close.bounding_box()
+    assert box["width"] >= 30 and box["height"] >= 30, "the close control must be a real target"
+    # the header overlaps neither the close button nor the scrolling region
+    head = page.query_selector(".drawer-top").bounding_box()
+    assert head["y"] + head["height"] <= page.query_selector("#rules-body").bounding_box()["y"] + 1
+    assert box["x"] >= head["x"] + head["width"] * 0.5, "close button sits clear of the title"
+
+    layout = page.evaluate("""() => {
+        const body = document.querySelector('#rules-body');
+        const panel = document.querySelector('#drawer-panel').getBoundingClientRect();
+        return {overflowY: getComputedStyle(body).overflowY,
+                grows: body.scrollHeight > body.clientHeight,
+                fits: panel.bottom <= innerHeight + 0.5 && panel.top >= -0.5};
+    }""")
+    assert layout["overflowY"] in ("auto", "scroll")
+    assert layout["fits"], "the panel must not extend outside the viewport"
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+
+
+def test_drawer_traps_focus_and_gives_it_back(page):
+    page.click("#btn-rules")
+    page.wait_for_timeout(300)
+    assert page.evaluate("document.querySelector('#drawer').contains(document.activeElement)")
+    for _ in range(12):
+        page.keyboard.press("Tab")
+    assert page.evaluate("document.querySelector('#drawer').contains(document.activeElement)")
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(250)
+    assert page.evaluate("document.activeElement.id === 'btn-rules'")
+
+
+def test_drawer_stops_the_page_behind_it(page):
+    page.evaluate("window.scrollTo(0, 200)")
+    page.click("#btn-rules")
+    page.wait_for_timeout(300)
+    assert page.evaluate("document.body.classList.contains('has-modal')")
+    assert page.evaluate("document.querySelector('.app').inert === true")
+    y = page.evaluate("window.scrollY")
+    page.hover("#rules-body")
+    page.mouse.wheel(0, 900)
+    page.wait_for_timeout(300)
+    assert page.evaluate("window.scrollY") == y, "the page must not move under the drawer"
+    assert page.evaluate("document.querySelector('#rules-body').scrollTop") > 0
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+    assert page.evaluate("document.querySelector('.app').inert === false")
+
+
+def test_native_selects_are_painted_by_the_palette(page):
+    """The reported defect: white option lists inside the dark theme."""
+    styles = ROOT / "frontend" / "styles.css"
+    css = styles.read_text()
+    assert "color-scheme: dark" in css and "color-scheme: light" in css
+    for theme, scheme in (("ledger", "dark"), ("broadside", "light")):
+        page.evaluate(f"document.body.dataset.theme = '{theme}'")
+        page.wait_for_timeout(120)
+        assert page.evaluate("getComputedStyle(document.querySelector('#gf-tech')).colorScheme") == scheme
+        opt = page.evaluate("""() => {
+            const s = document.querySelector('#gf-tech');
+            const c = getComputedStyle(s.querySelector('option'));
+            return {bg: c.backgroundColor, fg: c.color};
+        }""")
+        assert opt["bg"] not in ("rgba(0, 0, 0, 0)", "transparent"), f"{theme}: option surface is unset"
+        assert opt["fg"] not in ("rgba(0, 0, 0, 0)", ""), f"{theme}: option ink is unset"
+    page.evaluate("document.body.dataset.theme = 'ledger'")
+
+
+def test_brand_lockup_is_single_and_undistorted(page, server):
+    state = page.evaluate("""() => {
+        const shown = [...document.querySelectorAll('.win-lockup')]
+            .filter((i) => getComputedStyle(i).display !== 'none');
+        const one = shown[0];
+        const r = one.getBoundingClientRect();
+        return {count: shown.length, src: one.getAttribute('src'),
+                natural: one.naturalWidth / one.naturalHeight, shown: r.width / r.height,
+                duplicates: [...document.querySelectorAll('.win-brand *')]
+                    .filter((e) => e.textContent.trim().toUpperCase() === 'AGENTSHIELD'
+                                && e.getBoundingClientRect().width > 0).length,
+                named: document.querySelector('.win-brand').getAttribute('aria-label')};
+    }""")
+    assert state["count"] == 1, "exactly one lockup variant should render"
+    assert state["src"].startswith("/assets/brand/agentshield-lockup-")
+    assert abs(state["shown"] - state["natural"]) / state["natural"] < 0.06, "aspect ratio must be kept"
+    assert state["duplicates"] == 0, "the wordmark must not appear twice"
+    assert state["named"] == "AgentShield", "the brand group must carry the accessible name once"
+    # the artwork is served, not referenced into the void
+    resp = page.request.get(server.rstrip("/") + state["src"])
+    assert resp.status == 200 and len(resp.body()) > 2000
+    # both palettes have a real file each
+    for theme, suffix in (("ledger", "dark"), ("broadside", "light")):
+        assert (ROOT / "frontend" / "brand" / f"agentshield-lockup-{suffix}.png").exists()
+
+
+def test_motion_never_hides_content_when_it_is_off(page):
+    page.emulate_media(reduced_motion="reduce")
+    page.reload(wait_until="networkidle")
+    page.wait_for_timeout(500)
+    assert not page.evaluate("document.documentElement.classList.contains('js-motion')")
+    dim = page.evaluate("""() => [...document.querySelectorAll('.lh-title, .access, .win-bar')]
+        .filter((el) => Number(getComputedStyle(el).opacity) < 0.99).length""")
+    assert dim == 0
+    page.emulate_media(reduced_motion="no-preference")

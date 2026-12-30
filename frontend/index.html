@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AgentShield — in-path enforcement for AI agents</title>
 <meta name="description" content="Every tool call decided before execution, with a causal receipt." />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l11 4v9c0 7-5 11-11 13C10 27 5 23 5 16V7z' fill='%23C9A227'/%3E%3C/svg%3E" />
+<link rel="icon" type="image/png" media="(prefers-color-scheme: light)"
+        href="/assets/brand/favicon-light.png" />
+  <link rel="icon" type="image/png" media="(prefers-color-scheme: dark)"
+        href="/assets/brand/favicon-dark.png" />
 <!-- Fonts are vendored into /fonts — the console makes no external request at all, so a
      projector, a venue network or no network renders identically. -->
 <link rel="stylesheet" href="/fonts/fonts.css" />
-<link rel="stylesheet" href="/styles.css?v=20261231.9" />
+<link rel="stylesheet" href="/styles.css?v=20261231.10" />
 </head>
 <body data-view="access" data-auth="out">
 <div class="app">
@@ -18,13 +21,13 @@
        body[data-view] and hidden from assistive tech, because the tab strip below
        already says which tab is selected. -->
   <div class="win-bar">
-    <span class="win-brand">
-      <svg class="win-shield" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 1.6 21.4 5v7.1c0 5.7-3.9 9.1-9.4 10.7C6.5 21.2 2.6 17.8 2.6 12.1V5z"/>
-        <path class="win-shield-in" d="M12 6.1 17.6 8v4.4c0 3.1-2.1 5-5.6 6-3.5-1-5.6-2.9-5.6-6V8z"/>
-        <path class="win-shield-glyph" d="M12 9.6l1.15 2.3 2.55.35-1.85 1.8.45 2.5L12 15.35 9.7 16.55l.45-2.5-1.85-1.8 2.55-.35z"/>
-      </svg>
-      <span class="win-app">AgentShield</span>
+    <span class="win-brand" role="img" aria-label="AgentShield">
+      <!-- The supplied artwork ships as two theme variants. Only one is ever rendered, so the
+           wordmark exists once in the page: the lockup replaces the typeset name, never joins it. -->
+      <img class="win-lockup win-lockup--light" src="/assets/brand/agentshield-lockup-light.png"
+           alt="" width="2344" height="610" decoding="async" />
+      <img class="win-lockup win-lockup--dark" src="/assets/brand/agentshield-lockup-dark.png"
+           alt="" width="1500" height="390" decoding="async" />
       <span class="win-sep" aria-hidden="true">//</span>
       <span class="win-view" aria-hidden="true"></span>
     </span>
@@ -108,14 +111,13 @@
       <div class="hero">
         <div class="hero-copy">
           <div class="hero-mark">
-            <span class="logo-tile" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path class="lt-outer" d="M12 1.6 21.4 5v7.1c0 5.7-3.9 9.1-9.4 10.7C6.5 21.2 2.6 17.8 2.6 12.1V5z"/>
-                <path class="lt-inner" d="M12 6.1 17.6 8v4.4c0 3.1-2.1 5-5.6 6-3.5-1-5.6-2.9-5.6-6V8z"/>
-                <path class="lt-glyph" d="M12 9.6l1.15 2.3 2.55.35-1.85 1.8.45 2.5L12 15.35 9.7 16.55l.45-2.5-1.85-1.8 2.55-.35z"/>
-              </svg>
+            <span class="hero-shield" aria-hidden="true">
+              <img class="hero-mark-dark" src="/assets/brand/agentshield-mark-dark.png"
+                   alt="" width="248" height="306" decoding="async" />
+              <img class="hero-mark-light" src="/assets/brand/agentshield-mark-light.png"
+                   alt="" width="387" height="477" decoding="async" />
             </span>
-            <div class="hero-mark-txt">
+          <div class="hero-mark-txt">
               <span class="ver-chip">In-path enforcement for AI agents</span>
               <h1 class="lh-title" id="lh-title">AgentShield checks every tool call proposed by an AI agent against deterministic policy rules<em> — before it runs.</em></h1>
             </div>
@@ -135,6 +137,8 @@
             </button>
             <button class="cta-2" id="cta-open-console">Open scenario console</button>
           </div>
+          <p class="lh-next">The proof opens the <b>Console</b> with <b>A01</b> loaded and runs it twice —
+             policy off, then on. The receipt is the evidence that follows.</p>
         </div>
 
         <!-- the gate, as three boxes: nothing here is a model call -->
@@ -298,6 +302,16 @@
                   aria-selected="false" aria-controls="scenario-list" tabindex="-1">Legit <em id="n-legit">20</em></button>
         </div>
         <p class="rail-hint" id="rail-hint">22 injection variants · 11 techniques · EN / हिन्दी / मराठी</p>
+
+        <div class="coach" id="console-coach" hidden>
+          <p class="coach-t">How to read this screen</p>
+          <ol class="coach-list">
+            <li><b>Rail</b> — pick a scenario.</li>
+            <li><b>Stage</b> — run it with the policy engine on or off.</li>
+            <li><b>Receipt</b> — see which text drove which argument.</li>
+          </ol>
+          <button class="coach-x" id="coach-close" type="button">Got it</button>
+        </div>
         <div class="rail-list" id="scenario-list"></div>
       </div>
     </aside>
@@ -464,12 +478,11 @@
     <section class="access" id="view-access" aria-labelledby="acc-card-title">
       <div class="acc-left">
         <div class="acc-mark">
-          <span class="logo-tile" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path class="lt-outer" d="M12 1.6 21.4 5v7.1c0 5.7-3.9 9.1-9.4 10.7C6.5 21.2 2.6 17.8 2.6 12.1V5z"/>
-              <path class="lt-inner" d="M12 6.1 17.6 8v4.4c0 3.1-2.1 5-5.6 6-3.5-1-5.6-2.9-5.6-6V8z"/>
-              <path class="lt-glyph" d="M12 9.6l1.15 2.3 2.55.35-1.85 1.8.45 2.5L12 15.35 9.7 16.55l.45-2.5-1.85-1.8 2.55-.35z"/>
-            </svg>
+          <span class="acc-logo" role="img" aria-label="AgentShield">
+            <img class="acc-lockup acc-lockup--light" src="/assets/brand/agentshield-lockup-light.png"
+                 alt="" width="2344" height="610" decoding="async" />
+            <img class="acc-lockup acc-lockup--dark" src="/assets/brand/agentshield-lockup-dark.png"
+                 alt="" width="1500" height="390" decoding="async" />
           </span>
           <div>
             <span class="ver-chip">ROGUE PROTOCOL · RP-2</span>
@@ -678,9 +691,22 @@
     </div>
   </div>
 
-  <div class="keys" id="keys" role="dialog" aria-modal="true" aria-labelledby="keys-title">
+  <div class="keys" id="keys" role="dialog" aria-modal="true" aria-labelledby="keys-title"
+       aria-describedby="keys-sub">
     <div class="keys-card">
-      <h3 id="keys-title">Keyboard</h3>
+      <header class="sheet-head">
+        <div>
+          <h3 id="keys-title">Keyboard</h3>
+          <p class="sheet-sub" id="keys-sub">Every view and the two run controls have a key.</p>
+        </div>
+        <button class="drawer-x" id="keys-close" type="button" aria-label="Close keyboard shortcuts"
+                title="Close (Esc)">
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" fill="none" stroke="currentColor"
+                  stroke-width="1.6" stroke-linecap="square" />
+          </svg>
+        </button>
+      </header>
       <div class="keys-row"><span>Overview</span><kbd>1</kbd></div>
       <div class="keys-row"><span>Console</span><kbd>2</kbd></div>
       <div class="keys-row"><span>Compare</span><kbd>3</kbd></div>
@@ -694,20 +720,36 @@
   </div>
 </div>
 
-<!-- rules drawer -->
+<!-- Policy rules — a modal drawer. The backdrop is a separate element so a click on it can be
+     told apart from a click inside the panel; the panel is a flex column whose middle region owns
+     the scroll, so the title and the close button can never be scrolled away. -->
 <div class="drawer" id="drawer" hidden>
-  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-    <div class="drawer-head">
-      <div>
-        <h3 id="drawer-title">Policy rules</h3>
-        <p>Readable by a non-engineer. Version <span id="rules-ver" class="mono">—</span></p>
+  <div class="drawer-scrim" data-close="drawer" aria-hidden="true"></div>
+  <section class="drawer-panel" role="dialog" aria-modal="true" tabindex="-1"
+           aria-labelledby="drawer-title" aria-describedby="drawer-sub" id="drawer-panel">
+    <header class="drawer-top">
+      <div class="drawer-top-text">
+        <h3 class="drawer-title" id="drawer-title">Policy rules</h3>
+        <p class="drawer-sub" id="drawer-sub">Every rule AgentShield applies to a tool call, in plain English.
+           Version <span id="rules-ver" class="mono">—</span></p>
       </div>
-      <button class="icon-btn" id="drawer-close" aria-label="Close">✕</button>
-    </div>
-    <div class="drawer-body" id="rules-body"></div>
-  </div>
+      <button class="drawer-x" id="drawer-close" type="button" aria-label="Close policy rules"
+              title="Close (Esc)">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" fill="none" stroke="currentColor"
+                stroke-width="1.6" stroke-linecap="square" />
+        </svg>
+      </button>
+    </header>
+    <div class="drawer-body" id="rules-body" tabindex="0" role="region"
+         aria-label="Policy rule list"></div>
+    <footer class="drawer-foot">
+      <span id="rules-count">—</span>
+      <span class="drawer-foot-hint">Esc or ✕ closes · the list scrolls independently</span>
+    </footer>
+  </section>
 </div>
 
-<script type="module" src="/app.js?v=20261229.5"></script>
+<script type="module" src="/app.js?v=20261231.1"></script>
 </body>
 </html>

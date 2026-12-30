@@ -43,6 +43,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 :root, body[data-theme="ledger"] {          /* ARCADE */
+  color-scheme: dark;   /* native widgets — the <option> popup above all — paint dark */
   --bg:        #14181F;
   --bg-2:      #191E27;
   --surface:   #1E2530;
@@ -95,6 +96,7 @@
 }
 
 body[data-theme="broadside"] {               /* PAPER */
+  color-scheme: light;
   --bg:        #F1E9D6;
   --bg-2:      #EADFC6;
   --surface:   #FFFDF5;
@@ -368,6 +370,18 @@ body[data-view="gallery"] .gallery { display: flex; }
   display: flex; align-items: center; justify-content: space-between;
   transition: .16s var(--ease);
 }
+/* the label changes to "Running…" while a run is in flight; the button must not change size.
+   The console button is pinned; the Compare button keeps its own width but may not be clipped
+   (it was `width: 140px`, so a wider label used to spill over the control beside it). */
+#btn-run { min-width: 154px; }
+.run-btn .run-txt { min-width: 11ch; }
+.cmp-run { width: auto; flex: 0 0 auto; min-width: 208px; }
+/* "Skip animation" appears mid-run; reserving its box keeps the two buttons from stepping
+   sideways the moment a run starts (the attribute still hides it from assistive tech) */
+/* `!important` because line 2226 sets `[hidden] { display: none !important }` globally; this
+   single element needs its box reserved rather than removed, so it opts out by name. */
+.cmp-actions #btn-skip[hidden] { display: inline-flex !important; visibility: hidden; }
+.run-btn.is-running, .cmp-run.is-running { cursor: progress; }
 .run-btn:hover { background: var(--accent-hi); }
 .run-btn:active { transform: translateY(1px); }
 .run-btn[disabled] { opacity: .4; cursor: not-allowed; }
@@ -827,28 +841,77 @@ mark.t[data-trust="USER"]      { background: var(--accent-soft); border-color: v
 
 /* ─────────────────────────────── drawer ─────────────────────────────── */
 
-.drawer {
-  position: fixed; inset: 0; z-index: 60; background: rgba(21,23,27,.35);
-  display: flex; justify-content: flex-end;
-}
+/* The rules drawer. Three regions, one scroller: the head and the foot are flex:none, the
+   body is the only element allowed to overflow, and it needs min-height:0 to do it — without
+   that ceiling a flex child grows to its content and the panel is pushed past the viewport,
+   which is exactly what this used to do. z-index 400 sits above the sticky chrome (72). */
+.drawer { position: fixed; inset: 0; z-index: 400; display: flex; justify-content: flex-end; }
 .drawer[hidden] { display: none; }
+.drawer-scrim {
+  position: absolute; inset: 0;
+  background: color-mix(in srgb, var(--code-bg) 68%, transparent);
+}
 .drawer-panel {
-  width: min(600px, 96vw); height: 100%; background: var(--surface);
-  border-left: 1px solid var(--rule); display: flex; flex-direction: column;
-  animation: slidein .24s var(--ease);
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column;
+  width: min(560px, 100vw);
+  height: 100dvh; max-height: 100dvh; min-height: 0;
+  background: var(--surface); border-left: 1px solid var(--rule-strong);
+  animation: drawerIn .22s var(--ease) both;
 }
-.drawer-head {
-  padding: 22px var(--gut) 18px; border-bottom: 1px solid var(--rule);
-  display: flex; justify-content: space-between; align-items: flex-start;
+.drawer-panel:focus { outline: none; }
+@keyframes drawerIn {
+  from { transform: translateX(16px); opacity: .55; }
+  to   { transform: none; opacity: 1; }
 }
-.drawer-head h3 { margin: 0; font-size: 19px; font-weight: 620; letter-spacing: -.02em; }
-.drawer-head p { margin: 5px 0 0; font-size: 11.5px; color: var(--faint); }
-.icon-btn {
-  background: none; border: 0; color: var(--faint); font-size: 15px; cursor: pointer;
-  padding: 2px 4px; line-height: 1;
+.drawer-top {
+  flex: none;
+  display: flex; align-items: flex-start; gap: 16px; justify-content: space-between;
+  padding: 20px 20px 16px; border-bottom: 1px solid var(--rule-strong);
+  background: var(--surface); color: var(--ink);
 }
-.icon-btn:hover { color: var(--ink); }
-.drawer-body { flex: 1; overflow-y: auto; padding: 20px var(--gut) 48px; }
+.drawer-top-text { min-width: 0; }
+.drawer-title {
+  margin: 0; font-family: var(--serif); font-size: 27px; font-weight: 400;
+  line-height: 1.06; letter-spacing: -.01em; color: var(--ink);
+}
+.drawer-sub {
+  margin: 7px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted);
+  max-width: 46ch; font-family: var(--sans); text-transform: none; letter-spacing: 0;
+}
+.drawer-x {
+  flex: none; width: 34px; height: 34px; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--ink-2);
+  border: 1px solid var(--rule-strong); border-radius: 3px; cursor: pointer;
+  transition: background .14s var(--ease), color .14s var(--ease), border-color .14s var(--ease);
+}
+.drawer-x svg { width: 13px; height: 13px; display: block; }
+.drawer-x:hover { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.drawer-x:active { transform: translateY(1px); }
+.drawer-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.drawer-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; scrollbar-gutter: stable;
+  padding: 4px 20px 26px;
+}
+.drawer-body:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.drawer-foot {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 20px; border-top: 1px solid var(--rule-strong); background: var(--surface);
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--muted);
+}
+.drawer-foot-hint {
+  text-transform: none; letter-spacing: 0; font-family: var(--sans); font-size: 11px;
+}
+@media (max-width: 560px) {
+  .drawer-panel { width: 100vw; border-left: 0; }
+  .drawer-top { padding: 16px 16px 14px; }
+  .drawer-title { font-size: 23px; }
+  .drawer-body { padding: 2px 16px 22px; }
+  .drawer-foot { padding: 10px 16px; }
+  .drawer-foot-hint { display: none; }
+}
 
 .rule-card { border-top: 1px solid var(--rule); padding: 16px 0; }
 .rule-card:first-child { border-top: 0; padding-top: 0; }
@@ -954,7 +1017,7 @@ body[data-view="overview"] .landing { display: flex; }
   margin: 0 0 30px; font-size: 15.5px; line-height: 1.68; color: var(--ink-2);
   max-width: 54ch;
 }
-.lh-actions { display: flex; align-items: center; gap: 22px; margin-bottom: 38px; flex-wrap: wrap; }
+.lh-actions { display: flex; align-items: center; gap: 22px; margin-bottom: 16px; flex-wrap: wrap; }
 
 .cta {
   font: inherit; font-size: 14px; font-weight: 560; letter-spacing: -.005em;
@@ -1110,7 +1173,7 @@ body[data-view="overview"] .landing { display: flex; }
   padding-bottom: .1em;
 }
 .lh-sub { font-size: 15px; line-height: 1.66; max-width: 52ch; margin-bottom: 30px; color: var(--ink-2); }
-.lh-actions { gap: 14px; margin-bottom: 34px; }
+.lh-actions { gap: 14px; margin-bottom: 14px; }
 
 /* ── buttons, as objects ── */
 .cta {
@@ -1548,14 +1611,22 @@ body[data-view="gallery"] .gallery { grid-column: 1; }
 
 /* ── shortcuts sheet ── */
 .keys {
-  position: fixed; inset: 0; z-index: 90; display: none;
-  background: rgba(10,12,15,.62); backdrop-filter: blur(3px);
+  position: fixed; inset: 0; z-index: 400; display: none;
+  background: color-mix(in srgb, var(--code-bg) 68%, transparent);
+  overflow-y: auto; overscroll-behavior: contain; padding: 24px 16px;
 }
 .keys.is-open { display: grid; place-items: center; }
+.keys[hidden] { display: none; }
 .keys-card {
-  width: min(520px, 92vw); background: var(--surface); border: 1px solid var(--rule-strong);
-  border-radius: 4px; box-shadow: none; padding: 26px 28px 22px;
+  width: min(520px, 92vw); max-height: calc(100dvh - 48px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--rule-strong);
+  border-radius: 4px; box-shadow: none; padding: 22px 24px 20px;
+  animation: sheetIn .18s var(--ease) both;
 }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.sheet-head h3 { margin: 0; }
+.sheet-sub { margin: 6px 0 0; font-size: 12px; color: var(--muted); max-width: 38ch; line-height: 1.5; }
 .keys-card h3 { margin: 0 0 16px; font-family: var(--serif); font-weight: 400; font-size: 26px; }
 .keys-row { display: flex; justify-content: space-between; gap: 20px; padding: 7px 0;
   border-bottom: 1px dotted var(--rule-strong); font-size: 12.5px; color: var(--ink-2); }
@@ -1743,12 +1814,7 @@ body {
 
 /* ── 2 · window chrome ──────────────────────────────────────────────────── */
 
-.win-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
-  padding: 7px 12px;
-  background: var(--title); color: var(--title-ink);
-  border-bottom: 1px solid var(--rule);
-}
+.win-bar { padding: 0 16px; }
 .win-title {
   font-family: var(--display); font-size: 16px; line-height: 1;
   letter-spacing: -.01em; text-transform: none;
@@ -1758,7 +1824,7 @@ body {
 
 /* existing heads become title bars — no markup change, so no risk to app.js */
 .rail-head, .stage-head, .insp-head, .audit-head,
-.cmp-top, .gal-top, .drawer-head, .cmp-head {
+.cmp-top, .gal-top, .cmp-head {
   background: var(--title); color: var(--title-ink);
   border-bottom: 1px solid var(--rule);
   padding: 8px 12px;
@@ -1939,7 +2005,7 @@ body {
 
 /* window buttons must not sit on top of content */
 .rail-head, .stage-head, .insp-head, .audit-head,
-.cmp-top, .gal-top, .drawer-head, .cmp-head { padding-right: 66px; }
+.cmp-top, .gal-top, .cmp-head { padding-right: 66px; }
 .rail-head > *, .stage-head > *, .insp-head > *, .audit-head > *,
 .cmp-top > *, .gal-top > *, .drawer-head > *, .cmp-head > * { padding-right: 0; }
 
@@ -2165,13 +2231,16 @@ a { color: var(--info); }
 body { background: var(--bg); }
 .app { min-height: 100vh; display: flex; flex-direction: column; }
 
-/* ── window bar: names the view you are on ───────────────────────────────── */
+/* ── brand band: the supplied lockup, one theme variant at a time ──────────
+   It is NOT teal: the wordmark's second half is teal by design, and a teal band behind it
+   would erase it. The identity is carried by a 3 px teal edge and by the logo itself. */
 .win-bar {
   position: sticky; top: 0; z-index: 72;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   height: var(--brand-h); min-height: var(--brand-h);
-  background: var(--title); color: var(--title-ink);
-  border-bottom: 1px solid var(--rule);
+  background: var(--bg); color: var(--ink);
+  border-top: 3px solid var(--title);
+  border-bottom: 1px solid var(--rule-strong);
 }
 .win-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .win-shield { width: 19px; height: 19px; flex: none; fill: currentColor; }
@@ -2984,7 +3053,8 @@ body[data-view="access"] .access { display: grid; }
 /* ══ ACCESS ═══════════════════════════════════════════════════════════════ */
 .access { grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 32px; align-items: start; }
 .acc-left { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.acc-mark { display: flex; align-items: flex-start; gap: 18px; }
+/* identity first, then the promise: the lockup sits on its own line above the kicker */
+.acc-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .acc-mark > div { display: flex; flex-direction: column; gap: 10px; }
 .acc-h1 {
   margin: 0; font-family: var(--display); font-size: clamp(20px, 2.2vw, 28px);
@@ -3757,11 +3827,19 @@ body[data-theme="ledger"] .gf-btn:focus-visible { outline-color: var(--title); }
 .gf-sel > span { font-size: 12px; color: var(--muted); }
 .gf-sel select {
   appearance: none; font-family: var(--mono); font-size: 11.5px;
-  background: var(--surface); color: var(--ink);
-  border: 1px solid var(--rule); border-radius: 4px;
-  padding: 7px 26px 7px 10px; cursor: pointer;
-  background-image: none;
+  background-color: var(--surface); color: var(--ink);
+  border: 1px solid var(--rule-strong); border-radius: 3px;
+  padding: 7px 28px 7px 10px; cursor: pointer;
+  /* the chevron rides on currentColor-adjacent grey, so it reads in both themes from one rule */
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='square'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center; background-size: 9px 6px;
+  color-scheme: inherit;
+  transition: border-color .14s var(--ease), background-color .14s var(--ease);
 }
+.gf-sel select:hover { border-color: var(--ink-2); background-color: var(--surface-2); }
+.gf-sel select option { background-color: var(--surface); color: var(--ink); }
+.gf-sel select option:checked { background-color: var(--surface-2); color: var(--ink); }
+.gf-sel select:disabled { color: var(--faint); border-color: var(--rule); cursor: not-allowed; }
 .gf-sel select:focus-visible { outline: 3px solid var(--info); outline-offset: 1px; }
 body[data-theme="ledger"] .gf-sel select:focus-visible { outline-color: var(--title); }
 
@@ -3989,10 +4067,10 @@ body[data-theme="ledger"] .keys { background: rgba(6,8,11,.72) !important; }
    ══════════════════════════════════════════════════════════════════════════ */
 
 html, body {
-  height: auto !important;
+  height: auto;
   min-height: 100%;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
+  overflow-x: hidden;
+  overflow-y: auto;
   overscroll-behavior-y: none;
 }
 body { -webkit-overflow-scrolling: touch; }
@@ -4019,10 +4097,11 @@ body { -webkit-overflow-scrolling: touch; }
 .rail, .inspector, .cmp-col, .gal-panel, .handshake, .acc-card { align-self: start; }
 
 /* panels that used to clip now grow */
-.trace-wrap, .insp-body, .cmp-body, .gal-grid, .rail-list, .audit, .drawer-body {
+.trace-wrap, .insp-body, .cmp-body, .gal-grid, .rail-list, .audit {
   max-height: none !important;
   overflow: visible !important;
 }
+/* the drawer body is the one region that must scroll, so it is excluded above */
 .rail-list { padding-bottom: 6px; }
 
 /* the rail is long; it keeps its own scroll only where the viewport is short */
@@ -4474,11 +4553,15 @@ body[data-view="gallery"] .gallery, body[data-view="gallery"] .gal-panel { width
    every width we test), so nothing needs clipping here.
    ══════════════════════════════════════════════════════════════════════════ */
 
+/* The document is the scroll container — except while a dialog owns the screen. These
+   declarations carried `!important` so they could out-shout earlier ones, and they also
+   out-shouted the modal lock: a wheel over the rules drawer scrolled the page underneath.
+   Source order does the same job now, so `body.has-modal` (later in this file) can win. */
 html, body {
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow: visible !important;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
   overflow-x: clip;          /* no sideways page on a stray wide child; still no scroll trap */
   overscroll-behavior-y: auto;
 }
@@ -4906,8 +4989,7 @@ body[data-auth="out"] .win-view { display: none; }
 /* the access screen: two columns that actually breathe */
 .access { align-content: start; gap: 40px 48px; padding: 8px 0 32px; }
 .acc-left { display: flex; flex-direction: column; gap: 20px; max-width: 620px; }
-.acc-mark { display: flex; align-items: flex-start; gap: 16px; }
-.acc-mark > div { display: flex; flex-direction: column; gap: 10px; }
+.acc-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .acc-h1 { margin: 0; max-width: 22ch; }
 .acc-lede { margin: 0; font-size: 15px; line-height: 1.62; color: var(--ink-2); max-width: 60ch; }
 .acc-stages { margin: 4px 0 0; }
@@ -5257,8 +5339,9 @@ body[data-auth="out"] .ticker { display: none !important; }
    brand (identity) · nav + actions (navigation) · environment (status) · ticker (activity)
    ══════════════════════════════════════════════════════════════════════════ */
 
-/* 1 · brand strip: thin, quiet, never competes */
-.win-bar { height: 38px; min-height: 38px; }
+/* 1 · brand strip: thin, quiet, never competes — the height comes from --brand-h, which the
+   brand section sets, because the lockup's own proportions decide how tall this band must be */
+.win-bar { height: var(--brand-h); min-height: var(--brand-h); }
 .win-app { font-family: var(--display); font-weight: 700; letter-spacing: -.01em; }
 .win-brand { gap: 8px; }
 
@@ -5653,3 +5736,143 @@ body .stage-head .task-tag, #stage-kicker { color: var(--muted) !important; }
 /* the audit panel head is a teal band like the others: its action takes the band ink */
 .audit-head, .audit-head * { color: var(--title-ink) !important; }
 .audit-head .ghost-btn { border-color: currentColor !important; background: transparent !important; opacity: .95; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   75 · BRAND — the supplied lockup, one variant per theme, never twice
+   The artwork ships as a light-background and a dark-background file. Exactly one <img>
+   is rendered at a time (the other is display:none), so the wordmark exists once in the
+   page and assistive tech reads it once. Nothing is recoloured, cropped or stretched: the
+   width/height attributes carry the intrinsic ratio of each file and `height` alone is set.
+   ══════════════════════════════════════════════════════════════════════════════════════ */
+
+:root { --brand-h: 42px; }
+
+.win-lockup { display: block; height: 28px; width: auto; flex: none; }
+.win-lockup--light { display: none; }
+body[data-theme="broadside"] .win-lockup--light { display: block; }
+body[data-theme="broadside"] .win-lockup--dark { display: none; }
+.win-brand { gap: 10px; min-width: 0; }
+.win-sep { color: var(--muted); }
+.win-view { color: var(--ink-2); }
+
+/* the dots are the last echo of the window chrome: muted, not decorative colour */
+.win-dots i { background: var(--faint); opacity: .55; }
+
+/* Access screen: the same lockup, larger, in place of the drawn shield */
+.acc-logo { display: block; }
+.acc-lockup { display: block; height: 46px; width: auto; flex: none; }
+.acc-lockup--light { display: none; }
+body[data-theme="broadside"] .acc-lockup--light { display: block; }
+body[data-theme="broadside"] .acc-lockup--dark { display: none; }
+
+@media (max-width: 720px) {
+  :root { --brand-h: 44px; }
+  /* compact contexts show the symbol alone, cropped at the artwork's own gutter — the
+     wordmark is carried by the nav row and the page title, so repeating it here is noise */
+  .win-lockup { height: 22px; }
+  .win-lockup--light, .win-lockup--dark { display: none !important; }
+  .win-brand::before {
+    content: ""; width: 22px; height: 22px; flex: none;
+    background-repeat: no-repeat; background-position: center; background-size: contain;
+    background-image: url("/assets/brand/agentshield-mark-dark.png");
+  }
+  body[data-theme="broadside"] .win-brand::before {
+    background-image: url("/assets/brand/agentshield-mark-light.png");
+  }
+  .acc-lockup { height: 32px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   76 · FIRST RUN — one orientation note, dismissed once, remembered for the session
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.coach {
+  margin: 4px var(--gut) 10px; padding: 12px 14px 12px 16px;
+  background: var(--surface-2); border-left: 2px solid var(--title);
+  animation: coachIn .24s var(--ease) both;
+}
+@keyframes coachIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.coach-t {
+  margin: 0 0 7px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-2);
+}
+.coach-list { margin: 0; padding-left: 16px; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+.coach-list b { color: var(--ink-2); font-weight: 600; }
+.coach-x {
+  margin-top: 10px; font: inherit; font-size: 11px; letter-spacing: .04em;
+  padding: 4px 10px; cursor: pointer; border-radius: 3px;
+  color: var(--ink); background: transparent; border: 1px solid var(--rule-strong);
+  transition: background .14s var(--ease), color .14s var(--ease);
+}
+.coach-x:hover { background: var(--ink); color: var(--surface); }
+.coach-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   77 · MOTION — entrance, reveal, response. Short, transform/opacity only.
+   Everything here is additive: with `.js-motion` absent (no JS, no IntersectionObserver)
+   every element is already visible in its final state.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes viewRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* staggered entrance for the landing views: the JS sets --d per section. The console keeps the
+   existing per-panel walk-in, because its panels are instruments, not prose. */
+.stagger-in > * { animation: viewRise .32s var(--ease) both; animation-delay: calc(var(--d, 0) * 55ms); }
+
+/* scroll reveal — only armed by JS, so a broken script can never hide content */
+.js-motion [data-reveal] {
+  opacity: 0; transform: translateY(10px);
+  transition: opacity .42s var(--ease), transform .42s var(--ease);
+}
+.js-motion [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* hover: state changes that read as "this responds", never lift-everything */
+.view-btn, .icon-act, .ghost-btn, .seg-btn, .gf-btn, .copy-btn, .scn, .gal-card,
+.pc-stage, .step, .metric, .stat, .rail-list .scn {
+  transition: background-color .14s var(--ease), border-color .14s var(--ease),
+              color .14s var(--ease), transform .14s var(--ease), opacity .14s var(--ease);
+}
+.icon-act:hover, .ghost-btn:hover { transform: translateY(-1px); }
+.icon-act:active, .ghost-btn:active, .cta:active, .gf-btn:active { transform: translateY(1px); }
+.pc-stage:hover { background: var(--surface-2); }
+.pc-stage.is-action:hover { background: var(--action); }
+.pc-stage.is-title:hover { background: var(--title); }
+.scn:hover { box-shadow: inset 2px 0 0 var(--title); }
+.gal-card:hover .gal-id { color: var(--ink); }
+.copy-btn.is-done, .copy-btn:active { transform: none; }
+
+/* the pressed / disabled vocabulary, stated once for every button in the app. Focus rings
+   are NOT restated here: the app already has one global `:focus-visible` rule (contrast-
+   checked by audit_ui) and a second ring competing with it would be a second vocabulary. */
+button:disabled, .is-disabled { cursor: not-allowed; opacity: .55; }
+button:disabled:hover { transform: none; }
+
+/* reduced motion: no entrance, no reveal, no hover travel. State colours still change. */
+@media (prefers-reduced-motion: reduce) {
+  .view-in > *, .stagger-in > * { animation: none !important; }
+  .js-motion [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .icon-act:hover, .ghost-btn:hover, .pc-stage:hover, .scn:hover { transform: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   78 · MODAL BOOKKEEPING — the page stops behind a dialog without shifting
+   ══════════════════════════════════════════════════════════════════════════ */
+
+body.has-modal { overflow: hidden; padding-right: var(--sbw, 0px); }
+
+/* ── the line under the hero's actions tells a first-time reader what the button does ── */
+.lh-next {
+  margin: 0; max-width: 56ch;
+  font-size: 12.5px; line-height: 1.6; color: var(--muted);
+  border-left: 2px solid var(--rule-strong); padding-left: 12px;
+}
+.lh-next b { color: var(--ink-2); font-weight: 600; }
+
+/* the hero opens with the same mark as the header — one identity, three sizes */
+.hero-shield { display: block; width: 54px; flex: none; }
+.hero-shield img { display: block; width: 100%; height: auto; }
+/* specificity matters here: the rule above sets display on every img inside the slot, so the
+   theme switch has to match at least that weight or both variants paint at once */
+.hero-shield img.hero-mark-light { display: none; }
+body[data-theme="broadside"] .hero-shield img.hero-mark-dark { display: none; }
+body[data-theme="broadside"] .hero-shield img.hero-mark-light { display: block; }
+@media (max-width: 620px) { .hero-shield { width: 42px; } }

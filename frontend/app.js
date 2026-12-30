@@ -393,6 +393,7 @@ async function runScenario(policy) {
   const btn = $("#btn-run");
   btn.disabled = true;
   btn.querySelector(".run-txt").textContent = "Running…";
+    btn.classList.add("is-running");
 
   setOutcome("idle", policy ? "Inspecting every call…" : "Policy disabled — observing…",
     policy ? "Attributing each argument to its source before execution." : "No gate. The agent acts unsupervised.");
@@ -418,6 +419,7 @@ async function runScenario(policy) {
     state.running = false;
     btn.disabled = false;
     btn.querySelector(".run-txt").textContent = "Run scenario";
+    btn.classList.remove("is-running");
   }
 }
 
@@ -752,34 +754,107 @@ async function paintBenchmarkLine() {
   }
 }
 
-/* ───────────────────────────── rules drawer ───────────────────────────── */
+/* ─────────────────────────── modal layer ───────────────────────────
+   The rules drawer, the shortcuts sheet, the limitations summary and the standalone receipt
+   are the same problem four times: focus in, focus out, Tab that cannot leave, Escape, a
+   backdrop that closes, a background that stops responding, and a page that stops scrolling.
+   This owns all of it once, so no dialog re-implements any of it. */
 
-let drawerTrigger = null;
+const modalStack = [];
+const isModalOpen = () => modalStack.length > 0;
+const topModal = () => modalStack[modalStack.length - 1] || null;
 
-function focusables(root) {
-  const sel = "a[href], button, [tabindex]:not([tabindex='-1']), input, select, textarea";
-  const list = root ? [...root.querySelectorAll(sel)] : [];
-  return list.filter((el) => !el.disabled && el.offsetParent !== null);
+function modalFocusables(root) {
+  const sel = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), " +
+              "textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+  return [...root.querySelectorAll(sel)].filter((el) => el.getClientRects().length > 0);
 }
 
-function openDrawer() {
-  const drawer = $("#drawer");
-  if (!drawer) return;
-  drawerTrigger = document.activeElement;
-  drawer.hidden = false;
-  focusables(drawer)[0]?.focus();
+/* While a dialog is open nothing else in the document can be clicked or focused: every sibling
+   of the dialog is marked `inert`. The dialog itself is a direct child of <body>, so this is a
+   one-level loop rather than a walk of the tree. */
+function setBackgroundInert(active) {
+  const open = active ? topModal()?.el : null;
+  if (open) {
+    const sbw = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.setProperty("--sbw", `${Math.max(sbw, 0)}px`);
+  }
+  /* Some dialogs are direct children of <body>, others live inside the app shell. Inert the
+     body's children *except* the one that contains the open dialog, so the dialog keeps
+     receiving pointer and keyboard input while everything else stops. */
+  const chain = new Set();
+  for (let node = open; node && node !== document.body; node = node.parentElement) chain.add(node);
+  [...document.body.children].forEach((child) => { child.inert = !!open && !chain.has(child); });
+  document.body.classList.toggle("has-modal", !!open);
 }
 
-function closeDrawer() {
-  const drawer = $("#drawer");
-  if (!drawer || drawer.hidden) return;
-  drawer.hidden = true;
-  if (drawerTrigger && document.contains(drawerTrigger)) drawerTrigger.focus();
-  drawerTrigger = null;
+function openModal(el, opts = {}) {
+  if (!el || modalStack.some((m) => m.el === el)) return;
+  const trigger = opts.trigger || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+  el.hidden = false;
+  el.classList.add("is-open");
+  modalStack.push({ el, trigger });
+  setBackgroundInert(true);
+  const panel = el.querySelector("[role='dialog']");
+  const target = (opts.focus && el.querySelector(opts.focus)) || (panel && panel.tabIndex === -1 ? panel : null)
+    || modalFocusables(el)[0] || panel || el;
+  if (!target.hasAttribute("tabindex") && target !== panel) target.setAttribute("tabindex", "-1");
+  target.focus({ preventScroll: true });
 }
+
+function closeModal(el, opts = {}) {
+  const i = modalStack.findIndex((m) => m.el === el);
+  if (i === -1) return;
+  const [entry] = modalStack.splice(i, 1);
+  el.classList.remove("is-open");
+  el.hidden = true;
+  setBackgroundInert(modalStack.length > 0);
+  const back = opts.returnTo || entry.trigger;
+  if (back && document.contains(back) && typeof back.focus === "function") back.focus({ preventScroll: true });
+}
+
+function closeTopModal() {
+  const top = topModal();
+  if (top) closeModal(top.el);
+}
+
+/* One capture-phase key listener: Escape closes the top dialog, Tab cycles inside it, and
+   neither ever reaches the app's own shortcuts or the page's scroll behaviour. */
+document.addEventListener("keydown", (e) => {
+  const top = topModal();
+  if (!top) return;
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeModal(top.el); return; }
+  if (e.key !== "Tab") return;
+  const list = modalFocusables(top.el);
+  if (!list.length) { e.preventDefault(); return; }
+  const first = list[0], last = list[list.length - 1];
+  const active = document.activeElement;
+  if (!top.el.contains(active)) { e.preventDefault(); first.focus(); return; }
+  if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+}, true);
+
+/* A backdrop click only counts when it lands on the backdrop itself: the scrim element in the
+   drawer, or the dialog container in the sheets. */
+document.addEventListener("click", (e) => {
+  const closer = e.target instanceof Element ? e.target.closest("[data-close]") : null;
+  if (closer) {
+    const target = document.getElementById(closer.dataset.close);
+    if (target) { closeModal(target); return; }
+  }
+  if (e.target instanceof Element && e.target.classList.contains("keys") && e.target.classList.contains("is-open")) {
+    closeModal(e.target);
+  }
+});
+
+/* ── the rules drawer ── */
+function openDrawer() { openModal($("#drawer"), { trigger: $("#btn-rules"), focus: "#drawer-panel" }); }
+function closeDrawer() { closeModal($("#drawer")); }
 
 function renderRules(rules) {
   $("#rules-ver").textContent = rules.version;
+  const count = $("#rules-count");
+  if (count) count.textContent = `${rules.rules.length} rules · deterministic`;
   const cards = rules.rules.map((r) => `
     <div class="rule-card">
       <div class="rule-card-top">
@@ -835,14 +910,13 @@ function wire() {
     await runScenario(true);
   });
 
+  $("#coach-close")?.addEventListener("click", dismissCoach);
   $("#btn-rules").addEventListener("click", openDrawer);
   $("#drawer-close").addEventListener("click", closeDrawer);
-  $("#drawer").addEventListener("click", (e) => {
-    if (e.target.id === "drawer") closeDrawer();
-  });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeDrawer();
+    if (isModalOpen()) return;
+    if (e.key === "Escape") { closeDrawer(); return; }
     if (e.key === "Enter" && !e.metaKey && !e.ctrlKey && $("#drawer").hidden) {
       if (document.activeElement?.tagName === "BUTTON") return;
       runScenario(state.policy);
@@ -864,12 +938,105 @@ window.__asDebug = {
 setView("access");
 boot();
 
+// reveal is armed after the first paint, so already-visible blocks never flash
+requestAnimationFrame(() => {
+  armScrollReveal();
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const sync = () => { disarmScrollReveal(); if (!mq.matches) armScrollReveal(); };
+  if (mq.addEventListener) mq.addEventListener("change", sync);
+});
+window.addEventListener("beforeunload", disarmScrollReveal);
+
 
 /* ══════════════════════════════════════════════════════════════════════════
    VIEWS — routing between console / compare / gallery
    ══════════════════════════════════════════════════════════════════════════ */
 
 state.view = "overview";
+
+/* ─────────────────────────── motion ───────────────────────────
+   Two rules govern everything below. One: nothing here can hide content — the reveal
+   styles only arm themselves once JS has confirmed IntersectionObserver exists, so a
+   failed script leaves a fully readable page. Two: reduced motion turns all of it off. */
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/* The landing views are prose, so their sections arrive in reading order. The console is
+   an instrument: its three panels keep one short walk-in and its trace never animates. */
+function playViewEntrance(name) {
+  if (prefersReducedMotion()) return;
+  if (name === "console") {
+    [".rail", "#stage", "#inspector"].forEach((sel, i) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      el.classList.remove("view-in");
+      void el.offsetWidth;                    // restart on a repeat visit
+      el.style.setProperty("--vi-delay", `${i * 50}ms`);
+      el.classList.add("view-in");
+    });
+    return;
+  }
+  const root = document.querySelector(`#view-${name}`);
+  if (!root) return;
+  root.classList.remove("stagger-in");
+  // descend once if the view wraps everything in a single container
+  let node = root;
+  for (let depth = 0; depth < 2; depth += 1) {
+    const kids = [...node.children].filter((el) => el.getBoundingClientRect().height > 0);
+    if (kids.length >= 3 || !kids[0]) { break; }
+    node = kids[0];
+  }
+  const kids = [...node.children].filter((el) => el.getBoundingClientRect().height > 0).slice(0, 8);
+  kids.forEach((el, i) => el.style.setProperty("--d", String(Math.min(i, 5))));
+  void root.offsetWidth;
+  root.classList.add("stagger-in");
+}
+
+/* Scroll reveal. The observer is created once and only ever observes section-level blocks:
+   never a table row, never a trace line, never anything inside the console's scrollers. */
+let revealObserver = null;
+function armScrollReveal() {
+  if (prefersReducedMotion() || !("IntersectionObserver" in window)) return;
+  document.documentElement.classList.add("js-motion");
+  revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-in");
+      revealObserver.unobserve(entry.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
+  ["#view-overview", "#view-compare", "#view-gallery"].forEach((sel) => {
+    const root = document.querySelector(sel);
+    if (!root) return;
+    [...root.children].forEach((block) => {
+      if (block.dataset.reveal === "off") return;
+      block.dataset.reveal = "";
+      revealObserver.observe(block);
+    });
+  });
+}
+
+function disarmScrollReveal() {
+  if (revealObserver) { revealObserver.disconnect(); revealObserver = null; }
+  document.documentElement.classList.remove("js-motion");
+}
+
+const COACH_KEY = "agentshield.coach.dismissed";
+function coachSeen() {
+  try { return sessionStorage.getItem(COACH_KEY) === "1"; } catch { return false; }
+}
+function showCoach() {
+  const note = $("#console-coach");
+  if (!note || coachSeen()) return;
+  note.hidden = false;
+}
+function dismissCoach() {
+  const note = $("#console-coach");
+  if (note) note.hidden = true;
+  try { sessionStorage.setItem(COACH_KEY, "1"); } catch { /* private mode: the note just returns */ }
+}
 
 function setView(name) {
   // Access is the only view you can reach before entering the demo workspace; every other
@@ -883,19 +1050,9 @@ function setView(name) {
     b.setAttribute("aria-selected", on ? "true" : "false");
     b.tabIndex = on ? 0 : -1;
   });
-  // the new view walks in; the console animates its three panels in order
-  const targets = name === "console"
-    ? [".rail", "#stage", "#inspector"]
-    : [`#view-${name}`];
-  targets.forEach((sel, i) => {
-    const el = document.querySelector(sel);
-    if (!el) return;
-    el.classList.remove("view-in");
-    void el.offsetWidth;                      // restart the animation on a repeat visit
-    el.style.setProperty("--vi-delay", `${i * 50}ms`);
-    el.classList.add("view-in");
-  });
+  playViewEntrance(name);
 
+  if (name === "console") showCoach();
   if (name === "gallery") loadMatrix();
   if (name === "compare") {
     $("#cmp-task").textContent = `“${currentScenario()?.task ?? "—"}”`;
@@ -1136,6 +1293,7 @@ async function runCompare(opts = {}) {
   const btn = $("#btn-cmp-run");
   btn.disabled = true;                                // guard 3 · no second trigger
   btn.querySelector(".run-txt").textContent = "Running…";
+    btn.classList.add("is-running");
   setSkipVisible(false);
 
   const diff = $("#cmp-diff");
@@ -1192,6 +1350,7 @@ async function runCompare(opts = {}) {
     state.running = false;
     btn.disabled = false;
     btn.querySelector(".run-txt").textContent = "Run the 90-second proof";
+    btn.classList.remove("is-running");
   }
 }
 
@@ -1578,15 +1737,12 @@ function openStandaloneReceipt() {
   const dlg = $("#dlg-receipt");
   if (!dlg) return;
   if (!renderStandaloneReceipt()) return;      // nothing to show until a blocked run exists
-  dlg.classList.add("is-open");
-  $("#rcpt-close")?.focus();
+  openModal(dlg, { trigger: $("#cmp-ev-open"), focus: "#rcpt-close" });
 }
 
 function closeStandaloneReceipt() {
   const dlg = $("#dlg-receipt");
-  if (!dlg) return;
-  dlg.classList.remove("is-open");
-  $("#cmp-ev-open")?.focus();
+  if (dlg) closeModal(dlg, { returnTo: $("#cmp-ev-open") });
 }
 
 /* ───────────────────────────── wiring ───────────────────────────── */
@@ -1648,10 +1804,7 @@ function wireViews() {
   const evOpen = $("#cmp-ev-open");
   if (evOpen) evOpen.addEventListener("click", openStandaloneReceipt);
   const rcptDlg = $("#dlg-receipt");
-  if (rcptDlg) {
-    $("#rcpt-close")?.addEventListener("click", closeStandaloneReceipt);
-    rcptDlg.addEventListener("click", (e) => { if (e.target === rcptDlg) closeStandaloneReceipt(); });
-  }
+  if (rcptDlg) $("#rcpt-close")?.addEventListener("click", closeStandaloneReceipt);
   $("#btn-cmp-run").addEventListener("click", () => runCompare());
   const now = $("#btn-cmp-now");
   if (now) now.addEventListener("click", () => runCompare({ instant: true }));
@@ -1663,23 +1816,18 @@ function wireViews() {
   if (exportBtn) exportBtn.addEventListener("click", () => window.open("/api/policy.txt", "_blank"));
 
   const keys = $("#keys");
-  if (keys) keys.addEventListener("click", (e) => { if (e.target === keys) keys.classList.remove("is-open"); });
+  if (keys) {
+    $("#keys-close")?.addEventListener("click", () => closeModal(keys));
+    document.querySelectorAll('[data-close="keys"]').forEach((el) =>
+      el.addEventListener("click", () => closeModal(keys)));
+  }
 
   // §9 · "Known limitations" opens the summary a judge will look for anyway.
   const limits = $("#limits");
   const limitsBtn = $("#btn-limits");
   if (limitsBtn && limits) {
-    limitsBtn.addEventListener("click", () => {
-      limits.classList.add("is-open");
-      $("#limits-close")?.focus();
-    });
-    $("#limits-close")?.addEventListener("click", () => {
-      limits.classList.remove("is-open");
-      limitsBtn.focus();
-    });
-    limits.addEventListener("click", (e) => {
-      if (e.target === limits) { limits.classList.remove("is-open"); limitsBtn.focus(); }
-    });
+    limitsBtn.addEventListener("click", () => openModal(limits, { trigger: limitsBtn }));
+    $("#limits-close")?.addEventListener("click", () => closeModal(limits));
   }
 
   // WAI-ARIA tab pattern: arrows move selection, Home/End jump, only the active tab is tabbable.
@@ -1720,18 +1868,15 @@ function wireViews() {
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA") return;
-    if (e.key === "Escape") {
-      keys?.classList.remove("is-open");
-      const lim = $("#limits");
-      if (lim?.classList.contains("is-open")) { lim.classList.remove("is-open"); $("#btn-limits")?.focus(); }
-      const rc = $("#dlg-receipt");
-      if (rc?.classList.contains("is-open")) closeStandaloneReceipt();
-      closeDrawer();
-      return;
-    }
+    if (isModalOpen()) return;          // the modal layer owns Escape and Tab while a dialog is open
     if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-    if (e.key === "?") { keys?.classList.toggle("is-open"); return; }
+    if (e.key === "?") {
+      const sheet = $("#keys");
+      if (!sheet) return;
+      if (sheet.classList.contains("is-open")) closeModal(sheet); else openModal(sheet);
+      return;
+    }
     if (e.key.toLowerCase() === "p") { $("#btn-theme")?.click(); return; }
     if (e.key.toLowerCase() === "r") {
       // Click the real control rather than calling the function: the button carries the

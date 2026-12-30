@@ -364,3 +364,180 @@ The slim archive was extracted to a clean directory and served on a fresh port: 
 `build 2026.12.30.2`, the honesty strip printed `BUILD 2026.12.30.2`, the console ran A01 to four trace
 steps with a `BLOCK` receipt, and the rendered page matched the workspace build. No `.env`,
 `__pycache__`, cache directory or `runs/` is inside either archive.
+
+---
+
+# Fifth pass · Premium Experience, Interaction Refinement, Brand Integration (30 Dec 2026)
+
+**Build `2026.12.30.3`** · palette `76/76` · every number below was produced on this build, in this
+workspace, by the command printed beside it.
+
+## 11.1 · The policy rules panel, rebuilt as a real dialog
+
+The reported defects were real, and none of them was a missing `overflow` declaration. What was
+actually wrong:
+
+| Symptom | Cause in the source | Fix |
+|---|---|---|
+| Content did not scroll | `.drawer-panel` is a flex column with `height:100%`, and `.drawer-body` had `flex:1; overflow-y:auto` but **no `min-height:0`**. A flex child defaults to `min-height:auto`, so it grew to its content instead of scrolling, and the panel overflowed the viewport | the body is the single scroller with `min-height:0`, `overscroll-behavior:contain` and `scrollbar-gutter:stable`; head and foot are `flex:none` |
+| Panel overlapped the navigation | `.drawer { z-index: 60 }` while the sticky chrome sits at 70/71/72 — the nav really was painted **above** the drawer | z-index 400, one number, in the drawer and in the sheets alike |
+| No visible close control | the only close affordance was a 15 px `✕` glyph in `--faint`, with no hit area, no hover state and no focus ring | a 34×34 button with a stroked glyph, `aria-label`, hover (ink fill, inverted glyph), pressed and focus states |
+| Dismissal forced a click outside | Escape closed it, but the painter-drawn backdrop was the dialog element itself and the touch target was the whole viewport | Escape, X, backdrop (`[data-close]` scrim element) and the documented shortcuts all close it now |
+
+Structure: `role="dialog"`, `aria-modal="true"`, `aria-labelledby="drawer-title"`,
+`aria-describedby="drawer-sub"`, `tabindex="-1"` on the panel so focus lands on it and the title is
+announced. The header carries the title, a one-line subtitle and the version; the footer carries the
+rule count and the dismissal hint. Focus management, background `inert`, the Tab cycle and the body
+scroll lock live in **one** controller (`app.js`, "modal layer") that the drawer, the shortcuts sheet,
+the "Known limitations" summary and the standalone receipt all use — four dialogs, no four copies.
+The inert pass walks the ancestor chain of the open dialog, because two of those dialogs are nested
+inside the app shell and two are direct children of `<body>`.
+
+Two `!important` declarations had to be removed rather than added: `html, body { overflow: visible
+!important }` was out-shouting the modal's scroll lock, so a wheel over the open drawer scrolled the
+page behind it. Source order does the same job now.
+
+## 11.2 · The logo: which one, and why
+
+Both attachments were inspected at pixel level before choosing.
+
+| | `agentshield-logo-dark.png` (1500×390) | `agentshield-logo-light.png` (2344×610) |
+|---|---|---|
+| Symbol | shield + "A" + keyhole, cream outline `#F1EAD8`, teal chevron `#1FB5AE`, amber keyhole | identical construction, charcoal outline `#1A1A1A`, deeper teal `#0F7C78` |
+| "Agent" | cream `#F2EBD9` | charcoal `#1A1A1A` |
+| "Shield" | teal `#1FB5AE` | deep teal `#0F7C78` |
+| Background | transparent | transparent |
+
+They are the same mark in two tonal treatments, not two competing logos — that is a **kit**, not a
+choice. Both are used, each in its own palette; picking one and recolouring it would have broken the
+one instruction that matters most here (do not recolour the artwork). The dark file is the primary
+lockup, the light file is its Paper counterpart.
+
+**Lockup vs symbol.** Desktop shows the complete lockup. The artwork is never placed next to a
+typeset "AGENTSHIELD" — the lockup *is* the wordmark, so the header's old text was removed. On the
+Access screen the same lockup opens the page above the headline. Below 720 px the lockup is replaced
+by the symbol alone, cropped at the artwork's own transparent gutter (a pure crop at native pixels,
+no resampling, no distortion) — files `agentshield-mark-{dark,light}.png`. Favicons are derived from
+the same crops and declared per colour scheme:
+
+```html
+<link rel="icon" media="(prefers-color-scheme: light)" href="/assets/brand/favicon-light.png" />
+<link rel="icon" media="(prefers-color-scheme: dark)"  href="/assets/brand/favicon-dark.png" />
+```
+
+**One consequence worth stating plainly:** the brand band had to stop being teal. The wordmark's
+second half is teal by design, and teal-on-teal erases it — the band now uses the page colour with a
+3 px teal top edge, so the identity survives without touching the artwork. The wordmark is named once
+for assistive tech (`role="img" aria-label="AgentShield"` on the brand group, decorative images
+inside), and the proportions are asserted in a test (`rendered ratio ≈ intrinsic ratio`).
+
+## 11.3 · Dropdowns
+
+The defect was real: `appearance:none` with no `color-scheme`, so Chromium painted a **white** option
+list inside the dark theme — and no chevron at all, so the control read as a text field.
+
+* `color-scheme: dark` on the Arcade token block and `color-scheme: light` on Paper. That is what makes
+  the *native* popup paint on the theme's own surface; it is a one-line fix at the root of the cause.
+* `select` and `option` now carry explicit `background-color` / `color` from the existing tokens, a
+  hairline border, a hover state, a disabled state and a chevron drawn from currentColor as an inline
+  SVG data URI (no new asset, no new colour).
+* The native control was kept. A custom listbox would have had to re-earn keyboard, typeahead,
+  screen-reader and touch behaviour that Chromium already gets right — and the brief explicitly says
+  not to ship an inaccessible custom dropdown to win styling. Both filters work exactly as before.
+
+**Not verifiable in a screenshot:** headless Chromium does not composite a native `<option>` popup
+into a capture. `08-select-{dark,light}.jpg` therefore shows the control focused, and the assertion
+that the option list is themed is made in code instead — `check_interactions.py` reads the computed
+`color-scheme`, `option` background and `option` colour in both palettes, and `tests/test_ui_guards.py`
+asserts the same. I am not claiming a screenshot of something I could not capture.
+
+## 11.4 · Motion, and what it is not allowed to do
+
+Four systems, all short, all `transform`/`opacity`, all off under `prefers-reduced-motion`:
+
+1. **View entrance** — landing views (Overview, Compare, Scenarios) stagger their sections 55 ms apart
+   from one 320 ms rise; the Console keeps its three-panel walk-in and **never** animates its trace.
+2. **Scroll reveal** — one `IntersectionObserver`, armed only after the first paint, watching
+   section-level blocks only. Never a table row, never a trace line, never anything inside a console
+   scroller. `html.js-motion` is the switch: without JS, or without IntersectionObserver, or with
+   reduced motion, no element is ever hidden. A test disables JS entirely and asserts nothing is left
+   transparent.
+3. **Response** — hover/vs/pressed states on nav links, buttons, rows, pipeline stages, filters, copy
+   and theme controls: colour, hairline emphasis, a 1 px travel, a 2 px inset rule on the selected
+   scenario. Informational text does not respond, nothing scales, nothing glows.
+4. **State transitions** — the run buttons change label mid-run, so the label box is pinned: measured
+   before/during/after, the console button is 167 px in all three states and the Compare pair does not
+   move (the "Skip animation" control's slot is reserved instead of appearing from nothing).
+
+Reduced motion is honoured in CSS (`animation/transition` neutralised, reveal forced visible) and in
+JS (`prefersReducedMotion()` gates every entrance and the observer; a `change` listener dis-arms and
+re-arms). The ticker keeps its existing pause control and its reduced-motion static list.
+
+## 11.5 · First-run experience
+
+The console carries a **one-time orientation note** in the rail — "Rail → pick a scenario, Stage → run
+it, Receipt → see which text drove which argument" — with a "Got it" button. It is session-scoped
+(`sessionStorage`, no cookies, no identifiers, no analytics), it never returns on its own, and it can
+be dismissed with a click or the keyboard. Nothing blocks the app; there is no wizard. The Overview's
+primary action now explains itself in one line beneath the buttons ("The proof opens the Console with
+A01 loaded and runs it twice — policy off, then on"), so the next step is legible before it is taken.
+
+## 11.6 · Verification actually run
+
+```
+python3 scripts/palette_lock.py --check     → 76/76 colour tokens unchanged in both themes
+python3 scripts/vendor_fonts.py --check     → no external font references
+pytest -q                                   → 65 passed, 1 warning in 102.80s
+make eval                                   → 22/22 baseline · 0/22 defended · 0/20 false blocks
+                                              p50 0.31 ms · p95 1.477 ms (this machine; results.json reset)
+python3 scripts/audit_ui.py --spawn         → exit 0, all checks passed
+                                              contrast 10/10 · focus 10/10 · overlap 40 rows · layout 32 rows
+                                              · scroll 35 rows, page 600 px
+python3 scripts/check_interactions.py       → 74/74 checks passed  (new this pass)
+```
+
+`check_interactions.py` is new. It drives a real browser and answers the questions the painted-pixel
+audit cannot: does the drawer open, trap focus, scroll internally, keep the page still, close four
+ways and hand focus back — in *both* palettes; is the option list themed; is the reveal system disarmed
+under reduced motion; is anything invisible with JS off; does the brand band move between views; is
+exactly one lockup rendered and undistorted; does the first-run note appear once and stay dismissed.
+Six of those invariants are also asserted statically in `tests/test_ui_guards.py` (18 tests there now,
+65 in the suite). No existing threshold was weakened; the font floor caught two new labels (10.5 px in
+the coach heading and the drawer footer) and both were raised to 11 px rather than the floor lowered.
+
+**Screenshots** — `docs/screenshots/`, 38 files: `01-access`, `02-overview`, `03-console`,
+`04-compare`, `05-gallery` × dark/light × 1440/390; `06-rules-open`, `06b-rules-scrolled`,
+`06c-rules-closed` × dark/light (desktop and mobile); `07-first-run-console`; `08-select-{dark,light}`;
+`09-console-internal-scroll`; `10-hover-row`. All captured from build `2026.12.30.3` and inspected by
+eye. Two layout defects were found **by looking** at that set and fixed: the hero was drawing two logo
+variants at once (a specificity bug in the theme switch) and the Compare run button's fixed 140 px
+width was spilling its label over the control beside it.
+
+## 11.7 · Modified files
+
+```
+backend/agentshield/api/app.py     build stamp 2026.12.30.3
+frontend/index.html                brand bands, access lockup, hero mark, drawer markup, coach, favicons
+frontend/styles.css                drawer + sheet system, selects, brand, coach, motion, scroll lock
+frontend/app.js                    modal layer, motion helpers, coach wiring, stable run labels
+frontend/brand/                    6 files: 2 supplied lockups (verbatim), 2 symbol crops, 2 favicons
+scripts/check_interactions.py      new · 74 browser-level interaction checks
+tests/test_ui_guards.py            6 new guards (drawer, focus, scroll lock, selects, brand, motion)
+README.md, docs/RUN_THE_ZIP.md     build stamp
+docs/screenshots/                  38 images, re-captured
+```
+
+## 11.8 · What this pass did not complete — stated plainly
+
+1. **The cascade re-cut is still outstanding.** `styles.css` is 5 844 lines. This pass removed two
+   load-bearing `!important` declarations and added one, scoped and commented (the reserved "Skip
+   animation" slot). The file is still organised by accretion rather than by the 15-section outline.
+2. **`!important` is still higher than the 339 the third pass shipped** (≈590). Each one buys a fix
+   against an older `!important` in the same file; collapsing them means rewriting the older systems,
+   which is the re-cut in item 1. Not done, and not claimed.
+3. **The native option popup has no screenshot.** Themed via `color-scheme` + explicit option colours,
+   asserted in code, documented above.
+4. **Browser coverage is Chromium.** The audit, the interaction suite and every screenshot run in
+   Chromium; Firefox and Safari are not exercised here, and `color-mix()` (used for the scrim) needs
+   Safari 16.2+ / Firefox 113+.
+5. **No live-model run, no deployed URL, no video.** Nothing in this report claims them.
