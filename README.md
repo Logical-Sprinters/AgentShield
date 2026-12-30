@@ -18,6 +18,10 @@ an untrusted email and refused the call.*
 
 ---
 
+Every archive carries a `VERSION` file with the build id; the API reports the same
+string at `/api/health` and the page prints it in the honesty strip. If those two
+numbers disagree, the browser is not talking to this tree.
+
 ## The problem, in one paragraph
 
 An LLM agent pools its system prompt, the user's request, retrieved documents and tool
