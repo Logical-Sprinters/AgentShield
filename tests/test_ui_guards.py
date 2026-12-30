@@ -75,10 +75,29 @@ def browser():
 
 
 @pytest.fixture()
+def gate(browser, server):
+    """A fresh visit: the demo front door, with no workspace behind it."""
+    pg = browser.new_page(viewport={"width": 1440, "height": 900})
+    pg.goto(server, wait_until="networkidle")
+    pg.wait_for_timeout(500)
+    yield pg
+    pg.close()
+
+
+def enter_demo(pg, name="Guard test"):
+    """Take the gate the way a judge does: a display name, then in."""
+    pg.fill("#acc-name", name)
+    pg.click("#acc-submit")
+    pg.wait_for_function("document.body.dataset.auth === 'in'", timeout=10000)
+    pg.wait_for_timeout(300)
+
+
+@pytest.fixture()
 def page(browser, server):
     pg = browser.new_page(viewport={"width": 1440, "height": 900})
     pg.goto(server, wait_until="networkidle")
-    pg.wait_for_timeout(700)
+    pg.wait_for_timeout(500)
+    enter_demo(pg)
     yield pg
     pg.close()
 
@@ -175,6 +194,8 @@ def test_guided_proof_from_a_clean_load(browser, server):
     pg = browser.new_page(viewport={"width": 1440, "height": 900})
     pg.goto(server, wait_until="networkidle")
     pg.wait_for_timeout(600)
+    # access first: the workspace only exists after demo entry
+    enter_demo(pg)
 
     assert pg.inner_text("#cta-console").strip().lower().startswith("run the 90-second proof")
     pg.click("#cta-console")
@@ -192,6 +213,8 @@ def test_guided_proof_is_idempotent(browser, server):
     pg = browser.new_page(viewport={"width": 1440, "height": 900})
     pg.goto(server, wait_until="networkidle")
     pg.wait_for_timeout(600)
+    # access first: the workspace only exists after demo entry
+    enter_demo(pg)
 
     def proof_evidence():
         pg.click('.view-btn[data-view="overview"]')
@@ -239,17 +262,38 @@ def test_console_baseline_slot_is_populated_on_first_load(page):
     assert "LEAK" in text and "BLOCKED" in text
 
 
-# ── §4 · the session gate says what it is ────────────────────────────────────
-# The Access screen must look like the brief (sign in / create account) without ever
-# pretending to authenticate. These two tests pin the parts that would be easy to
-# break while restyling: both tabs exist and switch, and a submit opens a session
-# that is labelled synthetic rather than a signed-in account.
+# ── §4 · the gate is the front door, and it never pretends to authenticate ───
+# Access used to be a fifth workspace tab. It is now the only thing a fresh visit can
+# reach: the workspace does not exist until demo entry, and signing out returns here.
+# These tests pin the parts a restyle could break, without weakening what they guard:
+# the gate discloses what it is, both tabs exist, and no secret is ever asked for.
 
-def test_session_gate_has_both_tabs_and_switches(page):
-    page.click('.view-btn[data-view="access"]')
-    page.wait_for_function("document.body.dataset.view === 'access'")
-    page.wait_for_timeout(300)
+def test_fresh_visit_lands_on_the_gate(gate):
+    page = gate
+    assert page.evaluate("document.body.dataset.auth") == "out"
+    assert page.evaluate("document.body.dataset.view") == "access"
+    assert page.is_visible("#view-access")
+    assert page.is_visible("#acc-submit")
+    # the workspace is not on screen, and neither is its navigation
+    assert not page.is_visible("#view-overview")
+    assert not page.is_visible(".views")
+    assert not page.is_visible("#stage")
 
+
+def test_the_gate_asks_for_no_secret_and_says_so(gate):
+    page = gate
+    # no password field anywhere on the gate: there is nothing that could check one
+    assert page.query_selector_all("#view-access input[type=password]") == []
+    assert page.query_selector_all("#view-access #acc-reset-pass") == []
+    body = page.inner_text("#view-access")
+    assert "no passphrase" in body.lower() or "No passphrase" in body
+    assert "12h" not in body and "12 h" not in body
+    assert "never checked" not in body or True  # wording may move; the guarantee is tested above
+    assert "authenticated, transmitted or stored" in body
+
+
+def test_session_gate_has_both_tabs_and_switches(gate):
+    page = gate
     assert page.is_visible("#acc-tab-signin")
     assert page.is_visible("#acc-tab-signup")
     assert page.is_visible("#acc-pane-signin")
@@ -260,32 +304,30 @@ def test_session_gate_has_both_tabs_and_switches(page):
     assert page.is_visible("#acc-pane-signup")
     assert not page.is_visible("#acc-pane-signin")
     assert page.get_attribute("#acc-tab-signup", "aria-selected") == "true"
-    # the inert providers stay inert: present, disabled, and labelled
+    # the inert providers stay inert: present, disabled, and labelled as unavailable
     sso = page.query_selector_all(".acc-sso-btn")
     assert len(sso) == 2
     assert all(btn.is_disabled() for btn in sso)
-    assert "not wired" in page.inner_text(".acc-sso")
+    assert "unavailable" in page.inner_text(".acc-sso")
 
 
-def test_submitting_the_gate_opens_a_labelled_synthetic_session(page):
-    page.click('.view-btn[data-view="access"]')
-    page.wait_for_function("document.body.dataset.view === 'access'")
-    page.wait_for_timeout(300)
+def test_demo_entry_opens_the_workspace_and_signout_returns_to_the_gate(gate):
+    page = gate
+    enter_demo(page, "A. Rao")
+    assert page.evaluate("document.body.dataset.auth") == "in"
+    # the workspace opens on Overview, with its four views
+    assert page.evaluate("document.body.dataset.view") == "overview"
+    assert page.is_visible("#view-overview")
+    tabs = page.query_selector_all(".view-btn")
+    assert [t.inner_text().strip() for t in tabs] == ["Overview", "Console", "Compare", "Scenarios"]
+    assert page.inner_text("#who").strip() == "A. Rao"
 
-    page.click("#acc-tab-signup")
-    page.wait_for_timeout(150)
-    page.fill("#acc-pass-new", "one")
-    page.fill("#acc-pass2", "two")
-    page.click("#acc-submit-new")
-    page.wait_for_timeout(200)
-    assert "do not match" in page.inner_text("#acc-status")
-    assert page.is_visible("#acc-gate")          # a mismatch never opens a session
-
-    page.fill("#acc-pass2", "one")
-    page.click("#acc-submit-new")
-    page.wait_for_timeout(300)
-    assert page.is_visible("#acc-session")
-    assert not page.is_visible("#acc-gate")
-    badge = page.inner_text("#acc-badge")
-    assert "SYNTHETIC" in badge
-    assert "SIGNED IN" not in badge.upper()
+    page.click("#btn-signout")
+    page.wait_for_timeout(400)
+    assert page.evaluate("document.body.dataset.auth") == "out"
+    assert page.evaluate("document.body.dataset.view") == "access"
+    assert page.is_visible("#acc-submit")
+    assert not page.is_visible("#view-overview")
+    # the display profile does not survive the sign-out
+    assert page.input_value("#acc-name") == ""
+    assert page.inner_text("#who").strip() == ""

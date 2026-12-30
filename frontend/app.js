@@ -795,7 +795,7 @@ window.__asDebug = {
   running: () => state.running,
   state,
 };
-setView("overview");
+setView("access");
 boot();
 
 
@@ -806,6 +806,9 @@ boot();
 state.view = "overview";
 
 function setView(name) {
+  // Access is the only view you can reach before entering the demo workspace; every other
+  // view needs the (entirely local) demo session. This is a front door, not security.
+  if (name !== "access" && document.body.dataset.auth !== "in") return;
   state.view = name;
   document.body.dataset.view = name;
   $$(".view-btn").forEach((b) => {
@@ -1671,7 +1674,7 @@ function wireViews() {
       else if (state.view === "console") $("#btn-run")?.click();
       return;
     }
-    const map = { "1": "overview", "2": "console", "3": "compare", "4": "gallery", "5": "access" };
+    const map = { "1": "overview", "2": "console", "3": "compare", "4": "gallery" };
     if (map[e.key] && !$("#keys")?.classList.contains("is-open")) setView(map[e.key]);
   });
   // Enter runs whatever the current view's primary action is
@@ -1730,8 +1733,8 @@ document.addEventListener("click", (e) => {
 
 const THEME_KEY = "agentshield.theme";
 const THEMES = [
-  ["ledger", "Arcade"],
-  ["broadside", "Paper"],
+  ["ledger", "Dark"],
+  ["broadside", "Light"],
 ];
 
 function currentTheme() {
@@ -1747,7 +1750,7 @@ function setTheme(theme) {
     const [key, label] = THEMES[(i + 1 + THEMES.length) % THEMES.length];
     // the button names the palette that is on, because that is what the screen shows
     btn.textContent = THEMES[i][1];
-    btn.title = `Palette: ${THEMES[i][1]} — switch to ${label}`;
+    btn.title = `Theme: ${THEMES[i][1]} — switch to ${label}`;
     btn.dataset.current = theme;
   }
   try { localStorage.setItem(THEME_KEY, theme); } catch { /* sandboxed */ }
@@ -1765,19 +1768,54 @@ document.addEventListener("click", (e) => {
   setTheme(saved);
 })();
 
-/* ───────────────────────── access :: synthetic session ─────────────────────────
-   Two tabs, four fields, one checkbox — and not one of them is checked. There is no
-   account table, no hash, no request and no storage: the panes exist so the screen
-   matches the design brief, and every submission flips a local flag that says so. */
+/* ───────────────────── access :: the demo front door ─────────────────────
+   There is no account table, no hash, no request and no storage. This screen decides
+   *when* the workspace opens, never *who* may open it: any display name enters, the
+   profile lives in memory for the life of the tab, and signing out throws it away. */
+
+const session = { name: "", email: "", role: "" };
+
+function enterWorkspace(profile) {
+  session.name = (profile.name || "").trim() || "Demo operator";
+  session.email = (profile.email || "").trim();
+  session.role = (profile.role || "").trim();
+
+  document.body.dataset.auth = "in";
+  const who = $("#who");
+  if (who) {
+    who.textContent = session.name;
+    who.hidden = false;
+    who.title = session.role ? `${session.name} · ${session.role}` : session.name;
+  }
+  const out = $("#btn-signout");
+  if (out) out.hidden = false;
+
+  setView("overview");
+  // the workspace announces itself to a screen reader instead of silently swapping panels
+  const h = $("#view-overview h1") || $(".lh-title");
+  if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+}
+
+function signOut() {
+  // drop the display profile and every field that carried it
+  session.name = session.email = session.role = "";
+  ["#acc-name", "#acc-email", "#acc-name-new", "#acc-email-new", "#acc-role-new"]
+    .forEach((sel) => { const el = $(sel); if (el) el.value = ""; });
+
+  document.body.dataset.auth = "out";
+  const who = $("#who"); if (who) { who.textContent = ""; who.hidden = true; }
+  const out = $("#btn-signout"); if (out) out.hidden = true;
+
+  setView("access");
+  const first = $("#acc-name");
+  if (first) first.focus();
+}
 
 (function wireAccess() {
   const form = $("#acc-form");
   if (!form) return;
 
-  const gate = $("#acc-gate");
-  const session = $("#acc-session");
   const status = $("#acc-status");
-  const badge = $("#acc-badge");
   const tabs = $$(".acc-tab");
   const panes = { signin: $("#acc-pane-signin"), signup: $("#acc-pane-signup") };
   let mode = "signin";
@@ -1809,48 +1847,26 @@ document.addEventListener("click", (e) => {
     });
   });
 
-  /* the reveal button toggles the type attribute; the value is never read */
-  $$(".acc-eye").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const field = document.getElementById(btn.dataset.for);
-      if (!field) return;
-      const shown = field.type === "text";
-      field.type = shown ? "password" : "text";
-      btn.textContent = shown ? "SHOW" : "HIDE";
-      btn.setAttribute("aria-pressed", shown ? "false" : "true");
-      field.focus();
-    });
-  });
-
-  $("#acc-reset-pass")?.addEventListener("click", () => {
-    say("No account database in this build — there is nothing to reset. Any passphrase signs in.");
-  });
-
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (mode === "signup") {
-      const a = $("#acc-pass-new");
-      const b = $("#acc-pass2");
-      /* the only check in the whole screen, and it never leaves the browser */
-      if (a && b && a.value !== b.value) {
-        say("Passphrases do not match. Re-enter.");
-        b.focus();
-        return;
-      }
+    const read = (sel) => ($(sel)?.value || "").trim();
+    const profile = mode === "signup"
+      ? { name: read("#acc-name-new"), email: read("#acc-email-new"), role: read("#acc-role-new") }
+      : { name: read("#acc-name"), email: read("#acc-email") };
+
+    // one honest line of validation: the display name is the only field the workspace shows
+    if (!profile.name) {
+      say("Add a display name to continue — it is the only thing the workspace will show.");
+      const field = $(mode === "signup" ? "#acc-name-new" : "#acc-name");
+      if (field) { field.setAttribute("aria-invalid", "true"); field.focus(); }
+      return;
     }
-    gate.hidden = true;
-    session.hidden = false;
-    if (badge) badge.textContent = mode === "signup" ? "ACCOUNT CREATED · SYNTHETIC" : "SESSION OPEN · SYNTHETIC";
+    $(mode === "signup" ? "#acc-name-new" : "#acc-name")?.removeAttribute("aria-invalid");
+    say(mode === "signup" ? "Creating the local profile…" : "Opening the demo workspace…");
+    enterWorkspace(profile);
+    // the gate stays mounted (signing out returns to it) but must not be reachable by tab
     say("");
-    session.querySelector("#acc-console")?.focus();
   });
 
-  $("#acc-reset")?.addEventListener("click", () => {
-    session.hidden = true;
-    gate.hidden = false;
-    pickMode("signin");
-    $("#acc-email")?.focus();
-  });
-
-  $("#acc-console")?.addEventListener("click", () => setView("console"));
+  $("#btn-signout")?.addEventListener("click", signOut);
 })();

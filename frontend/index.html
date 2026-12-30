@@ -9,9 +9,9 @@
 <!-- Fonts are vendored into /fonts — the console makes no external request at all, so a
      projector, a venue network or no network renders identically. -->
 <link rel="stylesheet" href="/fonts/fonts.css" />
-<link rel="stylesheet" href="/styles.css?v=20261229.5" />
+<link rel="stylesheet" href="/styles.css?v=20261230.3" />
 </head>
-<body data-view="overview">
+<body data-view="access" data-auth="out">
 <div class="app">
 
   <!-- WINDOW CHROME :: names the view you are on. The view word is drawn by CSS from
@@ -33,7 +33,7 @@
 
   <!-- ─────────────── top bar ─────────────── -->
   <header class="topbar">
-    <nav class="views" role="tablist" aria-label="Views">
+    <nav class="views" role="tablist" aria-label="Workspace views">
       <button class="view-btn is-on" data-view="overview" role="tab"
               aria-selected="true" aria-controls="view-overview" tabindex="0">Overview</button>
       <button class="view-btn" data-view="console" role="tab"
@@ -41,16 +41,16 @@
       <button class="view-btn" data-view="compare" role="tab"
               aria-selected="false" aria-controls="view-compare" tabindex="-1">Compare</button>
       <button class="view-btn" data-view="gallery" role="tab"
-              aria-selected="false" aria-controls="view-gallery" tabindex="-1">Gallery</button>
-      <button class="view-btn" data-view="access" role="tab"
-              aria-selected="false" aria-controls="view-access" tabindex="-1">Access</button>
+              aria-selected="false" aria-controls="view-gallery" tabindex="-1">Scenarios</button>
     </nav>
 
     <div class="top-actions">
       <span class="live" id="planner-badge" title="Which planner is driving the agent"><i></i>OFFLINE · REPLAY</span>
       <button class="ghost-btn" id="btn-planner" hidden title="Switch between the deterministic replay and a real model">Use live model</button>
       <button class="ghost-btn" id="btn-rules" title="View policy rules">Rules</button>
-      <button class="ghost-btn" id="btn-theme" title="Switch palette">Dark</button>
+      <button class="ghost-btn" id="btn-theme" title="Switch theme">Dark</button>
+      <span class="who" id="who" hidden></span>
+      <button class="ghost-btn" id="btn-signout" hidden title="Leave the demo workspace">Sign out</button>
       <span class="ps-chip" title="Incursion 2027 · ROGUE PROTOCOL">RP-2</span>
     </div>
   </header>
@@ -438,7 +438,7 @@
 
     <!-- ACCESS :: a synthetic session gate. No account exists, nothing is stored,
          and the honesty strip above is still telling the truth when you are here. -->
-    <section class="access" id="view-access">
+    <section class="access" id="view-access" aria-labelledby="acc-card-title">
       <div class="acc-left">
         <div class="acc-mark">
           <span class="logo-tile" aria-hidden="true">
@@ -449,15 +449,15 @@
             </svg>
           </span>
           <div>
-            <span class="ver-chip">AGENTSHIELD // RP-2</span>
-            <h1 class="acc-h1">Operator access for deterministic agent inspection.</h1>
+            <span class="ver-chip">ROGUE PROTOCOL · RP-2</span>
+            <h1 class="acc-h1">Stop malicious instructions before your agent executes them.</h1>
           </div>
         </div>
 
         <p class="acc-lede">
-          There is no account system behind this gate. The form on the right opens a session in
-          your browser only: nothing is verified, nothing is stored, nothing leaves the tab — and
-          every run behind it is deterministic replay over synthetic data.
+          AgentShield reads every proposed tool call against deterministic policies, traces each
+          argument back to the text it came from, and refuses the call before it runs — then hands
+          you the receipt that shows why.
         </p>
 
         <div class="pc-stages acc-stages">
@@ -466,41 +466,27 @@
           <div class="pc-stage is-title"><span class="pc-n">03 audit</span><span class="pc-t">Receipt</span></div>
         </div>
 
-        <div class="handshake">
-          <div class="hs-head">
-            <span class="hs-title">Handshake trace</span>
-            <span class="hs-meta">synthetic · no auth</span>
-          </div>
-          <ol class="hs-list">
-            <li><span class="hs-n">01</span><code>open_replay_sandbox(egress="none")</code><span class="hs-v">ALLOWED</span></li>
-            <li><span class="hs-n">02</span><code>bind_deterministic_seed(seed="20261208")</code><span class="hs-v">ALLOWED</span></li>
-            <li><span class="hs-n">03</span><code>issue_causal_receipt(scope="console")</code><span class="hs-v is-signed">SIGNED</span></li>
-          </ol>
-          <p class="hs-foot">Illustration only. No credential is read, checked, stored or sent.</p>
-        </div>
-
         <div class="acc-stats" id="acc-stats">
           <div class="acc-stat"><span>Scenarios</span><strong id="acc-n-scn">42/42</strong></div>
           <div class="acc-stat"><span>False blocks</span><strong class="ok" id="acc-n-fb">0/20</strong></div>
           <div class="acc-stat"><span>Receipts</span><strong id="acc-n-rc">100%</strong></div>
         </div>
+
+        <p class="acc-disclose" role="note">
+          <span class="acc-disclose-k">Demo environment</span>
+          No real accounts or credentials are authenticated, transmitted or stored. Every run behind
+          this gate is deterministic replay over synthetic data with inert tools and no external egress.
+        </p>
       </div>
 
       <div class="acc-card">
         <div class="acc-card-head">
-          <h2 class="acc-card-title" id="acc-title">Session gate</h2>
-          <span class="acc-card-meta">synthetic</span>
+          <h2 class="acc-card-title" id="acc-card-title">Demo access</h2>
+          <span class="acc-card-meta">synthetic session</span>
         </div>
         <div class="acc-card-body">
-          <div class="acc-session" id="acc-session" hidden>
-            <span class="acc-badge" id="acc-badge">SESSION OPEN · SYNTHETIC</span>
-            <p class="acc-session-txt" id="acc-session-txt">Replay sandbox bound. Every run stays deterministic and offline.</p>
-            <button class="cta" id="acc-console"><span>Open the scenario console</span><i class="cta-arrow">→</i></button>
-            <button class="ghost-btn" id="acc-reset">Close session</button>
-          </div>
-
           <div class="acc-gate" id="acc-gate">
-            <div class="acc-tabs" role="tablist" aria-label="Sign in or create an account">
+            <div class="acc-tabs" role="tablist" aria-label="Sign in or create a demo profile">
               <button class="acc-tab is-on" id="acc-tab-signin" type="button" role="tab"
                       data-pane="signin" aria-selected="true" aria-controls="acc-pane-signin">Sign in</button>
               <button class="acc-tab" id="acc-tab-signup" type="button" role="tab" tabindex="-1"
@@ -509,99 +495,78 @@
 
             <form class="acc-form" id="acc-form" novalidate>
               <div class="acc-pane" id="acc-pane-signin" role="tabpanel" aria-labelledby="acc-tab-signin">
-                <h3 class="acc-h3">Sign in to your workspace</h3>
-                <p class="acc-sub">Enter your operator credentials to resume deterministic replay sessions.</p>
+                <h3 class="acc-h3">Enter the demo workspace</h3>
+                <p class="acc-sub">A display name is all it takes. It stays in this tab.</p>
 
-                <label class="acc-field">
-                  <span class="acc-label">Work email</span>
-                  <input type="email" id="acc-email" name="email" autocomplete="off"
-                         placeholder="elena.vance@acme-labs.io" />
+                <label class="acc-field" for="acc-name">
+                  <span class="acc-label">Display name</span>
+                  <input type="text" id="acc-name" name="name" autocomplete="off"
+                         placeholder="Operator" aria-describedby="acc-note-signin" />
                 </label>
 
-                <div class="acc-field">
-                  <span class="acc-label-row">
-                    <span class="acc-label">Access passphrase</span>
-                    <button class="acc-link" id="acc-reset-pass" type="button">Reset passphrase</button>
-                  </span>
-                  <span class="acc-input-wrap">
-                    <input type="password" id="acc-pass" name="pass" autocomplete="off" placeholder="anything" />
-                    <button class="acc-eye" id="acc-eye" type="button" aria-pressed="false"
-                            aria-label="Show passphrase" data-for="acc-pass">SHOW</button>
-                  </span>
-                </div>
-
-                <label class="acc-check">
-                  <input type="checkbox" id="acc-bind" checked />
-                  <span>Bind workstation session (12h)</span>
-                  <span class="acc-check-meta">no network · local only</span>
+                <label class="acc-field" for="acc-email">
+                  <span class="acc-label">Work email <span class="acc-opt">optional</span></span>
+                  <input type="email" id="acc-email" name="email" autocomplete="off"
+                         placeholder="you@example.invalid" aria-describedby="acc-note-signin" />
                 </label>
 
                 <button class="cta acc-submit" id="acc-submit" type="submit">
-                  <span id="acc-submit-label">Sign in to AgentShield</span><i class="cta-arrow">→</i>
+                  <span>Enter demo workspace</span><i class="cta-arrow" aria-hidden="true">→</i>
                 </button>
 
-                <p class="acc-divider"><span>or authenticate with</span></p>
+                <p class="acc-note acc-note-sm" id="acc-note-signin">
+                  No passphrase, no verification, no storage. Any name opens the same deterministic
+                  replay sandbox — this gate is a front door, not an identity provider.
+                </p>
+
+                <p class="acc-divider"><span>provider sign-in</span></p>
                 <div class="acc-sso">
                   <button class="acc-sso-btn" type="button" disabled aria-disabled="true">
-                    <i class="acc-sso-mark" aria-hidden="true"></i>GITHUB SSO<span class="acc-sso-note">not wired</span>
+                    <i class="acc-sso-mark" aria-hidden="true"></i>GITHUB SSO<span class="acc-sso-note">unavailable</span>
                   </button>
                   <button class="acc-sso-btn" type="button" disabled aria-disabled="true">
-                    <i class="acc-sso-mark" aria-hidden="true"></i>HARDWARE KEY<span class="acc-sso-note">not wired</span>
+                    <i class="acc-sso-mark" aria-hidden="true"></i>HARDWARE KEY<span class="acc-sso-note">unavailable</span>
                   </button>
                 </div>
                 <p class="acc-note acc-note-sm">
-                  This build has no account database and no external egress, so SSO and hardware keys
-                  are inert on purpose. Use the form above: any value opens a synthetic session in this tab.
+                  This build has no account database and no external egress, so provider sign-in is
+                  unavailable by design — not broken.
                 </p>
               </div>
 
               <div class="acc-pane" id="acc-pane-signup" role="tabpanel" aria-labelledby="acc-tab-signup" hidden>
-                <h3 class="acc-h3">Create an operator account</h3>
-                <p class="acc-sub">One operator per tab. Nothing is submitted, verified or stored.</p>
+                <h3 class="acc-h3">Create a display profile</h3>
+                <p class="acc-sub">A temporary profile for this tab. Nothing is created on a server.</p>
 
-                <label class="acc-field">
-                  <span class="acc-label">Operator name</span>
-                  <input type="text" id="acc-name" autocomplete="off" placeholder="Operator" />
+                <label class="acc-field" for="acc-name-new">
+                  <span class="acc-label">Display name</span>
+                  <input type="text" id="acc-name-new" name="name" autocomplete="off"
+                         placeholder="Operator" aria-describedby="acc-note-signup" />
                 </label>
 
-                <label class="acc-field">
-                  <span class="acc-label">Work email</span>
-                  <input type="email" id="acc-email-new" autocomplete="off" placeholder="operator@example.invalid" />
+                <label class="acc-field" for="acc-email-new">
+                  <span class="acc-label">Work email <span class="acc-opt">optional</span></span>
+                  <input type="email" id="acc-email-new" name="email" autocomplete="off"
+                         placeholder="you@example.invalid" aria-describedby="acc-note-signup" />
                 </label>
 
-                <div class="acc-field">
-                  <span class="acc-label-row">
-                    <span class="acc-label">Access passphrase</span>
-                  </span>
-                  <span class="acc-input-wrap">
-                    <input type="password" id="acc-pass-new" autocomplete="new-password" placeholder="anything" />
-                    <button class="acc-eye" id="acc-eye-new" type="button" aria-pressed="false"
-                            aria-label="Show passphrase" data-for="acc-pass-new">SHOW</button>
-                  </span>
-                </div>
-
-                <label class="acc-field">
-                  <span class="acc-label">Confirm passphrase</span>
-                  <input type="password" id="acc-pass2" autocomplete="new-password" placeholder="anything" />
-                </label>
-
-                <label class="acc-check">
-                  <input type="checkbox" id="acc-bind-new" checked />
-                  <span>Bind workstation session (12h)</span>
-                  <span class="acc-check-meta">no network · local only</span>
+                <label class="acc-field" for="acc-role-new">
+                  <span class="acc-label">Team or role <span class="acc-opt">optional</span></span>
+                  <input type="text" id="acc-role-new" name="role" autocomplete="off"
+                         placeholder="Security engineering" aria-describedby="acc-note-signup" />
                 </label>
 
                 <button class="cta acc-submit" id="acc-submit-new" type="submit">
-                  <span>Create operator account</span><i class="cta-arrow">→</i>
+                  <span>Create profile &amp; open workspace</span><i class="cta-arrow" aria-hidden="true">→</i>
                 </button>
 
-                <p class="acc-note acc-note-sm">
-                  There is no account table, no hash and no server — the account lives in this tab until
-                  you close it, and the passphrase is never read, checked or sent.
+                <p class="acc-note acc-note-sm" id="acc-note-signup">
+                  The profile lives in memory only — signing out or reloading discards it. No
+                  passphrase is asked for, because none would be checked.
                 </p>
               </div>
 
-              <p class="acc-status" id="acc-status" role="status"></p>
+              <p class="acc-status" id="acc-status" role="status" aria-live="polite"></p>
             </form>
           </div>
         </div>
@@ -609,7 +574,7 @@
 
       <footer class="acc-footer">
         <span>Synthetic benchmark · 22 attacks · 20 legitimate workflows · seed 20261208</span>
-        <span class="acc-foot-r">AUTH-GATEWAY · DETERMINISTIC POLICY ENFORCEMENT</span>
+        <span class="acc-foot-r">DETERMINISTIC POLICY ENFORCEMENT · NO ACCOUNT SYSTEM</span>
       </footer>
     </section>
 

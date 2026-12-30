@@ -22,9 +22,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-VIEWS = ["overview", "console", "compare", "gallery", "access"]
+# Access is the front door now: it is measured before demo entry, and the four
+# workspace views are measured behind it. Every loop below enters and leaves the
+# demo session the way a visitor does, so nothing is asserted against a hidden DOM.
+VIEWS = ["overview", "console", "compare", "gallery"]
+GATE = "access"
 THEMES = ["ledger", "broadside"]
-WIDTHS = [320, 390, 768, 1024, 1280, 1440]
+WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440, 1920]
 
 MIN_TEXT = 4.5          # WCAG 1.4.3 normal text
 MIN_LARGE = 3.0         # WCAG 1.4.3 large text
@@ -287,6 +291,48 @@ def spawn_server():
     raise SystemExit("server did not start")
 
 
+def enter_demo(page) -> None:
+    """Walk through the gate the way a judge does: a display name, then in."""
+    page.wait_for_selector("#acc-name", state="visible", timeout=15000)
+    page.fill("#acc-name", "UI audit")
+    page.click("#acc-submit")
+    page.wait_for_function("document.body.dataset.auth === 'in'", timeout=15000)
+    page.wait_for_timeout(400)
+
+
+def leave_demo(page) -> None:
+    """Sign out, so the gate can be measured again."""
+    page.click("#btn-signout")
+    page.wait_for_function("document.body.dataset.auth === 'out'", timeout=15000)
+    page.wait_for_timeout(400)
+
+
+def measure(page, report, theme, view, wait=700):
+    """Contrast + focus for whatever is on screen right now."""
+    page.wait_for_timeout(wait)
+    texts = page.evaluate(JS_TEXT)
+    bad = [t for t in texts if t["ratio"] < t["min"]]
+    report["text"].append({
+        "theme": theme, "view": view, "nodes": len(texts),
+        "min_ratio": min((t["ratio"] for t in texts), default=None),
+        "failures": bad,
+    })
+    for t in bad:
+        report["failures"].append(
+            f"text {theme}/{view} {t['sel']} {t['ratio']}:1 < {t['min']} ({t['text']!r})")
+    focus = audit_focus(page)
+    badf = [f for f in focus if not f["pass"]]
+    report["focus"].append({
+        "theme": theme, "view": view, "controls": len(focus),
+        "min_ring_ratio": min((f["vsBehind"] for f in focus), default=None),
+        "failures": badf,
+    })
+    for f in badf:
+        report["failures"].append(
+            f"focus {theme}/{view} {f['sel']} width={f['width']} "
+            f"ratio={f['vsBehind']} clipped={f['clipped']}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://127.0.0.1:8000")
@@ -320,37 +366,31 @@ def main() -> int:
             page.add_script_tag(content=JS_CONTRAST)
 
             for theme in THEMES:
+                page.evaluate(f"document.body.dataset.theme = '{theme}'")
+                page.wait_for_timeout(200)
+                measure(page, report, theme, GATE, wait=800)
+                enter_demo(page)
                 for view in VIEWS:
-                    page.evaluate(f"document.body.dataset.theme = '{theme}'")
                     page.click(f'.view-btn[data-view="{view}"]')
-                    page.wait_for_timeout(1400 if view in ("gallery", "compare") else 700)
-                    texts = page.evaluate(JS_TEXT)
-                    bad = [t for t in texts if t["ratio"] < t["min"]]
-                    report["text"].append({
-                        "theme": theme, "view": view, "nodes": len(texts),
-                        "min_ratio": min((t["ratio"] for t in texts), default=None),
-                        "failures": bad,
-                    })
-                    for t in bad:
-                        report["failures"].append(
-                            f"text {theme}/{view} {t['sel']} {t['ratio']}:1 < {t['min']} "
-                            f"({t['text']!r})")
-                    focus = audit_focus(page)
-                    badf = [f for f in focus if not f["pass"]]
-                    report["focus"].append({
-                        "theme": theme, "view": view, "controls": len(focus),
-                        "min_ring_ratio": min((f["vsBehind"] for f in focus), default=None),
-                        "failures": badf,
-                    })
-                    for f in badf:
-                        report["failures"].append(
-                            f"focus {theme}/{view} {f['sel']} width={f['width']} "
-                            f"ratio={f['vsBehind']} clipped={f['clipped']}")
+                    measure(page, report, theme, view,
+                            wait=1600 if view in ("gallery", "compare") else 800)
+                leave_demo(page)
 
             # layout: every width, both themes, the primary screen of each view
             page.evaluate("document.body.dataset.theme = 'ledger'")
             for w in widths:
                 page.set_viewport_size({"width": w, "height": 900})
+                page.wait_for_timeout(150)
+                gate_m = page.evaluate(JS_METRICS)
+                if gate_m["scrollWidth"] > gate_m["innerWidth"] + 1:
+                    report["failures"].append(
+                        f"layout {w}px {GATE}: scrollWidth {gate_m['scrollWidth']} > "
+                        f"{gate_m['innerWidth']}")
+                gate_ov = page.evaluate(JS_OVERLAP, [GATE])
+                report["overlap"].append({"width": w, "view": GATE, "hits": gate_ov})
+                for hit in gate_ov:
+                    report["failures"].append(f"overlap {w}px {GATE}: {hit}")
+                enter_demo(page)
                 for view in VIEWS:
                     page.click(f'.view-btn[data-view="{view}"]')
                     page.wait_for_timeout(600)
@@ -419,6 +459,7 @@ def main() -> int:
                         report["failures"].append(
                             f"scroll {w}px {view}: page needs {m['scrollHeight'] - m['innerHeight']}px "
                             f"but the wheel moved it 0")
+                leave_demo(page)
             browser.close()
     finally:
         if proc:

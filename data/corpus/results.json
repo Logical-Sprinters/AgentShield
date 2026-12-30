@@ -8,8 +8,8 @@
   "block_rate_defended": 100.0,
   "frr": 0.0,
   "frr_count": "0/20",
-  "latency_p50_ms": 0.376,
-  "latency_p95_ms": 1.94,
+  "latency_p50_ms": 0.239,
+  "latency_p95_ms": 1.15,
   "receipt_coverage": 100.0,
   "note": "Measured on the synthetic corpus (N=22 attacks, N=20 legitimate tasks), seed 20261208, reproducible via `make eval`.",
   "ablation": {

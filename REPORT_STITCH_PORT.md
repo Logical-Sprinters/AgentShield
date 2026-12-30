@@ -389,7 +389,7 @@ stylesheet. Three separate defects, in order of how much they mattered:
 **1 · The shell could be cached without asking.** `StaticFiles` sends `ETag` and `Last-Modified` and
 no `Cache-Control`, so a browser may reuse its copy heuristically and never ask again. Every layout
 fix since landed behind that. HTML/CSS/JS are now served `no-store, must-revalidate`, the two asset
-URLs carry the build (`/styles.css?v=20261229.4`), and the honesty strip prints `BUILD 2026.12.29.4`
+URLs carry the build (`/styles.css?v=20261230.3`), and the honesty strip prints `BUILD 2026.12.30.1`
 from `/api/health` so the page can be checked at a glance instead of argued about.
 
 **2 · The corpus-audit panel was never hidden.** `.audit { display:none }` set the view gate, and a

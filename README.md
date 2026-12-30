@@ -83,7 +83,7 @@ Keyboard: `1`–`5` switch views, `R` runs, `P` flips the palette, `?` lists eve
 
 ## Which build is on screen?
 
-The honesty strip carries the build the page is being served by (`BUILD 2026.12.29.4`), filled from
+The honesty strip carries the build the page is being served by (`BUILD 2026.12.30.1`), filled from
 `/api/health`. If a layout looks stale, compare that number with the zip you extracted — the shell
 is served `no-store` and the CSS/JS URLs carry the build, so the browser cannot keep an old one.
 
