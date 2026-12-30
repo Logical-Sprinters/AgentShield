@@ -1,7 +1,7 @@
 AgentShield — build identity
 ============================
 
-build       2026.12.30.3
+build       2026.12.30.4
 date        2026-12-30
 theme keys  ledger (dark) · broadside (light)
 palette     76/76 tokens unchanged (scripts/palette_lock.py --check)
@@ -9,13 +9,13 @@ palette     76/76 tokens unchanged (scripts/palette_lock.py --check)
 What this number means
 ----------------------
 The same string is served by the API (/api/health → "build") and printed in the page's
-honesty strip ("BUILD 2026.12.30.3"). If the page shows a different number, the browser is
+honesty strip ("BUILD 2026.12.30.4"). If the page shows a different number, the browser is
 not talking to this tree: an older server is still running on the port, or the browser is
 showing a cached page.
 
 Verify what you are looking at
 -----------------------------
   PowerShell:  (Invoke-RestMethod http://127.0.0.1:8000/api/health).build
-  Expected:    2026.12.30.3
+  Expected:    2026.12.30.4
 
 The full archive carries the git history; `git log -1` there gives the exact commit.

@@ -369,7 +369,7 @@ steps with a `BLOCK` receipt, and the rendered page matched the workspace build.
 
 # Fifth pass · Premium Experience, Interaction Refinement, Brand Integration (30 Dec 2026)
 
-**Build `2026.12.30.3`** · palette `76/76` · every number below was produced on this build, in this
+**Build `2026.12.30.4`** · palette `76/76` · every number below was produced on this build, in this
 workspace, by the command printed beside it.
 
 ## 11.1 · The policy rules panel, rebuilt as a real dialog
@@ -516,7 +516,7 @@ width was spilling its label over the control beside it.
 ## 11.7 · Modified files
 
 ```
-backend/agentshield/api/app.py     build stamp 2026.12.30.3
+backend/agentshield/api/app.py     build stamp 2026.12.30.4
 frontend/index.html                brand bands, access lockup, hero mark, drawer markup, coach, favicons
 frontend/styles.css                drawer + sheet system, selects, brand, coach, motion, scroll lock
 frontend/app.js                    modal layer, motion helpers, coach wiring, stable run labels
@@ -541,3 +541,112 @@ docs/screenshots/                  38 images, re-captured
    Chromium; Firefox and Safari are not exercised here, and `color-mix()` (used for the scrim) needs
    Safari 16.2+ / Firefox 113+.
 5. **No live-model run, no deployed URL, no video.** Nothing in this report claims them.
+
+---
+
+# 12 · Sixth pass — console head realignment, brand lockup split, entry screen
+
+Build `2026.12.30.4`. Three defects reported from screenshots of the running build, plus the design
+work that followed from them. Nothing in the enforcement path, the policy set, the corpus, the
+benchmark or the API changed.
+
+## 12.1 · Console: the third control was not in the group
+
+`Baseline → defended` was the third child of a wrapping flex line. Under roughly 1 200 px the line
+wrapped and that control landed on its own row, above the pair it belongs to — reading as a stray
+button floating over the header.
+
+The head is now a fixed stack: the scenario sentence owns row 1 at full width, and the three
+controls own row 2 as one unbreakable row (`.stage-actions { flex-wrap: nowrap }`, wrapping again
+only under 560 px where a 390 px column genuinely cannot hold three controls).
+
+The control also stopped being a bare underlined link in this context: it wears the same 1 px box,
+same 44 px height and same offset shadow as the policy chip and the run button, because it is the
+same kind of thing.
+
+| | before | after |
+|---|---|---|
+| stage head height (1440 × 900) | 205 px | **154 px** |
+| trace panel height | 329 px | **398 px** |
+| three controls share one row | only above ~1 200 px | 560 – 1 920 px |
+
+The trace panel now also **stretches to fill** the column instead of sitting as a short bordered
+sliver over blank space: `.trace-wrap` is a flex column, `.trace` and its empty state flex inside it.
+This was the "the area below for scroll is so small" half of the report — the box was not only short,
+it did not grow into the space it already had.
+
+## 12.2 · Brand: symbol at artwork scale, wordmark in type
+
+The supplied lockup files bake the wordmark into the image at artwork scale. At a 46 px band that
+wordmark lands around 9 px — legible as a picture, unreadable as identity, and it sat next to an
+11 px `// VIEW` label it had no relationship with.
+
+The header now uses the **symbol file unchanged at 26 px** and sets the name in Inter at 18 px,
+baseline-aligned with the `// VIEW` label (`align-items: baseline`; the mark is centred on its own
+line box). The wordmark still appears exactly once — as type, never as both artwork and type.
+No supplied file is recoloured, cropped, stretched or re-cut; only `height` is ever set, so each
+ratio stays intrinsic. The lockup PNGs remain in `frontend/brand/` for the deck and README.
+
+Under 720 px the name drops to 15 px and the `// VIEW` echo is dropped entirely: the tab strip
+directly below already says which view is selected, so that is the one part that is genuinely
+redundant at that width.
+
+`scripts/check_interactions.py` grew four checks (one mark rendered, wordmark set once in type,
+wordmark ≥ 16 px, name and view label share a baseline) and `tests/test_ui_guards.py` was updated to
+assert the same invariants against the new markup. Count: **74 → 78** interaction checks.
+
+## 12.3 · Entry screen: one bar, not two
+
+Before the demo session opens there are no tabs, so the tab row was an empty band 48 px tall sitting
+under a 42 px brand band that held a 28 px lockup — two rows of chrome, one of them blank, and the
+brand then repeated again at the top of the hero.
+
+Now: the brand band is not rendered before the session opens, and the tab row carries the identity
+instead (`.topbar-brand`, shown only under `body[data-auth="out"]`). That required zeroing
+`--brand-h` and returning the two bars to normal flow in that state — their sticky offsets (40 px /
+104 px) were still measured from a band that no longer existed, which pushed them down over the page.
+
+The hero prints the **symbol alone at 64 px**, not a second wordmark, because the name is already set
+once in the header. Headline is `clamp(34px, 3.4vw, 54px)` Instrument Serif with one italic turn.
+
+The gate card was rebuilt rather than restyled:
+
+- the three "how it works" bands are a 3-across strip instead of a 183 px stack (saves 122 px);
+- the long prose note became three scannable guarantees — no passphrase, nothing stored, same sandbox;
+- an explicit `Press Enter` affordance sits under the submit button;
+- provider sign-in is one row of two disabled chips under a divider that says "unavailable by design",
+  with the explanatory paragraph removed rather than restated.
+
+Result: the card ends at 855 px in a 900 px viewport, so the whole gate — headline, pipeline, live
+benchmark numbers, the disclosure and the form — is above the fold on a laptop.
+
+## 12.4 · Cleanup found while in there
+
+- Five orphaned CSS declarations (`border`, `background`, `border-left`, `padding`) sat between two
+  rules with no selector, left by an earlier edit. Invalid, ignored by the parser, and the reason the
+  compare chips never took those styles. Removed.
+- The `.stage-head` / `.stage-actions` / `.compare-strip` rules existed in three layers with
+  conflicting gaps and paddings; they are now one set, with the sticky-console specifics in one place.
+- Mode-pill and hint text introduced at 10.5 px was raised to 11 px to meet the existing font floor
+  rather than the floor being lowered (four new nodes were caught by `audit_ui`).
+
+## 12.5 · Verification — this build, real output
+
+```
+pytest -q (PYTHONPATH=backend)          65 passed in 73.69s
+scripts/palette_lock.py --check         76/76 colour tokens unchanged in both themes
+scripts/vendor_fonts.py --check         no external font references
+scripts/audit_ui.py --spawn             exit 0 — all checks passed
+                                        contrast 10/10 rows (min 4.16), focus 10/10,
+                                        0 overlaps, 0 small-text nodes, 32 layout rows
+scripts/check_interactions.py           78/78 checks passed
+make eval                               attack success 22/22 → 0/22, false blocks 0/20,
+                                        p50 0.322 ms · p95 1.923 ms
+```
+
+Screenshots re-captured from `2026.12.30.4`: 38 files, same naming as §11.
+
+## 12.6 · Still outstanding, unchanged from §11.8
+
+The cascade re-cut, the `!important` count, browser coverage beyond Chromium, a live-model run, a
+deployed URL and a video are all still outstanding. Nothing above claims them.

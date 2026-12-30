@@ -440,30 +440,39 @@ def test_native_selects_are_painted_by_the_palette(page):
     page.evaluate("document.body.dataset.theme = 'ledger'")
 
 
-def test_brand_lockup_is_single_and_undistorted(page, server):
+def test_brand_mark_is_single_undistorted_and_named_once(page, server):
     state = page.evaluate("""() => {
-        const shown = [...document.querySelectorAll('.win-lockup')]
+        const shown = [...document.querySelectorAll('.win-mark')]
             .filter((i) => getComputedStyle(i).display !== 'none');
         const one = shown[0];
         const r = one.getBoundingClientRect();
+        const name = document.querySelector('.win-name');
+        const view = document.querySelector('.win-view');
+        const nr = name.getBoundingClientRect();
+        const vr = view.getBoundingClientRect();
         return {count: shown.length, src: one.getAttribute('src'),
                 natural: one.naturalWidth / one.naturalHeight, shown: r.width / r.height,
-                duplicates: [...document.querySelectorAll('.win-brand *')]
+                words: [...document.querySelectorAll('.win-brand *')]
                     .filter((e) => e.textContent.trim().toUpperCase() === 'AGENTSHIELD'
                                 && e.getBoundingClientRect().width > 0).length,
+                size: parseFloat(getComputedStyle(name).fontSize),
+                align: getComputedStyle(document.querySelector('.win-brand')).alignItems,
+                sameRow: Math.abs((nr.top + nr.bottom) / 2 - (vr.top + vr.bottom) / 2) < 14,
                 named: document.querySelector('.win-brand').getAttribute('aria-label')};
     }""")
-    assert state["count"] == 1, "exactly one lockup variant should render"
-    assert state["src"].startswith("/assets/brand/agentshield-lockup-")
+    assert state["count"] == 1, "exactly one mark variant should render"
+    assert state["src"].startswith("/assets/brand/agentshield-mark-")
     assert abs(state["shown"] - state["natural"]) / state["natural"] < 0.06, "aspect ratio must be kept"
-    assert state["duplicates"] == 0, "the wordmark must not appear twice"
+    assert state["words"] == 1, "the wordmark is set once, in type"
+    assert state["size"] >= 16, "the wordmark must be legible at header scale"
+    assert state["align"] == "baseline" and state["sameRow"], "name and view label share a baseline"
     assert state["named"] == "AgentShield", "the brand group must carry the accessible name once"
     # the artwork is served, not referenced into the void
     resp = page.request.get(server.rstrip("/") + state["src"])
     assert resp.status == 200 and len(resp.body()) > 2000
     # both palettes have a real file each
     for theme, suffix in (("ledger", "dark"), ("broadside", "light")):
-        assert (ROOT / "frontend" / "brand" / f"agentshield-lockup-{suffix}.png").exists()
+        assert (ROOT / "frontend" / "brand" / f"agentshield-mark-{suffix}.png").exists()
 
 
 def test_motion_never_hides_content_when_it_is_off(page):

@@ -309,27 +309,37 @@ def branding(page, ck: Checker) -> None:
     for theme in ("ledger", "broadside"):
         enter(page, theme)
         info = page.evaluate("""() => {
-            const imgs = [...document.querySelectorAll('.win-lockup')]
+            const imgs = [...document.querySelectorAll('.win-mark')]
               .filter((i) => getComputedStyle(i).display !== 'none');
             const one = imgs[0];
             const r = one.getBoundingClientRect();
+            const name = document.querySelector('.win-name');
+            const view = document.querySelector('.win-view');
+            const nr = name.getBoundingClientRect();
+            const vr = view.getBoundingClientRect();
             return {count: imgs.length, src: one.getAttribute('src'),
                     natural: one.naturalWidth / one.naturalHeight, shown: r.width / r.height,
                     named: document.querySelector('.win-brand').getAttribute('aria-label'),
-                    visibleText: [...document.querySelectorAll('.win-brand *')]
+                    names: [...document.querySelectorAll('.win-brand *')]
                       .filter((e) => e.textContent.trim().toUpperCase() === 'AGENTSHIELD'
                                   && getComputedStyle(e).display !== 'none'
-                                  && e.getBoundingClientRect().width > 0).length};
+                                  && e.getBoundingClientRect().width > 0).length,
+                    nameSize: parseFloat(getComputedStyle(name).fontSize),
+                    brandAlign: getComputedStyle(document.querySelector('.win-brand')).alignItems,
+                    onOneRow: Math.abs((nr.top + nr.bottom) / 2 - (vr.top + vr.bottom) / 2) < 14};
         }""")
-        ck.check(f"{theme}: exactly one lockup is rendered", info["count"] == 1, str(info["count"]))
+        ck.check(f"{theme}: exactly one mark is rendered", info["count"] == 1, str(info["count"]))
         ck.check(f"{theme}: the right artwork for the palette",
                  info["src"].endswith(f"{theme}.png") or ("light" in info["src"]) == (theme == "broadside"),
                  info["src"].rsplit("/", 1)[-1])
         ck.check(f"{theme}: proportions preserved",
                  abs(info["shown"] - info["natural"]) / info["natural"] < 0.06,
                  f'{info["shown"]:.2f} vs {info["natural"]:.2f}')
-        ck.check(f"{theme}: the wordmark is not repeated as text", info["visibleText"] == 0,
-                 str(info["visibleText"]))
+        ck.check(f"{theme}: the wordmark is set once, as type", info["names"] == 1, str(info["names"]))
+        ck.check(f"{theme}: the wordmark is legible, not artwork scale", info["nameSize"] >= 16,
+                 f'{info["nameSize"]:.0f}px')
+        ck.check(f"{theme}: the name and the view label share a baseline",
+                 info["brandAlign"] == "baseline" and info["onOneRow"], info["brandAlign"])
         ck.check(f"{theme}: the brand is named once for assistive tech",
                  info["named"] == "AgentShield", str(info["named"]))
 
@@ -337,15 +347,20 @@ def branding(page, ck: Checker) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     page.wait_for_timeout(400)
     small = page.evaluate("""() => {
-        const lock = [...document.querySelectorAll('.win-lockup')]
+        const lock = [...document.querySelectorAll('.win-mark')]
           .filter((i) => getComputedStyle(i).display !== 'none');
-        const mark = getComputedStyle(document.querySelector('.win-brand'), '::before');
+        const name = document.querySelector('.win-name');
+        const view = document.querySelector('.win-view');
         const bar = document.querySelector('.win-bar').getBoundingClientRect();
-        return {lockups: lock.length, mark: mark.backgroundImage, w: bar.width, h: bar.height,
+        return {marks: lock.length, name: getComputedStyle(name).display,
+                view: getComputedStyle(view).display,
+                src: lock[0] && lock[0].getAttribute('src'), w: bar.width, h: bar.height,
                 overflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1};
     }""")
-    ck.check("mobile: the wordmark is dropped for the symbol", small["lockups"] == 0)
-    ck.check("mobile: the symbol is drawn", "agentshield-mark" in small["mark"])
+    ck.check("mobile: the symbol is drawn", small["marks"] == 1, str(small["marks"]))
+    ck.check("mobile: the name survives, the view echo does not",
+             small["name"] != "none" and small["view"] == "none",
+             f'name {small["name"]} / view {small["view"]}')
     ck.check("mobile: the brand band fits", small["overflow"] and small["h"] <= 56,
              f'{small["w"]:.0f}×{small["h"]:.0f}')
     page.set_viewport_size({"width": 1440, "height": 900})

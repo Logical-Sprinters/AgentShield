@@ -2661,18 +2661,30 @@ body[data-view="access"] .access { display: grid; }
 .scn .tag.hot { color: var(--block); border-color: var(--block); }
 
 /* stage */
-.stage { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.stage-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
-.task-line { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 320px; }
+.stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* The head is a stack of two fixed rows, not a wrapping flex line: the scenario sentence owns
+   row 1 at full width, and the three controls own row 2 as one unbreakable row. Wrapping the
+   third control onto its own line (what used to happen under ~1200px) left "Baseline →
+   defended" floating above the pair it belongs to. */
+.stage-head {
+  display: flex; flex-direction: column; align-items: stretch;
+  gap: 12px; padding: 14px var(--gut) 14px;
+}
+.task-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; min-width: 0; }
 .task-tag {
   font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
-  text-transform: uppercase; color: var(--title); margin: 0;
+  text-transform: uppercase; color: var(--title); margin: 0; flex: none;
 }
 .task-text {
-  margin: 0; font-family: var(--display); font-size: 19px; font-weight: 700;
-  line-height: 1.3; letter-spacing: -.01em; text-transform: none; color: var(--ink);
+  margin: 0; font-family: var(--display); font-size: 18px; font-weight: 700;
+  line-height: 1.32; letter-spacing: -.01em; text-transform: none; color: var(--ink);
 }
-.stage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stage-actions { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+.stage-actions > * { flex: 0 0 auto; }
+@media (max-width: 560px) {
+  .stage-actions { flex-wrap: wrap; }
+  .stage-actions .run-btn, .stage-actions .policy-chip { flex: 1 1 auto; }
+}
 .policy-chip {
   display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px;
   background: var(--surface); color: var(--ink); border: 1px solid var(--rule);
@@ -2686,29 +2698,35 @@ body[data-view="access"] .access { display: grid; }
 .policy-chip #policy-state { color: var(--ink); }
 .policy-chip #policy-state.off { color: var(--block); }
 .stage .run-btn, .stage .compare-btn { box-shadow: 3px 3px 0 var(--rule); padding: 10px 14px; }
-.stage .compare-btn { font-size: 11px; }
+/* the compare toggle is the third control in the row, so it wears the same box as its
+   neighbours instead of the bare underlined link it used to be */
+.stage .compare-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12.5px; font-weight: 550; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 4px;
+  padding: 0 14px; min-height: 44px; align-self: stretch;
+}
+.stage .compare-btn:hover { background: var(--surface-2); border-color: var(--ink-2); color: var(--ink); }
+.stage .compare-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--rule); }
+.stage .policy-chip { min-height: 44px; }
 .stage .kbd {
   font-family: var(--mono); font-size: 11px; padding: 1px 4px;
   background: var(--action-ink); color: var(--action);
 }
 .compare-strip {
-  display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px;
-  background: var(--surface-2); border: 1px solid var(--rule);
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px;
+  background: var(--surface-2); border: 1px solid var(--rule-soft, var(--rule));
   font-family: var(--mono); font-size: 11px; color: var(--ink);
 }
 .compare-strip .cmp { display: flex; align-items: center; gap: 7px; }
 .compare-strip .cmp span { color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 .compare-strip .cmp b { color: var(--ink); font-weight: 500; }
-  border: 0 ; border-radius: 0;
-  background: transparent;
-  border-left: 3px solid var(--danger);
-  padding: 14px 0 14px 16px;
 .cmp-arrow { width: 22px; height: 10px; color: var(--muted); flex: none; }
 
 /* outcome */
 .outcome {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 14px; padding: 16px 18px;
+  gap: 12px; padding: 13px 16px;
 }
 .outcome[data-kind="idle"] { box-shadow: 4px 4px 0 var(--rule); }
 .outcome-kicker {
@@ -2716,7 +2734,7 @@ body[data-view="access"] .access { display: grid; }
   text-transform: uppercase; color: var(--muted);
 }
 .outcome-title {
-  margin: 4px 0 0; font-family: var(--display); font-size: 24px; font-weight: 700;
+  margin: 3px 0 0; font-family: var(--display); font-size: 21px; font-weight: 700;
   line-height: 1.22; letter-spacing: -.01em; text-transform: none; color: var(--ink);
 }
 .outcome-sub { margin: 6px 0 0; font-family: var(--sans); font-size: 12.5px; line-height: 1.5; color: var(--muted); }
@@ -2728,7 +2746,15 @@ body[data-view="access"] .access { display: grid; }
 }
 
 /* trace */
-.trace-wrap { border: 1px solid var(--rule); background: var(--surface); box-shadow: 4px 4px 0 var(--rule); }
+/* the trace panel is the reading surface, so it takes every pixel the head and the outcome
+   do not: the wrap stretches, the trace stretches inside it, and an empty trace fills the box
+   instead of leaving a short bordered sliver over blank space */
+.trace-wrap {
+  border: 1px solid var(--rule); background: var(--surface); box-shadow: 4px 4px 0 var(--rule);
+  min-height: 240px; display: flex; flex-direction: column;
+}
+.trace-wrap > .trace { flex: 1 1 auto; min-height: 0; }
+.trace > .empty { flex: 1 1 auto; }
 .trace { display: flex; flex-direction: column; }
 .trace .step {
   display: block; padding: 12px 14px; border-bottom: 1px solid var(--rule);
@@ -3106,7 +3132,7 @@ body[data-view="access"] .access { display: grid; }
   text-transform: uppercase; color: var(--title-ink);
 }
 .acc-card-body { padding: 18px; }
-.acc-form { display: flex; flex-direction: column; gap: 14px; }
+.acc-form { display: flex; flex-direction: column; gap: 10px; }
 .acc-note {
   margin: 0; padding: 10px 12px; background: var(--surface-2);
   border: 1px solid var(--rule); font-family: var(--sans);
@@ -3924,11 +3950,11 @@ body[data-theme="ledger"] .gf-sel select:focus-visible { outline-color: var(--ti
 /* ── 42 · the console stage header in the reviewed order ─────────────────────
    kicker (scenario id) → task title → controls → baseline/defended strip.
    The design puts the controls under the title, not beside it. */
-.stage-head { display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+.stage-head { display: flex; flex-direction: column; align-items: stretch; gap: 10px;
   align-self: start; flex: 0 0 auto; }
 .stage-head .task-line { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; flex: 0 0 auto; }
 .stage-head .task-text { margin: 0; }
-.stage-head .stage-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.stage-head .stage-actions { display: flex; flex-wrap: nowrap; gap: 8px; align-items: stretch; }
 .stage-head .compare-strip { margin: 0; }
 .task-tag::before { content: ""; }
 
@@ -4987,12 +5013,12 @@ body[data-auth="out"] .win-view { display: none; }
 }
 
 /* the access screen: two columns that actually breathe */
-.access { align-content: start; gap: 40px 48px; padding: 8px 0 32px; }
-.acc-left { display: flex; flex-direction: column; gap: 20px; max-width: 620px; }
-.acc-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.acc-h1 { margin: 0; max-width: 22ch; }
-.acc-lede { margin: 0; font-size: 15px; line-height: 1.62; color: var(--ink-2); max-width: 60ch; }
-.acc-stages { margin: 4px 0 0; }
+.access { align-content: start; gap: 40px 56px; padding: 16px 0 40px; }
+.acc-left { display: flex; flex-direction: column; gap: 24px; max-width: 660px; }
+.acc-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.acc-h1 { margin: 0; max-width: 17ch; }
+.acc-lede { margin: 0; font-size: 16px; line-height: 1.62; color: var(--ink-2); max-width: 58ch; }
+.acc-stages { margin: 4px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .acc-stats { margin-top: 4px; }
 .acc-disclose {
   margin: 8px 0 0; padding: 14px 16px; font-size: 12.5px; line-height: 1.6;
@@ -5006,11 +5032,11 @@ body[data-auth="out"] .win-view { display: none; }
 
 /* the card: wide enough that a form field is a field, not a slot */
 .acc-card { align-self: start; width: 100%; max-width: 480px; justify-self: end; }
-.acc-card-body { padding: 24px 26px 26px; }
+.acc-card-body { padding: 18px 24px 18px; }
 .acc-card .acc-tabs { margin-bottom: 20px; }
 .acc-h3 { margin: 0 0 6px; }
-.acc-sub { margin: 0 0 18px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
-.acc-field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+.acc-sub { margin: 0 0 12px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.acc-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
 .acc-input-wrap input, .acc-field input {
   width: 100%; height: 46px; padding: 0 13px; font-size: 14px;
   color: var(--ink); background: var(--surface); border: 1px solid var(--rule-soft, var(--rule));
@@ -5020,12 +5046,39 @@ body[data-auth="out"] .win-view { display: none; }
 .acc-field input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .acc-field input[aria-invalid="true"] { border-color: var(--danger); }
 .acc-opt { color: var(--muted); font-weight: 400; font-size: 11px; text-transform: none; letter-spacing: 0; }
-.acc-submit { width: 100%; height: 48px; justify-content: center; margin-top: 4px; font-size: 15px; }
+.acc-submit { width: 100%; height: 50px; justify-content: center; margin-top: 6px; font-size: 15px; }
 .acc-note { margin: 14px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
-.acc-divider { margin: 22px 0 14px; }
+.acc-divider { margin: 14px 0 10px; }
 .acc-sso { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.acc-sso-btn { min-height: 44px; border-radius: 4px; }
+.acc-sso-btn { min-height: 38px; border-radius: 4px; }
 .acc-status { margin: 12px 0 0; min-height: 18px; }
+.acc-sso-block .acc-note-sm { margin-top: 10px; }
+
+/* the gate's small print, restated as three scannable guarantees instead of a paragraph:
+   at a glance a judge learns there is no secret, no storage, and no privileged entry */
+.acc-hintline {
+  margin: 10px 0 0; text-align: center;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: var(--muted);
+}
+.acc-hintline kbd {
+  font-family: var(--mono); font-size: 11px; padding: 1px 5px;
+  border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 3px;
+  background: var(--surface-2); color: var(--ink-2);
+}
+.acc-trust {
+  margin: 15px 0 0; padding: 13px 0 0; list-style: none;
+  border-top: 1px solid var(--rule-soft, var(--rule));
+  display: flex; flex-direction: column; gap: 7px;
+}
+.acc-trust li {
+  position: relative; padding-left: 16px;
+  font-size: 12px; line-height: 1.5; color: var(--muted);
+}
+.acc-trust li::before {
+  content: ""; position: absolute; left: 0; top: .55em;
+  width: 5px; height: 5px; background: var(--title);
+}
+.acc-trust b { color: var(--ink-2); font-weight: 600; }
 
 /* phablet and below: one column, form first, nothing to scroll past */
 @media (max-width: 1024px) {
@@ -5077,6 +5130,12 @@ h1, h2, h3, h4, .lh-title, .cmp-h1, .gal-title, .acc-h1, .acc-h3, .band-title,
 h1, .lh-title, .acc-h1, .cmp-h1, .gal-title { font-weight: 700; }
 
 /* the signed-out header is one quiet line, not an empty band */
+/* the brand band is not rendered before the session opens, so the two bars that used to pin
+   below it become ordinary flow rows — otherwise their sticky offsets (40 px / 104 px) push
+   them down over the page they are supposed to sit above */
+body[data-auth="out"] { --brand-h: 0px; }
+body[data-auth="out"] .topbar,
+body[data-auth="out"] .honesty-bar { position: static; }
 body[data-auth="out"] .topbar { min-height: 0; padding: 10px 24px; border-bottom: 0; }
 body[data-auth="out"] .win-sep { display: none; }
 body[data-auth="out"] .shell { padding-top: 8px; }
@@ -5097,9 +5156,18 @@ body[data-auth="in"] .topbar { height: 60px; }
   z-index: 6;
 }
 #stage .stage-head > * { padding-left: 20px; padding-right: 20px; }
-#stage .stage-head .task-line { padding-top: 12px; padding-bottom: 6px; }
-#stage .stage-head .stage-actions { padding-bottom: 12px; }
-#stage .stage-head .compare-strip { margin: 0 20px 10px; }
+#stage .stage-head .task-line { padding-top: 9px; padding-bottom: 0; }
+#stage .stage-head .task-tag { font-size: 11px; letter-spacing: .14em; }
+#stage .stage-head .task-line { gap: 4px; }
+/* the strip is a readout, not a band: one line of mono at 10.5 px */
+#stage .stage-head .compare-strip { padding-top: 4px; padding-bottom: 4px; }
+#stage .stage-head .compare-strip .cmp { flex-direction: row; align-items: baseline; gap: 6px; }
+#stage .stage-head .compare-strip .cmp span,
+#stage .stage-head .compare-strip .cmp b { font-size: 11px; }
+#stage .stage-head { gap: 10px; }
+#stage .stage-head .task-text { font-size: 17px; line-height: 1.35; }
+#stage .stage-head .stage-actions { padding-bottom: 6px; }
+#stage .stage-head .compare-strip { margin: 0 20px 8px; }
 
 /* ══════════════════════════════════════════════════════════════════════════
    66 · NARROW SCREENS — the header stops fighting itself
@@ -5320,7 +5388,7 @@ body[data-auth="out"] .ticker { display: none !important; }
 }
 .lh-title { font-size: clamp(32px, 3.9vw, 56px); line-height: 1.02; }
 .lh-title em, .acc-h1 em, .cmp-h1 em, .gal-title em { font-style: italic; color: var(--title); }
-.acc-h1 { font-size: clamp(30px, 2.9vw, 44px); line-height: 1.06; }
+.acc-h1 { font-size: clamp(34px, 3.4vw, 54px); line-height: 1.02; letter-spacing: -.012em; }
 .cmp-h1, .gal-title { font-size: clamp(26px, 2.3vw, 36px); line-height: 1.1; }
 .band-title { font-size: clamp(22px, 1.9vw, 30px); line-height: 1.12; }
 
@@ -5738,48 +5806,73 @@ body .stage-head .task-tag, #stage-kicker { color: var(--muted) !important; }
 .audit-head .ghost-btn { border-color: currentColor !important; background: transparent !important; opacity: .95; }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   75 · BRAND — the supplied lockup, one variant per theme, never twice
-   The artwork ships as a light-background and a dark-background file. Exactly one <img>
-   is rendered at a time (the other is display:none), so the wordmark exists once in the
-   page and assistive tech reads it once. Nothing is recoloured, cropped or stretched: the
-   width/height attributes carry the intrinsic ratio of each file and `height` alone is set.
+   75 · BRAND — symbol at artwork scale, wordmark set in type beside it
+   The supplied files come as a lockup (symbol + wordmark baked into one image) and as a
+   symbol on its own. At header height the lockup's own wordmark lands around 9 px — legible
+   as artwork, unreadable as identity next to the `// VIEW` label. So the header uses the
+   symbol file unchanged at 26 px and sets the name in Inter next to it, baseline-aligned
+   with that label. The wordmark still appears exactly once (as type, never as both). The
+   lockup files stay in the kit for the deck and the README; nothing is recoloured, cropped,
+   stretched or re-cut — `height` is the only dimension set, so each ratio is intrinsic.
    ══════════════════════════════════════════════════════════════════════════════════════ */
 
-:root { --brand-h: 42px; }
+:root { --brand-h: 46px; }
 
-.win-lockup { display: block; height: 28px; width: auto; flex: none; }
-.win-lockup--light { display: none; }
-body[data-theme="broadside"] .win-lockup--light { display: block; }
-body[data-theme="broadside"] .win-lockup--dark { display: none; }
-.win-brand { gap: 10px; min-width: 0; }
-.win-sep { color: var(--muted); }
-.win-view { color: var(--ink-2); }
+/* symbol at artwork scale, name set in type beside it; the baselines of the name and the
+   `// VIEW` label are aligned, so the left edge reads as one line rather than two sizes
+   floating next to each other */
+.win-mark { display: block; height: 26px; width: auto; flex: none; align-self: center; }
+.win-mark--light { display: none; }
+body[data-theme="broadside"] .win-mark--light { display: block; }
+body[data-theme="broadside"] .win-mark--dark { display: none; }
+.win-brand { gap: 10px; min-width: 0; align-items: baseline; }
+.win-name {
+  font-family: var(--display); font-size: 18px; font-weight: 700;
+  letter-spacing: -.02em; line-height: 1; color: var(--ink);
+  white-space: nowrap;
+}
+.win-sep { color: var(--muted); align-self: center; }
+.win-view { color: var(--ink-2); align-self: center; }
+
+/* ENTRY HEADER :: the same identity, one bar. Before the session opens the tab strip is gone,
+   so the empty row under the brand band is removed and this row carries the name instead. */
+.topbar-brand { display: none; align-items: baseline; gap: 10px; min-width: 0; }
+body[data-auth="out"] .topbar-brand { display: flex; }
+body[data-auth="out"] .win-bar { display: none; }
+.tb-mark { display: block; height: 26px; width: auto; flex: none; align-self: center; }
+.tb-mark--light { display: none; }
+body[data-theme="broadside"] .tb-mark--light { display: block; }
+body[data-theme="broadside"] .tb-mark--dark { display: none; }
+.tb-name {
+  font-family: var(--display); font-size: 18px; font-weight: 700;
+  letter-spacing: -.02em; line-height: 1; color: var(--ink); white-space: nowrap;
+}
+.tb-tag {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted); white-space: nowrap;
+  padding-left: 10px; border-left: 1px solid var(--rule);
+}
 
 /* the dots are the last echo of the window chrome: muted, not decorative colour */
 .win-dots i { background: var(--faint); opacity: .55; }
 
-/* Access screen: the same lockup, larger, in place of the drawn shield */
+/* Access screen: the symbol alone at hero scale — the name is already set once in the header,
+   so this prints the mark, not a second wordmark */
 .acc-logo { display: block; }
-.acc-lockup { display: block; height: 46px; width: auto; flex: none; }
-.acc-lockup--light { display: none; }
-body[data-theme="broadside"] .acc-lockup--light { display: block; }
-body[data-theme="broadside"] .acc-lockup--dark { display: none; }
+.acc-mark-img { display: block; height: 64px; width: auto; flex: none; }
+.acc-mark-img--light { display: none; }
+body[data-theme="broadside"] .acc-mark-img--light { display: block; }
+body[data-theme="broadside"] .acc-mark-img--dark { display: none; }
 
 @media (max-width: 720px) {
   :root { --brand-h: 44px; }
-  /* compact contexts show the symbol alone, cropped at the artwork's own gutter — the
-     wordmark is carried by the nav row and the page title, so repeating it here is noise */
-  .win-lockup { height: 22px; }
-  .win-lockup--light, .win-lockup--dark { display: none !important; }
-  .win-brand::before {
-    content: ""; width: 22px; height: 22px; flex: none;
-    background-repeat: no-repeat; background-position: center; background-size: contain;
-    background-image: url("/assets/brand/agentshield-mark-dark.png");
-  }
-  body[data-theme="broadside"] .win-brand::before {
-    background-image: url("/assets/brand/agentshield-mark-light.png");
-  }
-  .acc-lockup { height: 32px; }
+  /* compact: the mark still leads, the name drops one step, and the view echo goes — the tab
+     strip directly below already says which view is selected, so it is the one part that is
+     genuinely redundant at this width */
+  .win-mark, .tb-mark { height: 22px; }
+  .win-name { font-size: 15px; }
+  .tb-name { font-size: 15px; }
+  .win-sep, .win-view, .tb-tag { display: none; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════

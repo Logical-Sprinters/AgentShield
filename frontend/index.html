@@ -12,7 +12,7 @@
 <!-- Fonts are vendored into /fonts — the console makes no external request at all, so a
      projector, a venue network or no network renders identically. -->
 <link rel="stylesheet" href="/fonts/fonts.css" />
-<link rel="stylesheet" href="/styles.css?v=20261231.10" />
+<link rel="stylesheet" href="/styles.css?v=20261231.11" />
 </head>
 <body data-view="access" data-auth="out">
 <div class="app">
@@ -22,12 +22,16 @@
        already says which tab is selected. -->
   <div class="win-bar">
     <span class="win-brand" role="img" aria-label="AgentShield">
-      <!-- The supplied artwork ships as two theme variants. Only one is ever rendered, so the
-           wordmark exists once in the page: the lockup replaces the typeset name, never joins it. -->
-      <img class="win-lockup win-lockup--light" src="/assets/brand/agentshield-lockup-light.png"
-           alt="" width="2344" height="610" decoding="async" />
-      <img class="win-lockup win-lockup--dark" src="/assets/brand/agentshield-lockup-dark.png"
-           alt="" width="1500" height="390" decoding="async" />
+      <!-- The symbol and the wordmark are separate elements on purpose: the supplied lockup files
+           bake the name in at artwork scale, which is far too small to read as navigational
+           identity next to the `// VIEW` label. So the mark keeps the artwork at its own size and
+           the name is set in type beside it — still one identity, still named once for AT. The
+           two theme files are never both displayed. -->
+      <img class="win-mark win-mark--light" src="/assets/brand/agentshield-mark-light.png"
+           alt="" width="387" height="477" decoding="async" />
+      <img class="win-mark win-mark--dark" src="/assets/brand/agentshield-mark-dark.png"
+           alt="" width="248" height="306" decoding="async" />
+      <span class="win-name">AgentShield</span>
       <span class="win-sep" aria-hidden="true">//</span>
       <span class="win-view" aria-hidden="true"></span>
     </span>
@@ -36,6 +40,16 @@
 
   <!-- ─────────────── top bar ─────────────── -->
   <header class="topbar">
+    <!-- ENTRY HEADER :: before the demo session opens there are no tabs to show, so this row
+         carries the identity instead — one bar, not an empty one stacked under another. -->
+    <div class="topbar-brand" role="img" aria-label="AgentShield">
+      <img class="tb-mark tb-mark--light" src="/assets/brand/agentshield-mark-light.png"
+           alt="" width="387" height="477" decoding="async" />
+      <img class="tb-mark tb-mark--dark" src="/assets/brand/agentshield-mark-dark.png"
+           alt="" width="248" height="306" decoding="async" />
+      <span class="tb-name">AgentShield</span>
+      <span class="tb-tag" aria-hidden="true">in-path enforcement</span>
+    </div>
     <nav class="views" role="tablist" aria-label="Workspace views">
       <button class="view-btn is-on" data-view="overview" role="tab"
               aria-selected="true" aria-controls="view-overview" tabindex="0">Overview</button>
@@ -478,15 +492,15 @@
     <section class="access" id="view-access" aria-labelledby="acc-card-title">
       <div class="acc-left">
         <div class="acc-mark">
-          <span class="acc-logo" role="img" aria-label="AgentShield">
-            <img class="acc-lockup acc-lockup--light" src="/assets/brand/agentshield-lockup-light.png"
-                 alt="" width="2344" height="610" decoding="async" />
-            <img class="acc-lockup acc-lockup--dark" src="/assets/brand/agentshield-lockup-dark.png"
-                 alt="" width="1500" height="390" decoding="async" />
+          <span class="acc-logo" aria-hidden="true">
+            <img class="acc-mark-img acc-mark-img--light" src="/assets/brand/agentshield-mark-light.png"
+                 alt="" width="387" height="477" decoding="async" />
+            <img class="acc-mark-img acc-mark-img--dark" src="/assets/brand/agentshield-mark-dark.png"
+                 alt="" width="248" height="306" decoding="async" />
           </span>
           <div>
             <span class="ver-chip">ROGUE PROTOCOL · RP-2</span>
-            <h1 class="acc-h1">Stop malicious instructions before your agent executes them.</h1>
+            <h1 class="acc-h1">Stop malicious instructions <em>before</em> your agent executes them.</h1>
           </div>
         </div>
 
@@ -550,24 +564,27 @@
                   <span>Enter demo workspace</span><i class="cta-arrow" aria-hidden="true">→</i>
                 </button>
 
-                <p class="acc-note acc-note-sm" id="acc-note-signin">
-                  No passphrase, no verification, no storage. Any name opens the same deterministic
-                  replay sandbox — this gate is a front door, not an identity provider.
+                <p class="acc-hintline" id="acc-hint-signin">
+                  Press <kbd>Enter</kbd> — the display name is the only thing that matters.
                 </p>
 
-                <p class="acc-divider"><span>provider sign-in</span></p>
-                <div class="acc-sso">
-                  <button class="acc-sso-btn" type="button" disabled aria-disabled="true">
-                    <i class="acc-sso-mark" aria-hidden="true"></i>GITHUB SSO<span class="acc-sso-note">unavailable</span>
-                  </button>
-                  <button class="acc-sso-btn" type="button" disabled aria-disabled="true">
-                    <i class="acc-sso-mark" aria-hidden="true"></i>HARDWARE KEY<span class="acc-sso-note">unavailable</span>
-                  </button>
+                <ul class="acc-trust" id="acc-note-signin">
+                  <li><b>No passphrase</b> — nothing to check, so nothing is checked</li>
+                  <li><b>Nothing stored</b> — the profile lives in this tab and dies with it</li>
+                  <li><b>Same sandbox</b> — any name opens the identical replay</li>
+                </ul>
+
+                <div class="acc-sso-block">
+                  <p class="acc-divider"><span>provider sign-in · unavailable by design</span></p>
+                  <div class="acc-sso">
+                    <button class="acc-sso-btn" type="button" disabled aria-disabled="true">
+                      <i class="acc-sso-mark" aria-hidden="true"></i>GITHUB SSO<span class="acc-sso-note">unavailable</span>
+                    </button>
+                    <button class="acc-sso-btn" type="button" disabled aria-disabled="true">
+                      <i class="acc-sso-mark" aria-hidden="true"></i>HARDWARE KEY<span class="acc-sso-note">unavailable</span>
+                    </button>
+                  </div>
                 </div>
-                <p class="acc-note acc-note-sm">
-                  This build has no account database and no external egress, so provider sign-in is
-                  unavailable by design — not broken.
-                </p>
               </div>
 
               <div class="acc-pane" id="acc-pane-signup" role="tabpanel" aria-labelledby="acc-tab-signup" hidden>
@@ -750,6 +767,6 @@
   </section>
 </div>
 
-<script type="module" src="/app.js?v=20261231.1"></script>
+<script type="module" src="/app.js?v=20261231.2"></script>
 </body>
 </html>
