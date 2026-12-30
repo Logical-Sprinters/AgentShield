@@ -351,3 +351,15 @@ resize: it is the same 192 px band in all three, with the trace passing *under* 
    unchanged from the previous build.
 4. Not verified, not claimed: live-model run, deployed URL, video capture, and browser behaviour on
    engines other than Chromium.
+
+## 10.5 · Archives rebuilt from this commit and smoke-tested
+
+| Archive | Files | Size | sha256 |
+|---|---|---|---|
+| `agentshield-r2-judge-slim.zip` | 162 | 3.86 MB | `95989626bf00aca4b71af5b41f95aa8c959c68911254de357fa4aa47daaf13c9` |
+| `agentshield-r2-judge.zip` | 735 | 41.90 MB | `ec14a007bd9fba179dcd627b4b987d6442367a014fb0616aa556bce779bd4c41` |
+
+Both copies are also in `outputs/`. The slim archive was extracted to a clean directory and served on a
+fresh port: `/api/health` reported `build 2026.12.30.2`, the honesty strip printed `BUILD 2026.12.30.2`,
+the console ran A01 to four trace steps with a `BLOCK` receipt, and the rendered page matched the
+workspace build. No `.env`, `__pycache__`, cache or `runs/` directory is inside either archive.
