@@ -226,8 +226,8 @@ Author `OmkarSolat-17 <omkarsolat2007@gmail.com>`, dated 27–31 Dec 2026. Nothi
 
 | File | Files | Size | sha256 (short) |
 |---|---|---|---|
-| `agentshield-r2-judge-slim.zip` | 162 | 3.91 MB | build by `scripts/` from this commit |
-| `agentshield-r2-judge.zip` | 651 | 36.12 MB | full history included |
+| `agentshield-r2-judge-slim.zip` | 162 | 3.86 MB | source, corpus, docs, 26 screenshots |
+| `agentshield-r2-judge.zip` | ≈741 | 41.9 MB | the same tree plus `.git` |
 
 Both in `/home/user/outputs/` and at the workspace root. Hashes are printed by the build step at
 packaging time (`sha256sum agentshield-r2-judge*.zip`); they are deliberately not embedded here,
@@ -355,7 +355,7 @@ resize: it is the same 192 px band in all three, with the trace passing *under* 
 ## 10.5 · Archives rebuilt from this commit and smoke-tested
 
 A slim archive (162 files, 3.86 MB — source, corpus, docs, the 26 screenshots) and a full archive
-(735 files, 41.90 MB — the same tree plus `.git`). Both are copied to `outputs/`. sha256 digests are
+(≈741 files, 41.9 MB — the same tree plus `.git`; the count moves with every commit). Both are copied to `outputs/`. sha256 digests are
 reported alongside the delivery, deliberately **not** written inside the archive: a file cannot contain
 the digest of the archive that contains it, and the previous build shipped a digest that no longer
 matched after the last edit. Extract the archive and run `sha256sum` on it to verify what you received.
