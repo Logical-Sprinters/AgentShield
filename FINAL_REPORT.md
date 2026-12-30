@@ -1,6 +1,6 @@
 # AgentShield — Final Report
 
-**Build `2026.12.30.1`** · branch `main` · HEAD `ed3c746`
+**Build `2026.12.30.1`** · branch `main` · HEAD `f4ebe81`
 Written 30 Dec 2026 from this workspace. Every number below was produced by a command that
 actually ran; nothing is estimated. Where something was not done, §9 says so.
 
@@ -226,8 +226,8 @@ Author `OmkarSolat-17 <omkarsolat2007@gmail.com>`, dated 27–31 Dec 2026. Nothi
 
 | File | Files | Size | sha256 (short) |
 |---|---|---|---|
-| `agentshield-r2-judge-slim.zip` | 161 | 3.90 MB | `5a24b8f7371d71ea1082609b` |
-| `agentshield-r2-judge.zip` | 644 | 36.09 MB | `cf2d0c3a70b3651da675195a` |
+| `agentshield-r2-judge-slim.zip` | 162 | 3.91 MB | `c80f577a20f30f8254a40796` |
+| `agentshield-r2-judge.zip` | 648 | 36.11 MB | `ec357b1ced96b2c64eb841ae` |
 
 Both in `/home/user/outputs/` and at the workspace root. The slim zip excludes `.git`, caches,
 `__pycache__`, `runs/` and any `.env`; it contains the app, the corpus, the docs, `scripts/`,
