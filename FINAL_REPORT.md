@@ -276,3 +276,76 @@ spill at 320 px.
 6. **Browser zoom** was spot-checked at 200 % on Overview and Console only, not all five screens.
 7. **Not verified here:** a live-model run, any hosted URL, and video capture. Nothing in this report
    claims them.
+
+---
+
+# Fourth pass · Visual Architecture Correction (29–30 Dec 2026)
+
+The owners rejected the third-pass build: *clustered, too many curved boxes, heavy*. This pass treated
+that as three separate faults with three root causes, fixed each at the cause, and left the identity
+(palettes, type, ticker, access-first flow) untouched.
+
+## 10.1 · The three reported defects and their causes
+
+| Reported | Actual cause (found in the source, not guessed) | Fix |
+|---|---|---|
+| Sticky header background vanishes when scrolled; buttons float | `.topbar { background: transparent !important }` in the §69 header system, on top of a three-band stack whose bands each had their own `top` offset (`0 / 40 / 104`) and a `--chrome: 145px` guess | `.topbar` is painted with `var(--bg)`, every band has a token height (`--brand-h 38 / --nav-h 52 / --env-h 30`), z-index is fixed at 72/71/70, and `--chrome` is computed from the tokens instead of hard-coded |
+| Console centre panel glitches/flickers while scrolling | `wireScrollEdge()` toggled `.is-compact` at `scrollTop > 48`, changing the stage head from 192 px to 147 px mid-scroll, with 45 lines of override CSS chasing it | The mechanism is **deleted**, not smoothed: the JS toggle is gone and six `.is-compact` blocks are removed from the stylesheet. The head is one stable height; the task, the run controls and the baseline→defended strip stay on screen |
+| Everything is a rounded box | radii were 10/8/14 px applied per component; panels carried *both* a border and a surface; every row, argument and evidence node had its own frame; 24 offset `box-shadow`s | One shape scale (`4px` for panels/controls, `3px` for badges, tests square, circles stay circular), offset shadows removed from every non-overlay surface, and the rule *a panel has a border or a surface, never both* |
+
+## 10.2 · Composition changes
+
+- **One opaque chrome block.** Brand band (teal) → nav row (page colour, bottom rule) → environment
+  strip (`--surface-2`). The ticker is content, not chrome: it scrolls away, which keeps the sticky
+  stack three bands tall and stops it from eating a 900 px viewport.
+- **Sections are open.** `pipeline-card`, `replay-panel`, `band`, `gal-panel`, `cmp-col` and the proof
+  panels lost their frames and now start with a rule on the page colour. The console's three columns
+  are divided by two vertical rules instead of wrapped in three boxes.
+- **Rows are rows.** Scenarios, the console rail, the trace and the compare body are hairline-separated
+  lists with a shared height and a hover tint, not stacks of cards.
+- **Technical blocks are tints.** Arguments, results and "why" text are `--surface-2` blocks with no
+  border, 12 px inset — readable as data, not as nested containers.
+- **The receipt is a chain.** Provenance nodes lost their frames; a vertical rule plus numbered kickers
+  carry the hierarchy. `.outcome` is a 3 px semantic rule on the left, not a card.
+- **Verdicts are labels.** `BLOCKED · NOT EXECUTED` is now a square glyph + word in the semantic colour
+  instead of a bordered pill; text-bearing chips (`OFFLINE · REPLAY`, identity) keep one hairline.
+- **Type.** Same three faces, same role split; uppercase reserved for kickers and column headers.
+
+## 10.3 · Verification actually run
+
+```
+python scripts/palette_lock.py --check   → 76/76 colour tokens unchanged in both themes
+python scripts/vendor_fonts.py --check   → no external font references
+pytest -q                                → 59 passed, 1 warning in 64.11s
+make eval                                → 22/22 baseline · 0/22 defended · 0/20 false blocks
+                                           p50 0.236 ms · p95 1.099 ms (this machine; results.json reset)
+python scripts/audit_ui.py --spawn       → exit 0, all checks passed
+                                           8 widths × 2 palettes × 5 screens
+```
+
+**200 % zoom, all five screens, both themes** (720 × 450 CSS px, which is 1440 × 900 at 200 %): no page
+horizontal overflow on any screen — `scrollWidth == clientWidth == 720` in all 10 combinations. The only
+elements outside the viewport are the ticker's `.ticker-track` and its children, i.e. the marquee strip
+inside its own `overflow:hidden` frame. That is the documented exclusion for animated children.
+
+**Screenshots** — `docs/screenshots/`, 26 files: `01-access`, `02-overview`, `03-console`, `04-compare`,
+`05-gallery` × dark/light × 1440/390, plus `03b-console-scroll{1,2,3}-{dark,light}`, which are the console
+centre column at scroll 0 / 320 / 700 px. Those three are the evidence that the stage head does not
+resize: it is the same 192 px band in all three, with the trace passing *under* an opaque edge.
+
+## 10.4 · What this pass did **not** finish — stated plainly
+
+1. **`!important` went up, not down: 339 → 591.** This is the one place the brief was not met. Most of
+   the additions are load-bearing compensations for older `!important` declarations; two mechanical
+   sweeps (superseded declarations, in-place merges into the original rule bodies) removed 11 dead
+   declarations and merged 7 rules, and stripping the whole new layer of `!important` was tested and
+   failed contrast in 7 probes, so it was reverted. Doing this properly means collapsing the older
+   systems whose rules these override — see 2.
+2. **The cascade re-cut is still not done.** The new work is 4 contiguous sections (70–73) at the end of
+   the file, which is a documented system, not a scattered patch — but `styles.css` is still 5 656 lines
+   with retired sections a human has to scroll past. I did not blind-delete rule blocks at freeze with
+   only a rendered audit as the safety net.
+3. `--tick-dur`, the ticker's straight seam and the theme attribute names (`ledger`/`broadside`) are
+   unchanged from the previous build.
+4. Not verified, not claimed: live-model run, deployed URL, video capture, and browser behaviour on
+   engines other than Chromium.

@@ -263,6 +263,10 @@ body {
   display: grid;
   grid-template-columns: 288px minmax(0,1fr) 410px;
   grid-template-rows: minmax(0,1fr);
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
 }
 body[data-view="console"] .shell { grid-template-columns: 288px minmax(0,1fr) 410px; }
 body[data-view="compare"] .shell { grid-template-columns: minmax(0,1fr) 410px; }
@@ -2163,9 +2167,9 @@ body { background: var(--bg); }
 
 /* ── window bar: names the view you are on ───────────────────────────────── */
 .win-bar {
-  position: sticky; top: 0; z-index: 60;
+  position: sticky; top: 0; z-index: 72;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  height: 40px; padding: 0 14px;
+  height: var(--brand-h); min-height: var(--brand-h);
   background: var(--title); color: var(--title-ink);
   border-bottom: 1px solid var(--rule);
 }
@@ -2365,6 +2369,8 @@ body[data-view="access"] .access { display: grid; }
   text-transform: uppercase; color: var(--ink);
 }
 .pc-note { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--muted); }
+  border: 0 ; border-radius: 4px;
+  background: var(--surface-2);
 .pc-stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px; }
 .pc-stage {
   display: flex; flex-direction: column; gap: 5px; padding: 10px;
@@ -2624,6 +2630,10 @@ body[data-view="access"] .access { display: grid; }
 .compare-strip .cmp { display: flex; align-items: center; gap: 7px; }
 .compare-strip .cmp span { color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 .compare-strip .cmp b { color: var(--ink); font-weight: 500; }
+  border: 0 ; border-radius: 0;
+  background: transparent;
+  border-left: 3px solid var(--danger);
+  padding: 14px 0 14px 16px;
 .cmp-arrow { width: 22px; height: 10px; color: var(--muted); flex: none; }
 
 /* outcome */
@@ -2938,6 +2948,9 @@ body[data-view="access"] .access { display: grid; }
 .gal-col-head, .gal-grid .gal-card {
   display: grid;
   grid-template-columns: 62px minmax(0, 1fr) 148px 54px 208px 210px;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  letter-spacing: .08em;
   gap: 12px; align-items: center;
 }
 .gal-col-head {
@@ -3586,7 +3599,6 @@ body[data-theme="ledger"] #cmp-evidence {
   margin: 0 0 10px;
   padding: 10px 12px;
   background: var(--surface) !important;
-  border: 1px solid var(--rule) !important;
 }
 #inspector .chain .node::before {
   content: ""; position: absolute; left: -25px; top: 11px;
@@ -5283,7 +5295,6 @@ body[data-auth="out"] .ticker { display: none !important; }
 .icon-act:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .theme-act { padding: 0 10px 0 8px; }
 .ps-chip {
-  border: 1px solid var(--rule-soft, var(--rule)) !important; background: transparent !important;
   color: var(--muted) !important; font-family: var(--mono); font-size: 11px !important;
   letter-spacing: .12em; padding: 3px 7px !important; border-radius: 4px;
 }
@@ -5294,7 +5305,11 @@ body[data-auth="out"] .ticker { display: none !important; }
 .honesty-bar {
   min-height: 30px !important; height: 30px !important;
   font-size: 11px !important; letter-spacing: .06em;
-  border-bottom: 0 !important;
+  position: sticky; top: calc(var(--brand-h) + var(--nav-h)); z-index: 70;
+  height: var(--env-h) ; min-height: var(--env-h);
+  background: var(--surface-2);
+  border-top: 0;
+  border-bottom: 1px solid var(--rule-soft, var(--rule));
 }
 .honesty-bar .build-stamp { font-size: 10.5px; opacity: .8; }
 
@@ -5313,8 +5328,6 @@ body[data-auth="out"] .ticker { display: none !important; }
    a sticky bar with a transparent background is what let the page scroll through it */
 .topbar {
   border: 0 !important; border-radius: 4px!important;
-  background: var(--bg) !important; box-shadow: none !important;
-  border-bottom: 1px solid var(--rule-soft, var(--rule)) !important;
   padding: 0 22px !important; height: var(--nav-h) !important;
   display: flex; align-items: center; justify-content: space-between;
 }
@@ -5338,9 +5351,11 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
    (the fixed 54 px height belongs to the desktop one-row layout only) */
 @media (max-width: 1100px) {
   .topbar {
-    height: auto !important; min-height: 0 !important;
+    height: var(--nav-h);
     flex-wrap: wrap; align-items: center; gap: 6px;
     padding: 6px 12px !important;
+  position: sticky; top: var(--brand-h); z-index: 71;
+  border-bottom: 1px solid var(--rule-soft, var(--rule));
   }
   .views { order: 1; width: 100%; overflow-x: auto; scrollbar-width: none; }
   .views::-webkit-scrollbar { height: 0; }
@@ -5403,24 +5418,6 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
   --page-max: 1640px;
 }
 
-.win-bar {
-  position: sticky; top: 0; z-index: 72;
-  height: var(--brand-h); min-height: var(--brand-h);
-  background: var(--title);                 /* the one coloured band */
-}
-.topbar {
-  position: sticky; top: var(--brand-h); z-index: 71;
-  height: var(--nav-h) !important;
-  background: var(--bg) !important;          /* opaque: nothing scrolls through it */
-  border-bottom: 1px solid var(--rule-soft, var(--rule)) !important;
-}
-.honesty-bar {
-  position: sticky; top: calc(var(--brand-h) + var(--nav-h)); z-index: 70;
-  height: var(--env-h) !important; min-height: var(--env-h) !important;
-  background: var(--surface-2) !important;
-  border-top: 0 !important;
-  border-bottom: 1px solid var(--rule-soft, var(--rule)) !important;
-}
 /* the ticker is content, not chrome: it scrolls away with the page and keeps the
    sticky stack three bands tall instead of four */
 .ticker { position: static !important; height: var(--tick-h); min-height: var(--tick-h); }
@@ -5441,12 +5438,6 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── the page grid: one measure, one gutter, one rhythm ───────────────────── */
-.shell {
-  width: 100%;
-  max-width: var(--page-max);
-  margin-inline: auto;
-  padding-inline: var(--page-pad) !important;
-}
 .landing > * + * { margin-top: 0; }
 .landing .hero { padding-bottom: 34px; }
 .landing > section + section { margin-top: 40px; }
@@ -5521,10 +5512,6 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
 }
 .pipeline-card { padding-top: 14px !important; }
 .pc-head { border-bottom: 0 !important; }
-.pc-stage {
-  border: 0 !important; border-radius: 4px !important;
-  background: var(--surface-2) !important;
-}
 .pc-stage.is-action { background: var(--action) !important; }
 .pc-stage.is-title { background: var(--title) !important; }
 
@@ -5559,11 +5546,6 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
 .ghost-btn:hover, .icon-act:hover { background: var(--surface-2) !important; }
 
 /* the table in Scenarios: header rule, row rules, nothing else */
-.gal-col-head {
-  border-bottom: 1px solid var(--rule) !important;
-  background: transparent !important;
-  letter-spacing: .08em;
-}
 .gal-card { padding-block: 13px !important; }
 
 /* the page itself has no corners: radii belong to controls and small blocks, never to
@@ -5628,12 +5610,6 @@ html, body, .app, .shell, .win-bar, .topbar, .honesty-bar, .ticker,
 .rail-body { background: transparent !important; }
 
 /* ── the outcome block and the segmented filter: tint and text, no frames ──── */
-.outcome {
-  border: 0 !important; border-radius: 0 !important;
-  background: transparent !important;
-  border-left: 3px solid var(--danger) !important;
-  padding: 14px 0 14px 16px !important;
-}
 .outcome.is-allow { border-left-color: var(--good) !important; }
 .outcome-kicker { color: var(--muted); }
 .seg, .seg-btn, .rail-tabs, .gal-filters .gf-set {
