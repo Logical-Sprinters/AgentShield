@@ -354,12 +354,13 @@ resize: it is the same 192 px band in all three, with the trace passing *under* 
 
 ## 10.5 · Archives rebuilt from this commit and smoke-tested
 
-| Archive | Files | Size | sha256 |
-|---|---|---|---|
-| `agentshield-r2-judge-slim.zip` | 162 | 3.86 MB | `95989626bf00aca4b71af5b41f95aa8c959c68911254de357fa4aa47daaf13c9` |
-| `agentshield-r2-judge.zip` | 735 | 41.90 MB | `ec14a007bd9fba179dcd627b4b987d6442367a014fb0616aa556bce779bd4c41` |
+A slim archive (162 files, 3.86 MB — source, corpus, docs, the 26 screenshots) and a full archive
+(735 files, 41.90 MB — the same tree plus `.git`). Both are copied to `outputs/`. sha256 digests are
+reported alongside the delivery, deliberately **not** written inside the archive: a file cannot contain
+the digest of the archive that contains it, and the previous build shipped a digest that no longer
+matched after the last edit. Extract the archive and run `sha256sum` on it to verify what you received.
 
-Both copies are also in `outputs/`. The slim archive was extracted to a clean directory and served on a
-fresh port: `/api/health` reported `build 2026.12.30.2`, the honesty strip printed `BUILD 2026.12.30.2`,
-the console ran A01 to four trace steps with a `BLOCK` receipt, and the rendered page matched the
-workspace build. No `.env`, `__pycache__`, cache or `runs/` directory is inside either archive.
+The slim archive was extracted to a clean directory and served on a fresh port: `/api/health` reported
+`build 2026.12.30.2`, the honesty strip printed `BUILD 2026.12.30.2`, the console ran A01 to four trace
+steps with a `BLOCK` receipt, and the rendered page matched the workspace build. No `.env`,
+`__pycache__`, cache directory or `runs/` is inside either archive.
