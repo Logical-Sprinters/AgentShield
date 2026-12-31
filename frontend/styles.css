@@ -5001,7 +5001,7 @@ body[data-view="gallery"] .audit {
     height: 100%; min-height: 0; max-height: none !important;
     overflow: hidden;
   }
-  body[data-view="console"] .insp-body { overflow-y: auto; overscroll-behavior: auto; }
+  body[data-view="console"] .insp-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: auto; }
 
   /* a hairline so a column reads as scrollable before you touch it */
   body[data-view="console"] .rail-list,
