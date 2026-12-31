@@ -4391,6 +4391,18 @@ html { scroll-behavior: auto; }
 
 .view-in { animation: viewIn var(--t-3) var(--ease-out) both; animation-delay: var(--vi-delay, 0ms); }
 
+/* ── a thin scroll-progress hairline under the window chrome ──────────── */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 2px; z-index: 73; pointer-events: none;
+  background: transparent;
+}
+.scroll-progress i {
+  display: block; height: 100%; width: 0;
+  background: var(--accent);
+  transition: width 90ms linear;
+}
+
 /* lists arrive in order, but never later than 220 ms */
 .rail-list > *, .trace > *, #gal-grid > *, .cmp-body > *, #inspector .chain > * {
   animation: rowIn var(--t-2) var(--ease-out) both;
