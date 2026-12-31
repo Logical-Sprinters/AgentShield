@@ -471,7 +471,7 @@ body[data-view="gallery"] .gallery { display: flex; }
 }
 
 /* trace */
-.trace-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 0 40px; }
+.trace-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 0 20px; }
 .trace { display: flex; flex-direction: column; }
 
 .empty { padding: 46px var(--gut); }
