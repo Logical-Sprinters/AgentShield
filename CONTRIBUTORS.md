@@ -5,7 +5,7 @@ reproducible with `git shortlog -sn HEAD` — nothing here is written from memor
 
 ```bash
 $ git shortlog -sn HEAD
-    81  OmkarSolat-17
+    83  OmkarSolat-17
      1  prafullmayanksingh
      1  princekrana0001-svg
      1  smeet-jari18
@@ -15,7 +15,7 @@ $ git shortlog -sn HEAD
 
 | Handle | Commits | Their work in the tree |
 |---|---|---|
-| **@OmkarSolat-17** | 81 | The engine and the receipts (`backend/agentshield/`), the corpus generator and seeded world (`data/`), the zero-build console and both palettes (`frontend/`), the packaging work (`pyproject.toml`, `PACKAGE_REPORT.md`), and the docs. |
+| **@OmkarSolat-17** | 83 | The engine and the receipts (`backend/agentshield/`), the corpus generator and seeded world (`data/`), the zero-build console and both palettes (`frontend/`), the packaging work (`pyproject.toml`, `PACKAGE_REPORT.md`), and the docs. |
 | **@prafullmayanksingh** | 1 | `scripts/verify.py` — `make verify`, the six gates in ascending cost order with one verdict; wired into the `Makefile`, `README.md` and `docs/README.md`. |
 | **@princekrana0001-svg** | 1 | Build hygiene — split the test runner out of the deployed bundle (`requirements.txt` / `requirements-dev.txt`), and corrected `docs/RUN_THE_ZIP.md`. |
 | **@smeet-jari18** | 1 | `SECURITY.md` — reporting scope, the list of things that are deliberately *not* bugs, and what the demo stores. |
