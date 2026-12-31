@@ -5805,8 +5805,8 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
 /* the console is one screen; the ticker sits outside it */
 @media (min-width: 1101px) {
   body[data-view="console"] .shell {
-    height: calc(100dvh - var(--chrome) - var(--tick-h)) !important;
-    max-height: calc(100dvh - var(--chrome) - var(--tick-h)) !important;
+    height: calc(100dvh - var(--chrome)) !important;
+    max-height: calc(100dvh - var(--chrome)) !important;
   }
   body[data-view="console"] .stage-head { position: sticky; top: 0; z-index: 6; background: var(--surface) !important; }
 }
