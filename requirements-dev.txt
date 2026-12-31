@@ -1,5 +1,5 @@
 # Developer / CI only — the app itself runs without any of these.
-pytest>=8.0
+pytest>=8.0          # moved out of requirements.txt so it does not ship to the function
 playwright>=1.44
 
 # starlette's TestClient (used by tests/test_surface.py) imports httpx lazily and

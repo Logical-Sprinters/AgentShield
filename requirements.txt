@@ -2,4 +2,7 @@ fastapi>=0.110
 uvicorn[standard]>=0.27
 pydantic>=2.6
 pyyaml>=6.0
-pytest>=8.0
+
+# pytest lives in requirements-dev.txt on purpose: this file is what the Vercel
+# function installs, and a test runner in a serverless bundle is 5 MB of cold start
+# for something that never runs there.

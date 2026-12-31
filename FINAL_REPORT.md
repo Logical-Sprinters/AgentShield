@@ -1035,3 +1035,22 @@ check_interactions.py               78/78 checks passed
 The hosted URL (one `vercel --prod`, needs your account), the live-model run (needs your key), the
 video, and the GitHub owner path for the CI badge. The cascade re-cut and the `!important` count
 from §14.7 are still open, and are still the two structural debts in the stylesheet.
+
+### 16.7 · Runtime dependencies vs developer dependencies
+
+`pytest` was in `requirements.txt`, which is the file Vercel installs into the function bundle. A
+test runner in a serverless bundle is about 5 MB of deploy weight and cold-start install time for
+something that can never run there. It moved to `requirements-dev.txt` (where playwright and httpx
+already lived), and `requirements.txt` now carries only fastapi, uvicorn, pydantic and pyyaml.
+
+Verified both directions rather than assumed:
+
+```
+venv from requirements.txt only      import agentshield.api.app  ok
+                                     uvicorn on :8074            build 2026.12.30.8, ok=true
+                                     import pytest               ModuleNotFoundError  (as intended)
+venv from requirements.txt + -dev    66 passed, 19 of them browser guards
+```
+
+The cost is one extra line in the instructions, which `docs/RUN_THE_ZIP.md` now states: the app
+needs `requirements.txt`, and the tests and the contrast audit need `requirements-dev.txt` too.

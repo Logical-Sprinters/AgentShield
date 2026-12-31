@@ -73,25 +73,24 @@ synthetic data.
 
 ```powershell
 .\run.ps1 eval                        # 22/22 → 0/22 · 0/20 false blocks · receipts 100 % · seed 20261208
-.\run.ps1 test                        # 54 passed (see note)
+.\run.ps1 test                        # 66 passed (see note)
 python scripts\audit_ui.py --spawn    # contrast, focus, 320–1440 px — "all checks passed"
 python scripts\vendor_fonts.py --check
 git log --oneline                     # commits dated 27–31 Dec 2026
 ```
 
-The 54-test number includes 7 browser guards. Without Playwright those 7 **skip** instead of failing,
-so a bare `pip install -r requirements.txt` gives a smaller count. To get all 54:
+The 66-test number includes 19 browser guards. Without Playwright those 19 **skip** instead of
+failing, so a bare `pip install -r requirements.txt` gives 47 passed / 19 skipped. To get all 66 —
+and to run the contrast audit, which needs a browser too:
 
 ```powershell
-pip install -r requirements-dev.txt
+pip install -r requirements.txt -r requirements-dev.txt
 python -m playwright install chromium
 .\run.ps1 test
 ```
 
-The audit script needs Playwright too (same two commands).
-
-`docs/fidelity/` holds the six reviewed screens beside the shipped build, and
-`docs/fidelity/FIDELITY_AUDIT.md` lists every difference that remains, with the reason.
+`requirements-dev.txt` is the only place pytest and playwright live: `requirements.txt` is what the
+Vercel function installs, and a test runner does not belong in a serverless bundle.
 
 ## Which build am I looking at?
 
