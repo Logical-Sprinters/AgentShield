@@ -4424,6 +4424,7 @@ html { scroll-behavior: auto; }
 .scroll-progress i {
   display: block; height: 100%; width: 0;
   background: var(--accent);
+  box-shadow: 0 0 6px var(--accent-soft);
   transition: width 90ms linear;
 }
 
