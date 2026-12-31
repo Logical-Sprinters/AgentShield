@@ -4485,6 +4485,7 @@ html { scroll-behavior: auto; }
 
 /* ── the bars grow an edge once the page moves ──────────────────────────── */
 .win-bar, .topbar { transition: box-shadow var(--t-2) var(--ease-out); }
+.win-bar, .topbar { transition: box-shadow var(--t-2) var(--ease-out); }
 .win-bar.is-stuck { box-shadow: 0 3px 0 rgba(0,0,0,.28); }
 .topbar.is-stuck { box-shadow: 0 3px 0 var(--shadow, var(--rule)); }
 
