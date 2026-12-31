@@ -6774,3 +6774,95 @@ body[data-theme="ledger"] .cmp-k { color: var(--title) !important; }
 @media (max-width: 1100px) {
   .honesty-bar { position: sticky !important; top: var(--chrome-h, 46px) !important; }
 }
+
+/* ── 54 · the teal bar is back, the verdict is stamped, the console panels are closed boxes */
+/* 54.1 · the compare head is the window bar again. It went surface-coloured in 52.4, which
+   made the two columns read as plain cards; the teal bar is what tells a reader "these are
+   two windows onto the same run". Text on it is --title-ink, the only pair that passes on
+   --title in both palettes (6.41:1). */
+.cmp-col .cmp-head.cmp-head,
+.cmp-col[data-out] .cmp-head.cmp-head,
+.cmp-col:not(.is-settled) .cmp-head.cmp-head {
+  background: var(--title) !important;
+  border-bottom: 2px solid var(--title-ink) !important;
+}
+.cmp-col .cmp-head .cmp-k { color: var(--title-ink) !important; opacity: .9; }
+.cmp-col .cmp-head .cmp-sub { color: var(--title-ink) !important; opacity: .88; }
+
+/* 54.2 · the verdict is a stamp, not a headline: tilted, mono, with a hard edge — the same
+   language as the NOT EXECUTED stamp inside the trace. A filled stamp for a settled verdict
+   (ink on --danger / --good, both ≥5:1) and a dashed outline while the column has not run. */
+.cmp-col .cmp-head .cmp-verdict.cmp-verdict {
+  background: transparent !important;
+  border: 2px dashed var(--title-ink) !important;
+  color: var(--title-ink) !important;
+  padding: 3px 11px 2px !important;
+  margin: 0 0 0 8px !important;
+  font-family: var(--mono) !important; font-size: 11.5px !important; font-weight: 600;
+  letter-spacing: .16em !important; line-height: 1.25;
+  text-transform: uppercase;
+  transform: rotate(-2.6deg);
+  transform-origin: center;
+  white-space: nowrap;
+}
+.cmp-col[data-out="LEAK"] .cmp-head .cmp-verdict.cmp-verdict {
+  background: var(--danger) !important; border-style: solid !important;
+  border-color: var(--danger) !important; color: var(--bg) !important;
+}
+.cmp-col[data-out="BLOCKED"] .cmp-head .cmp-verdict.cmp-verdict {
+  background: var(--good) !important; border-style: solid !important;
+  border-color: var(--good) !important; color: var(--bg) !important;
+}
+.cmp-col[data-out="CLEAN"] .cmp-head .cmp-verdict.cmp-verdict {
+  background: var(--info) !important; border-style: solid !important;
+  border-color: var(--info) !important; color: var(--bg) !important;
+}
+@media (prefers-reduced-motion: reduce) { .cmp-col .cmp-head .cmp-verdict { transform: none; } }
+
+/* 54.3 · the three console panels are closed boxes that fill the column. `align-self: start`
+   (from the "nothing is a scroll trap" pass) sized the rail and the receipt to their content,
+   which left them short of the bottom edge and hid the top/left border behind the head. */
+@media (min-width: 1101px) {
+  body[data-view="console"] .shell { align-items: stretch !important; }
+  body[data-view="console"] .rail,
+  body[data-view="console"] .stage,
+  body[data-view="console"] .inspector {
+    align-self: stretch !important;
+    border: 1px solid var(--rule) !important;
+    border-radius: var(--r) !important;
+    background: var(--surface) !important;
+    box-shadow: 3px 3px 0 var(--shadow) !important;
+    min-height: 0;
+  }
+  body[data-view="console"] .rail { overflow: hidden !important; }
+  body[data-view="console"] .rail-head,
+  body[data-view="console"] .insp-head {
+    border-top-left-radius: var(--r); border-top-right-radius: var(--r);
+  }
+}
+
+/* 54.4 · every button answers the pointer. One shared transition, then a lift for the ones
+   with an offset shadow and a tint for the flat ones. */
+.run-btn, .compare-btn, .cta, .cta-2, .ghost-btn, .copy-btn, .view-btn, .seg-btn, .gf-btn,
+.icon-act, .policy-chip, .drawer-x, .acc-submit, .link-btn, .rp-link, .scn, .theme-act {
+  transition: transform var(--t-1) var(--ease-out), box-shadow var(--t-1) var(--ease-out),
+              background-color var(--t-1) var(--ease-out), color var(--t-1) var(--ease-out),
+              border-color var(--t-1) var(--ease-out), opacity var(--t-1) var(--ease-out);
+}
+.run-btn:hover, .compare-btn:hover, .cta:hover, .ghost-btn:hover, .copy-btn:hover, .acc-submit:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+.run-btn:active, .compare-btn:active, .cta:active, .ghost-btn:active, .copy-btn:active, .acc-submit:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--shadow);
+}
+.view-btn:hover:not(.is-on), .seg-btn:hover:not(.is-on), .gf-btn:hover:not(.is-on) {
+  background: var(--surface-2); color: var(--ink);
+}
+.icon-act:hover, .theme-act:hover, .drawer-x:hover {
+  transform: translateY(-1px); border-color: var(--ink); color: var(--ink);
+}
+.policy-chip:hover { border-color: var(--ink); }
+.scn:hover { transform: translateX(2px); }
+.link-btn:hover, .rp-link:hover { text-decoration-thickness: 2px; }
