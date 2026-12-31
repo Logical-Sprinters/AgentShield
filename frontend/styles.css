@@ -4391,6 +4391,13 @@ html { scroll-behavior: auto; }
 
 .view-in { animation: viewIn var(--t-3) var(--ease-out) both; animation-delay: var(--vi-delay, 0ms); }
 
+/* ── the live dot breathes, so the strip reads as running without a label ── */
+@keyframes dotPulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); }
+  50%      { box-shadow: 0 0 0 6px var(--accent-soft); }
+}
+.live.is-live i { animation: dotPulse 2.4s var(--ease-in-out) infinite; }
+
 /* ── a thin scroll-progress hairline under the window chrome ──────────── */
 .scroll-progress {
   position: fixed; top: 0; left: 0; right: 0;
