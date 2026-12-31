@@ -994,12 +994,12 @@ function prefersReducedMotion() {
 function playViewEntrance(name) {
   if (prefersReducedMotion()) return;
   if (name === "console") {
-    [".rail", "#stage", "#inspector"].forEach((sel, i) => {
+    [".rail", "#stage", ".outcome", "#inspector"].forEach((sel, i) => {
       const el = document.querySelector(sel);
       if (!el) return;
       el.classList.remove("view-in");
       void el.offsetWidth;                    // restart on a repeat visit
-      el.style.setProperty("--vi-delay", `${i * 50}ms`);
+      el.style.setProperty("--vi-delay", `${i * 60}ms`);
       el.classList.add("view-in");
     });
     return;
