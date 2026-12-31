@@ -119,6 +119,17 @@ python -m agentshield.cli run A01 --policy on
 python -m agentshield.cli eval
 ```
 
+**Every gate in one command** — the same set CI runs, in the order a failure is cheapest to fix:
+
+```bash
+make verify              # lock · fonts · tests · rendered audit · interactions · eval
+make verify PY=python3   # same, with an explicit interpreter
+python scripts/verify.py --fast   # skip the two browser gates (~2 min loop)
+```
+
+It prints one line per gate with its wall time and a single verdict at the end, so "is this
+tree shippable?" is one command instead of six remembered ones.
+
 ---
 
 ## Measured results

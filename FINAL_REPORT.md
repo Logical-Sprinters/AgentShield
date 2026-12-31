@@ -1054,3 +1054,26 @@ venv from requirements.txt + -dev    66 passed, 19 of them browser guards
 
 The cost is one extra line in the instructions, which `docs/RUN_THE_ZIP.md` now states: the app
 needs `requirements.txt`, and the tests and the contrast audit need `requirements-dev.txt` too.
+
+### 16.8 · `make verify` — six gates, one command
+
+The gate set had grown to six invocations that live in three different places (the CI workflow,
+the Makefile and my shell history), which is how a gate gets forgotten. `scripts/verify.py` runs
+them in ascending order of cost — palette lock, font scan, tests, rendered audit, interactions,
+evaluation — and prints one line per gate:
+
+```
+══════════════════════════════════════════════════════════════
+VERIFY
+══════════════════════════════════════════════════════════════
+  ok    palette frozen              0.1s   scripts/palette_lock.py --check
+  ok    no external fonts           0.1s   scripts/vendor_fonts.py --check
+  ok    tests                     138.8s   -m pytest -q
+  ok    evaluation                  4.5s   -m agentshield.cli eval
+
+all 4 gates passed.  (+2 browser gate(s) skipped by --fast)
+```
+
+`--fast` drops the two browser gates for a ~2 minute loop while working on the engine or the API;
+the full run adds the rendered audit (~75 s) and the interaction suite (~55 s). Exit code is 0 only
+if every gate passed, so it works as a pre-commit hook or a CI step without parsing.

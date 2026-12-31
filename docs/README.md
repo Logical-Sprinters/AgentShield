@@ -12,6 +12,7 @@ Everything a reviewer might want, in the order they usually want it.
 | [DEPLOY.md](DEPLOY.md) | Vercel step by step, and why serverless needed a code change |
 | [RUN_THE_ZIP.md](RUN_THE_ZIP.md) | running the archive on a clean Windows machine, in PowerShell |
 | [../FINAL_REPORT.md](../FINAL_REPORT.md) | the engineering record: every pass, what broke, what was measured |
+| `make verify` | not a doc — one command that runs every gate and prints a verdict per gate |
 
 Screenshots are not stored here — `make shots` regenerates all 42 into `docs/screenshots/`
 (gitignored). They are generated from the code that is in front of you, so they cannot go stale

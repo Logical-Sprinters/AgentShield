@@ -1,7 +1,7 @@
 PY      ?= python3
 export PYTHONPATH := backend
 
-.PHONY: help data stress run run-llm eval test shots docker clean reset-data
+.PHONY: help data stress run run-llm eval test shots verify docker clean reset-data
 
 help:
 	@echo "make data    regenerate the synthetic world (seeded)"
@@ -10,6 +10,7 @@ help:
 	@echo "make eval    run 22 attacks + 20 legit tasks + ablation + stress set"
 	@echo "make test    run the test suite"
 	@echo "make shots   capture the 42 screenshots into docs/screenshots/ (gitignored)"
+	@echo "make verify  every gate in one command: lock, fonts, tests, audit, interactions, eval"
 	@echo "make docker  build and run the single-container demo"
 	@echo "make reset-data  discard local changes under data/ (see README: 'Why is git dirty?')"
 
@@ -41,6 +42,11 @@ test:
 # CSS change. Needs a running server, or `--spawn` to start one for the capture.
 shots:
 	$(PY) scripts/screenshots.py --spawn
+
+# Every gate, in the order a failure is cheapest to fix. `make verify --fast`
+# (or scripts/verify.py --fast) drops the two browser gates for a ~2 min loop.
+verify:
+	$(PY) scripts/verify.py
 
 docker:
 	docker compose up --build
