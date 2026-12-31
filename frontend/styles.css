@@ -5009,7 +5009,12 @@ body[data-view="gallery"] .audit {
    and the fixed shell just clips them */
 @media (min-width: 1101px) {
   body[data-view="console"] .shell {
-    grid-template-rows: minmax(0, 1fr) !important;
+    /* TWO rows, both declared: the three-step strip sits in its own max-content row, the
+       three panels take the rest. With the old single `minmax(0,1fr)` row the strip was
+       placed in row 1 and the panels wrapped into an implicit row 2 — which, once a run had
+       filled the panels, sized itself to their full height and squeezed row 1 to 0 px, so
+       the panels drew straight over the strip. */
+    grid-template-rows: max-content minmax(0, 1fr) !important;
     align-content: stretch;
   }
   body[data-view="console"] .rail,
@@ -6424,3 +6429,150 @@ body[data-theme="ledger"] .insp-head .copy-btn {
   border: 1px solid var(--rule) !important;
 }
 body[data-theme="ledger"] .rp-chip { background: var(--surface) !important; color: var(--muted) !important; border: 1px solid var(--rule) !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   51 · SECOND JUDGE PASS — spacing, scroll chaining, and a palette that moves
+   ----------------------------------------------------------------------
+   Four things were reported from the running build and every rule below is one
+   of them: two strips were touching the box under them, inner panels swallowed
+   the wheel at their ends, the console's three steps were cramped, and the theme
+   button changed colour with no transition at all.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 51.1 · no strip touches the section under it ───────────────────────── */
+.pipeline-strip {
+  margin: 26px 0 20px !important;
+  padding: 12px 16px !important;
+}
+.replay-panel, .pipeline-strip + section { margin-top: 0; }
+section.replay-panel { padding-top: 0; }
+
+/* the console's three-step strip: bigger, roomier, and clear of the panels below */
+.flow-bar {
+  margin: 2px 0 16px !important;
+  padding: 13px 18px !important;
+  gap: 16px !important;
+  box-shadow: 5px 5px 0 var(--shadow, var(--rule)) !important;
+}
+.fb-k { font-size: 11px !important; letter-spacing: .16em !important; }
+.fb-steps { gap: 14px !important; row-gap: 8px; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.fb-step { white-space: nowrap; flex: none; }
+@media (max-width: 1180px) { .fb-steps { flex-wrap: wrap; overflow: visible; } .fb-step { white-space: normal; } }
+.fb-step { font-size: 14px !important; gap: 9px !important; }
+.fb-step b { font-size: 14px; }
+.fb-n {
+  font-size: 12px !important; padding: 3px 6px !important;
+  background: var(--surface-2); font-weight: 700;
+}
+.fb-arrow { font-size: 15px !important; }
+body[data-view="console"] .shell { row-gap: 16px; }
+
+/* ── 51.2 · the wheel never dies at the end of an inner panel ───────────────
+   `overscroll-behavior: contain` (and `none` on the page) meant that once you hit the
+   top of the receipt column the wheel did nothing: the scroll stayed inside the panel
+   and never handed back to the page. `auto` chains — panel scrolls to its end, then the
+   document continues under your fingers, which is what every reader expects. */
+html, body { overscroll-behavior-y: auto !important; }
+.insp-body, .drawer-body, .rail-list, .stage-scroll, .stage-body,
+#cmp-cols, .cmp-body, .gal-grid, .trace-wrap, .landing, .audit,
+.trace .stage, .inspector .insp-body, .keys-card, .rcpt-body {
+  overscroll-behavior: auto !important;
+  overscroll-behavior-y: auto !important;
+}
+
+/* ── 51.3 · a compare step reads as: who, decided what, with what, and then ── */
+.cs {
+  position: relative;
+  padding: 12px 14px 12px 50px !important;
+  border-top: 1px solid var(--rule-soft, var(--rule));
+}
+.cs:first-child { border-top: 0; }
+.cs::before {
+  content: ""; position: absolute; left: 24px; top: 0; bottom: 0;
+  border-left: 2px solid var(--rule-soft, var(--rule));
+}
+.cs:first-child::before { top: 22px; }
+.cs:last-child::before { bottom: auto; height: 22px; }
+.cs-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 !important; border: 0 !important; background: none !important;
+}
+.cs-n {
+  position: absolute; left: 8px; top: 8px;
+  width: 34px; height: 24px; display: grid; place-items: center;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em;
+  color: var(--ink); background: var(--surface);
+  border: 1px solid var(--rule); z-index: 1;
+}
+.cs-tool {
+  font-family: var(--mono); font-size: 14px !important; letter-spacing: 0;
+  color: var(--ink); font-weight: 600;
+}
+.cs-verdict { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+.cs .badge { font-size: 10.5px !important; padding: 3px 7px !important; }
+.cs-rule { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+.cs-block { margin-top: 8px; }
+.cs-k {
+  display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--faint); margin-bottom: 4px;
+}
+.cs-args {
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 10px; border: 1px solid var(--rule-soft, var(--rule));
+  background: var(--surface-2); padding: 7px 9px; margin: 0 !important;
+}
+.csa-k { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.csa-v {
+  font-family: var(--mono); font-size: 11.5px; color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cs-note {
+  margin: 0 !important; padding: 7px 9px !important;
+  border: 1px solid var(--rule-soft, var(--rule)); background: var(--surface);
+  font-size: 12px !important; color: var(--ink-2); line-height: 1.5;
+  max-height: none !important; -webkit-line-clamp: unset !important;
+  display: block !important;
+}
+.cs-note.warn { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.res-k {
+  display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+  text-transform: uppercase; margin-right: 8px; color: inherit; opacity: .9;
+}
+
+/* ── 51.4 · the receipt in Compare becomes a numbered chain ──────────────── */
+.ce-grid { counter-reset: chain; }
+.ce-grid dt {
+  counter-increment: chain;
+  display: flex !important; align-items: baseline; gap: 8px;
+}
+.ce-grid dt::before {
+  content: counter(chain);
+  font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+  color: var(--title); border: 1px solid currentColor;
+  padding: 1px 4px; line-height: 1.3; min-width: 18px; text-align: center;
+  flex: none;
+}
+.ce-grid dd { line-height: 1.55; }
+
+/* ── 51.5 · the theme change grows out of the button ─────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) { animation: none; }
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) {
+    animation: theme-reveal .55s cubic-bezier(.33, 0, .2, 1) both;
+    transform-origin: 50% 50%;
+  }
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--tx, 92%) var(--ty, 40px)); }
+  to   { clip-path: circle(var(--tr, 160vmax) at var(--tx, 92%) var(--ty, 40px)); }
+}
+
+/* the receipt in Compare: the last row is the answer, so it is the loudest */
+.ce-grid dd.decision {
+  font-size: 13.5px; color: var(--ink);
+}
+.ce-grid dd.decision b { color: var(--danger); letter-spacing: .04em; }
+.ce-grid dd.quote mark { background: var(--danger-soft); color: var(--ink); }
+.ce-grid dd.why { font-family: var(--serif); font-size: 14px; color: var(--ink-2); }

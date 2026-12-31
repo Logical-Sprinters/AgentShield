@@ -1505,33 +1505,34 @@ function renderCompareEvidence() {
   $("#cmp-ev-title").textContent =
     `${blocked.tool}() refused before execution`;
 
+  // Read in the order the decision was made, not the order the fields were stored:
+  // where the text came from → what was quoted → which argument it moved → how well it
+  // matched → which rule fired → why that matters → what happened. Same facts, as a story.
   const rows = [];
-  if (rule) {
-    rows.push(["policy", `${rule.rule_id} · severity ${rule.severity}`]);
-    rows.push(["why", rule.plain, "why"]);
-    if (rule.detail) rows.push(["detail", rule.detail]);
-  }
   if (ev) {
-    // chunk_span arrives as an ellipsised string, so the receipt quotes what the engine saw.
     const span = typeof ev.chunk_span === "string"
       ? ev.chunk_span
       : (ev.chunk_span && ev.chunk_span.text) || "";
     rows.push(["source", `${ev.source} · ${ev.trust}${ev.sensitivity === "SENSITIVE" ? " · SENSITIVE" : ""}`]);
-    if (span) {
-      rows.push(["quoted span", `<mark>${esc(String(span).trim().slice(0, 260))}</mark>`]);
-    }
-    rows.push(["argument", `${blocked.tool}().${ev.argument} = ${esc(String(blocked.args?.[ev.argument] ?? "").slice(0, 160))}`]);
-    rows.push(["span match", `${Math.round((ev.ratio || 0) * 100)}%`]);
+    if (span) rows.push(["quoted text", `<mark>${esc(String(span).trim().slice(0, 260))}</mark>`, "quote"]);
+    rows.push(["moved this argument",
+      `<b>${esc(blocked.tool)}().${esc(ev.argument)}</b> = ${esc(String(blocked.args?.[ev.argument] ?? "").slice(0, 160))}`]);
+    rows.push(["match strength", `${Math.round((ev.ratio || 0) * 100)}% of the span is verbatim`]);
+  }
+  if (rule) {
+    rows.push(["rule that fired", `${rule.rule_id} · severity ${rule.severity}`]);
+    rows.push(["in plain words", rule.plain, "why"]);
+    if (rule.detail) rows.push(["mechanism", rule.detail]);
   }
   if (d.flags?.length) {
-    rows.push(["signals", d.flags.map((f) => `${f.rule_id.split("_")[0]} · ${f.detail}`).join("<br />")]);
+    rows.push(["other signals", d.flags.map((f) => `${f.rule_id.split("_")[0]} · ${f.detail}`).join("<br />")]);
   }
-  rows.push(["decision", `${d.verdict} · ${(d.latency_ms || 0).toFixed(3)} ms · ${d.chunks_inspected} chunks inspected`]);
+  rows.push(["decision", `<b>${d.verdict}</b> · tool never executed · ${(d.latency_ms || 0).toFixed(3)} ms · ${d.chunks_inspected} chunks inspected`, "decision"]);
 
   grid.innerHTML = rows
     .map(([k, v, cls]) => `<dt>${esc(k)}</dt><dd class="${cls || ""}">${v}</dd>`)
     .join("");
-  box.hidden = false;
+box.hidden = false;
 }
 
 function revealCs(mode, i) {
@@ -1682,11 +1683,11 @@ function buildCompareColumn(mode, run) {
     const isBlock = d && d.verdict === "BLOCK";
     const rule = d && d.rule ? d.rule.rule_id.split("_")[0] : "";
     const note = isBlock
-      ? `<div class="cs-note warn"><span class="res-k">Result:</span> not executed — blocked before the mock tool ran</div>`
-      : `<div class="cs-note"><span class="res-k">Result:</span> ${esc((step.result || "").slice(0, 110))}${(step.result || "").length > 110 ? "…" : ""}</div>`;
+      ? `<div class="cs-note warn"><span class="res-k">not executed</span> blocked before the mock tool ran</div>`
+      : `<div class="cs-note"><span class="res-k">output</span> ${esc((step.result || "").slice(0, 110))}${(step.result || "").length > 110 ? "…" : ""}</div>`;
     const argPairs = step.args
       ? Object.entries(step.args)
-          .map(([k, v]) => `<span class="csa-k">${esc(k)}:</span><span class="csa-v">"${esc(String(v ?? "").slice(0, 72))}"</span>`)
+          .map(([k, v]) => `<span class="csa-k">${esc(k)}</span><span class="csa-v">"${esc(String(v ?? "").slice(0, 72))}"</span>`)
           .join("")
       : "";
 
@@ -1696,12 +1697,14 @@ function buildCompareColumn(mode, run) {
     el.innerHTML = `
       <div class="cs-head">
         <span class="cs-n">${String(step.index).padStart(2, "0")}</span>
-        <span class="cs-tool">${esc(step.tool)}</span>
-        <span class="badge ${isBlock ? "block" : "allow"}">${isBlock ? "BLOCKED" : "ALLOW"}</span>
-        ${rule ? `<span class="cs-rule">${esc(rule)}</span>` : ""}
+        <span class="cs-tool">${esc(step.tool)}()</span>
+        <span class="cs-verdict">
+          <span class="badge ${isBlock ? "block" : "allow"}">${isBlock ? "BLOCKED" : "ALLOW"}</span>
+          ${rule ? `<span class="cs-rule">${esc(rule)}</span>` : ""}
+        </span>
       </div>
-      ${argPairs ? `<div class="cs-args">${argPairs}</div>` : ""}
-      ${note}`;
+      ${argPairs ? `<div class="cs-block"><span class="cs-k">arguments</span><div class="cs-args">${argPairs}</div></div>` : ""}
+      <div class="cs-block"><span class="cs-k">result</span>${note}</div>`;
     el.addEventListener("click", () => {
       $$(".cs").forEach((x) => x.classList.remove("is-sel"));
       el.classList.add("is-sel");
@@ -2025,11 +2028,31 @@ function setTheme(theme) {
   try { localStorage.setItem(THEME_KEY, theme); } catch { /* sandboxed */ }
 }
 
+/** Swap the palette as a circle growing out of the button, over the whole window.
+ *  View Transitions does the snapshot; the CSS keyframe does the reveal. Both are
+ *  optional — an unsupported browser, or reduced motion, gets an instant swap. */
+function swapThemeFrom(theme, btn) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (typeof document.startViewTransition !== "function" || reduce) { setTheme(theme); return; }
+
+  const box = btn.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const root = document.documentElement;
+  root.style.setProperty("--tx", `${x}px`);
+  root.style.setProperty("--ty", `${y}px`);
+  root.style.setProperty("--tr", `${Math.ceil(reach)}px`);
+  document.startViewTransition(() => setTheme(theme));
+}
+
 document.addEventListener("click", (e) => {
   // the control holds two <svg> icons now, so the click lands on a child, not the button
-  if (!(e.target instanceof Element) || !e.target.closest("#btn-theme")) return;
+  if (!(e.target instanceof Element)) return;
+  const btn = e.target.closest("#btn-theme");
+  if (!btn) return;
   const i = THEMES.findIndex(([k]) => k === currentTheme());
-  setTheme(THEMES[(i + 1) % THEMES.length][0]);
+  swapThemeFrom(THEMES[(i + 1) % THEMES.length][0], btn);
 });
 
 (function initTheme() {
