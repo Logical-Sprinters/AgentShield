@@ -4414,6 +4414,11 @@ html { scroll-behavior: auto; }
 .gal-card:hover, .acc-card:hover, .proof-item:hover, .cmp-col:hover, .handshake:hover {
   transform: translateY(-2px);
 }
+/* the lift is a hover affordance; a selected or active row stays put so the
+   selection bar and the pressed state do not drift on hover */
+.scn.is-on:hover, .step.is-sel:hover, .cs.is-on:hover, .run-btn:active, .view-btn.is-on:hover {
+  transform: none;
+}
 
 /* ── a thin scroll-progress hairline under the window chrome ──────────── */
 .scroll-progress {
