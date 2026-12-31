@@ -4376,7 +4376,13 @@ body[data-theme="ledger"] .why { background: var(--surface-2) !important; border
   --ease-in-out: cubic-bezier(.4,0,.2,1);
 }
 
-html { scroll-behavior: smooth; }
+/* No `scroll-behavior: smooth` on <html>. Smooth scrolling queues a new animated
+   scroll for every wheel tick; after a fast scroll-down, rapid scroll-up fights the
+   queued animations and the page feels stuck. Wheel and trackpad scrolling must stay
+   instant in both directions. The one deliberate smooth scroll in app.js
+   (scrollIntoView on a trace node) passes `behavior: "smooth"` explicitly and is
+   unaffected by this. */
+html { scroll-behavior: auto; }
 
 @keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes rowIn  { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
