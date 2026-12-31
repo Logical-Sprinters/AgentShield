@@ -18,5 +18,6 @@ services:
     envVars:
       - key: AGENTSHIELD_PLANNER
         value: scripted      # replay mode: no key, no network, cannot fail on camera
-      - key: PORT
-        value: 8000          # overridden by Render at runtime; present so local docker run matches
+      # Do NOT set PORT here. Render assigns it and routes to it; defining PORT
+      # yourself makes the app bind a port Render is not proxying to, and the
+      # health check fails on a service that is running perfectly.

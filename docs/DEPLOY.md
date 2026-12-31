@@ -25,7 +25,7 @@ Then confirm what is actually running:
 
 ```powershell
 (Invoke-RestMethod https://<service>.onrender.com/api/health).build
-# 2026.12.30.10    <- must equal the VERSION file in the zip you deployed
+# 2026.12.30.11    <- must equal the VERSION file in the zip you deployed
 ```
 
 What the Blueprint sets, and why:
@@ -38,6 +38,7 @@ What the Blueprint sets, and why:
 | `region` | `singapore` | closest to IST |
 | `healthCheckPath` | `/api/health` | a deploy that boots but 404s never takes traffic |
 | `AGENTSHIELD_PLANNER` | `scripted` | replay mode: no key, no network, cannot fail on camera |
+| `PORT` | **not set** | Render assigns it and routes to it. Setting it yourself makes the app bind a port Render is not proxying to, and the health check fails on a service that is actually running fine |
 
 **Free-tier behaviour, said plainly:** the service sleeps after 15 minutes idle and the first
 request afterwards takes ~30 s. Open the URL once before you record or demo. State lives inside the

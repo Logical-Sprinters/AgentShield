@@ -82,3 +82,13 @@ def test_dockerfile_honours_the_port_a_host_assigns():
     dockerfile = (ROOT / "Dockerfile").read_text()
     assert "${PORT" in dockerfile, "CMD must expand $PORT"
     assert (ROOT / ".dockerignore").is_file(), "without it the 60 MB .git is uploaded every build"
+
+
+def test_render_blueprint_does_not_pin_port():
+    """Render assigns $PORT and proxies to it. Pinning it in the blueprint is a
+    service that runs correctly and fails its health check anyway."""
+    import yaml
+
+    service = yaml.safe_load((ROOT / "render.yaml").read_text())["services"][0]
+    keys = {e["key"] for e in service["envVars"]}
+    assert "PORT" not in keys, "let Render own PORT — the Dockerfile already reads it"
