@@ -164,11 +164,17 @@ function wireScrollEdge() {
   const bars = [$(".win-bar"), $(".topbar")].filter(Boolean);
   const stage = $("#stage");
   const node = stage && stage.querySelector(".stage-head");
+  const prog = $("#scroll-progress-bar");
   let ticking = false;
 
   const paint = () => {
     const stuck = window.scrollY > 4;
     bars.forEach((b) => b.classList.toggle("is-stuck", stuck));
+    if (prog) {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      prog.style.width = pct.toFixed(2) + "%";
+    }
     /* The stage head is pinned at a fixed height and never resizes: an earlier build
        folded it after 48 px of trace scroll, which read as a jump rather than as a header. */
     ticking = false;
