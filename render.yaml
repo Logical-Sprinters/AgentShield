@@ -1,0 +1,22 @@
+# Render Blueprint — the deployment path that needs no serverless workarounds.
+#
+#   Render → New → Blueprint → pick this repo → Apply.
+#
+# Render builds the Dockerfile from CI-tested ground (the image is built on every
+# push), assigns a port at runtime via $PORT — the Dockerfile already honours it —
+# and the filesystem is writable, so receipts and the inert outbox just work.
+services:
+  - type: web
+    name: agentshield
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: singapore        # closest to IST; oregon / frankfurt / ohio / virginia also work
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: AGENTSHIELD_PLANNER
+        value: scripted      # replay mode: no key, no network, cannot fail on camera
+      - key: PORT
+        value: 8000          # overridden by Render at runtime; present so local docker run matches

@@ -1,0 +1,11 @@
+# The build context is uploaded on every deploy. Without this, .git alone is 60 MB
+# and the Render build starts with a minute of transfer for no reason.
+.git
+.github
+docs/screenshots
+runs
+**/__pycache__
+.pytest_cache
+.venv
+*.zip
+.env

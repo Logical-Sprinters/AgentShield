@@ -263,8 +263,13 @@ vercel login
 vercel --prod
 ```
 
-Vercel is the deployment target. There is no build step and no second code path: the same
-`agentshield.api.app:app` that uvicorn serves locally is what the function imports.
+**Render** is the default: `render.yaml` is a Blueprint and the Dockerfile it builds is the image
+CI builds on every push. Render → **New → Blueprint** → pick the repo → Apply. Nothing to configure,
+no serverless workarounds.
+
+**Vercel** works too (`vercel.json` + `api/index.py`, one rewrite to a Python function) if you want
+the vercel.app link — see [docs/DEPLOY.md](docs/DEPLOY.md), including the `includeFiles` schema trap
+that broke the first deploy.
 
 The app is serverless-safe. The repository is treated as read-only, and everything a run
 *produces* — receipts, the inert outbox, the inert sink — is written to `/tmp/agentshield-state`
@@ -363,8 +368,8 @@ pipeline, three console views, the 42-item corpus, the evaluation, and the live-
 - [x] **Threat model** — [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), including what the demo
       deliberately does not do
 - [x] CI — GitHub Actions, Python 3.11 · 3.12 · 3.13, ran green from a clean virtualenv
-- [ ] Hosted live demo — `vercel.json` + [docs/DEPLOY.md](docs/DEPLOY.md) are ready; `vercel --prod`
-      is the whole deploy
+- [ ] Hosted live demo — `render.yaml` (Blueprint) or `vercel.json`, both in the repo; see
+      [docs/DEPLOY.md](docs/DEPLOY.md)
 - [ ] Signed, tamper-evident receipts (SHA-256 chain) — planned for the January audit round
 
 ## Reporting a security problem

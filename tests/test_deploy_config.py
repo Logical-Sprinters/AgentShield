@@ -63,3 +63,22 @@ def test_vercelignore_keeps_local_artefacts_out_of_the_upload():
     keep = {ln for ln in lines if ln and not ln.startswith("#")}
     for pattern in ("runs/", "**/__pycache__/", "tests/", "*.zip"):
         assert pattern in keep, f"{pattern} should stay out of a public deployment"
+
+
+def test_render_blueprint_builds_the_dockerfile_ci_tests():
+    import yaml
+
+    blueprint = yaml.safe_load((ROOT / "render.yaml").read_text())
+    service = blueprint["services"][0]
+    assert service["runtime"] == "docker", "the Docker path is the one CI verifies"
+    assert (ROOT / service["dockerfilePath"]).is_file()
+    assert service["healthCheckPath"] == "/api/health"
+    env = {e["key"]: e.get("value") for e in service["envVars"]}
+    assert env.get("AGENTSHIELD_PLANNER") == "scripted", "the deploy must not need a provider key"
+
+
+def test_dockerfile_honours_the_port_a_host_assigns():
+    """Render routes to $PORT; a hardcoded 8000 is a deploy that never answers."""
+    dockerfile = (ROOT / "Dockerfile").read_text()
+    assert "${PORT" in dockerfile, "CMD must expand $PORT"
+    assert (ROOT / ".dockerignore").is_file(), "without it the 60 MB .git is uploaded every build"

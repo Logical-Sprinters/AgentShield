@@ -1122,3 +1122,26 @@ costs six milliseconds instead of a build minute and a context switch.
 
 `docs/DEPLOY.md` carries the corrected snippet and the exact error text, because the next person to
 "tidy" that value into a list will hit the same wall.
+
+### 16.11 · Render, because a container is the right shape for this app
+
+The Vercel deploy is fixed (§16.10), but a serverless host fights the design: the tools prove
+leakage *by writing files*, the receipt is evidence produced by a run, and none of that wants a
+read-only filesystem with a 60-second ceiling. Render runs the container, so the workaround
+disappears.
+
+Three changes, all small:
+
+- **`Dockerfile` honours `$PORT`.** `CMD ["sh", "-c", "exec uvicorn … --port ${PORT:-8000}"]`, and
+  the `HEALTHCHECK` reads the same variable. A hardcoded 8000 on Render is a service that builds,
+  starts, and never answers — the worst kind of green.
+- **`render.yaml`** — a Blueprint: `runtime: docker`, the CI-tested Dockerfile, `plan: free`,
+  `region: singapore`, `healthCheckPath: /api/health`, and `AGENTSHIELD_PLANNER=scripted` so the
+  deploy needs no provider key.
+- **`.dockerignore`** — `.git` alone is 60 MB of build context; it was being uploaded on every
+  deploy for nothing.
+
+Verified without Docker (which this sandbox does not have): the exact `CMD` line, run with
+`PORT=10099`, binds 10099 and answers `/api/health` with `build 2026.12.30.10`. Two new assertions
+in `tests/test_deploy_config.py` check the Blueprint and the `$PORT` expansion, so this class of
+"works locally, never answers on the host" defect is now a six-millisecond test.

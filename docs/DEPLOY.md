@@ -1,15 +1,65 @@
-# Deploying the live demo — Vercel
+# Deploying the live demo
 
-Vercel is the deployment target. The repo also runs offline in one command (`make run`), which
-is what the submission is graded on; the deploy exists so there is a URL.
+Two paths, both driven by files already in the repo. The app runs offline in one command
+(`make run`), which is what the submission is graded on; a deploy exists so there is a URL.
 
-`vercel.json` and `api/index.py` are already in the repo. There is no build step, no bundler and
-no second code path: the function imports exactly the same `agentshield.api.app:app` object that
-uvicorn serves locally.
+| Path | What it is | Pick it when |
+|---|---|---|
+| **Render** (Docker) | a long-lived container, writable filesystem, `$PORT` | **default choice** — nothing serverless to work around |
+| **Vercel** (serverless) | a Python function, read-only repo, `/tmp` state | you specifically want the vercel.app link |
 
 ---
 
-## The whole deploy
+## Render — the container path
+
+`render.yaml` is a Blueprint, and the `Dockerfile` it builds is the same image CI builds on every
+push. Nothing in the app needs a code change for this host: it is a normal process on a normal
+filesystem.
+
+1. Push the repo to GitHub.
+2. Render → **New → Blueprint** → pick the repo → **Apply**. It reads `render.yaml`.
+3. First build ≈ 3 minutes (pip install, then the seeded corpus is generated inside the image).
+4. Health check is `/api/health`; Render will not cut traffic over until it answers.
+
+Then confirm what is actually running:
+
+```powershell
+(Invoke-RestMethod https://<service>.onrender.com/api/health).build
+# 2026.12.30.10    <- must equal the VERSION file in the zip you deployed
+```
+
+What the Blueprint sets, and why:
+
+| Setting | Value | Reason |
+|---|---|---|
+| `runtime` | `docker` | the image is CI-tested; no Python-version guessing, no buildpack |
+| `dockerfilePath` | `./Dockerfile` | one definition of the runtime, same as local |
+| `plan` | `free` | fine for a demo; sleeps after 15 min idle |
+| `region` | `singapore` | closest to IST |
+| `healthCheckPath` | `/api/health` | a deploy that boots but 404s never takes traffic |
+| `AGENTSHIELD_PLANNER` | `scripted` | replay mode: no key, no network, cannot fail on camera |
+
+**Free-tier behaviour, said plainly:** the service sleeps after 15 minutes idle and the first
+request afterwards takes ~30 s. Open the URL once before you record or demo. State lives inside the
+container (`/app/runs`, `/app/data/zones/outbox`), so a redeploy or a restart starts clean — which
+is what you want for a demo that proves leakage by writing files.
+
+Local equivalent, which is also how you check the image without Render:
+
+```powershell
+docker build -t agentshield .
+docker run -p 8000:8000 -e PORT=8000 agentshield
+```
+
+---
+
+## Vercel — the serverless path
+
+`vercel.json` and `api/index.py` are in the repo. There is no build step, no bundler and no second
+code path: the function imports exactly the same `agentshield.api.app:app` object that uvicorn
+serves locally.
+
+### The whole deploy
 
 ```powershell
 npm i -g vercel
@@ -37,7 +87,7 @@ cold start.
 
 ---
 
-## What `vercel.json` does
+### What `vercel.json` does
 
 ```json
 {
@@ -69,7 +119,7 @@ cold start.
 
 ---
 
-## Why serverless needed a code change
+### Why serverless needed a code change
 
 The tools are inert *by writing files*: `send_email` writes an `.eml` into `outbox/`, and a canary
 in that file is how leakage is **proved** rather than asserted. Vercel's filesystem is read-only
@@ -96,7 +146,7 @@ and CI runs it with `AGENTSHIELD_STATE_DIR=/tmp/agentshield-state`.
 
 ---
 
-## Cold start
+### Cold start
 
 `/api/ablation` and `/api/stress` would cost ~3 s to compute. On a serverless host they are served
 from the committed `data/corpus/results.json` — the same numbers `make eval` prints and the README
@@ -105,7 +155,7 @@ quotes, so the console cannot disagree with the submission. Measured: **34 ms** 
 
 ---
 
-## The three things that will bite you
+### The three things that will bite you
 
 1. **Deploying a different commit than you submitted.** The honesty strip prints the build; if the
    URL says `2026.12.30.7` and the zip says `2026.12.30.8`, you are looking at two trees. Deploy
@@ -118,7 +168,7 @@ quotes, so the console cannot disagree with the submission. Measured: **34 ms** 
 
 ---
 
-## Local container (not the deployment path)
+### Local container here too
 
 ```powershell
 docker build -t agentshield .
