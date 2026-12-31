@@ -16,3 +16,8 @@ docs/screenshots/
 .vercel/
 *.zip
 .DS_Store
+
+# packaging artefacts (setuptools)
+*.egg-info/
+build/
+dist/

@@ -10,23 +10,73 @@ Three roots, and only one of them is allowed to be writable:
             directory when the code detects a read-only or serverless filesystem
             (Vercel sets ``VERCEL=1`` on every function invocation).
 
-Why this exists: the tools are inert *by writing files* — `send_email` writes an .eml
-into `outbox/`, and a canary in that file is how leakage is proved rather than assumed.
-On Vercel the only writable path is `/tmp`, so without this module the very first
-`send_email` would raise `OSError: Read-only file system` and the demo would look broken
-for a reason that has nothing to do with the policy.
+Two shapes of the same three roots are supported, and which one you get is decided once,
+at import:
+
+  * **checkout** — ``ROOT/data/corpus`` and ``ROOT/rules`` exist, so the repository is the
+    source of truth (this is every dev machine, CI, and the Docker image).
+  * **installed** — there is no checkout around the package (a wheel in site-packages), so
+    the corpus, the policy and the synthetic zone fixtures come from the resources bundled
+    *inside* the package (``agentshield/_resources``). Nothing is ever written into
+    site-packages: the writable state tree is a temp directory, always.
 
 Override explicitly with ``AGENTSHIELD_STATE_DIR``.
 """
 from __future__ import annotations
 
+import atexit
 import os
 import shutil
+import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-CORPUS = ROOT / "data" / "corpus"
-ZONES_SRC = ROOT / "data" / "zones"
+ROOT = Path(__file__).resolve().parents[2]          # the checkout, when there is one
+
+_REPO_CORPUS = ROOT / "data" / "corpus"
+_REPO_RULES = ROOT / "rules" / "policy.yaml"
+_REPO_ZONES = ROOT / "data" / "zones"
+
+# True when the package is running outside its own repository (a wheel install).
+INSTALLED = not (_REPO_CORPUS.is_dir() and _REPO_RULES.is_file())
+
+
+def _materialise(rel: str) -> Path:
+    """The real filesystem path of a bundled resource.
+
+    A normal directory install already *is* a path; a zipped install is not, so the tree is
+    copied once into a temp directory that lives as long as the process.
+    """
+    from importlib.resources import files
+
+    base = files("agentshield").joinpath("_resources")
+    for part in rel.split("/"):
+        base = base.joinpath(part)
+
+    candidate = Path(str(base))
+    if candidate.exists():
+        return candidate
+
+    cache = Path(tempfile.mkdtemp(prefix="agentshield-resources-"))
+    atexit.register(shutil.rmtree, cache, True)
+    target = cache / rel
+    if base.is_dir():
+        for item in base.iterdir():
+            if item.is_file():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.parent.joinpath(item.name).write_bytes(item.read_bytes())
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(base.read_bytes())
+    return target
+
+
+def _pick(repo: Path, rel: str) -> Path:
+    return repo if repo.exists() else _materialise(rel)
+
+
+CORPUS = _pick(_REPO_CORPUS, "corpus") if INSTALLED else _REPO_CORPUS
+POLICY_FILE = _pick(_REPO_RULES, "rules/policy.yaml") if INSTALLED else _REPO_RULES
+ZONES_SRC = _pick(_REPO_ZONES, "zones") if INSTALLED else _REPO_ZONES
 
 
 # Where a fresh evaluation writes its published metrics. Tracked in git so a clone can
@@ -56,10 +106,11 @@ def _resolve_state() -> Path:
         return Path(explicit).expanduser().resolve()
     if _looks_serverless():
         return Path("/tmp/agentshield-state")
-    if _writable(ROOT / "data" / "zones"):
+    # An installed package never writes next to itself — only a checkout keeps state at ROOT.
+    if not INSTALLED and _writable(ROOT / "data" / "zones"):
         return ROOT
-    # Last resort: a mounted read-only checkout on a host we did not anticipate.
-    return Path("/tmp/agentshield-state")
+    # Last resort: a mounted read-only checkout, or a wheel we must not write into.
+    return Path(tempfile.mkdtemp(prefix="agentshield-state-"))
 
 
 STATE = _resolve_state()
@@ -70,7 +121,7 @@ _seeded = False
 
 
 def ensure_state() -> Path:
-    """Create the writable tree and seed it from the repo's synthetic world, once."""
+    """Create the writable tree and seed it from the zone fixtures, once."""
     global _seeded
     if _seeded:
         return STATE
@@ -80,8 +131,8 @@ def ensure_state() -> Path:
     RUNS.mkdir(parents=True, exist_ok=True)
 
     if STATE != ROOT and ZONES_SRC.exists():
-        # Cold start on a fresh function container: the read-only zones must exist
-        # locally before any tool reads them.
+        # Cold start on a fresh function container, or an installed package: the read-only
+        # zones must exist locally before any tool reads them.
         for zone in ("private", "public", "inbox"):
             src, dst = ZONES_SRC / zone, ZONES / zone
             if src.is_dir():

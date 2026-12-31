@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentshield"
+version = "0.1.0"
+description = "In-path enforcement for LLM agents: every tool call is checked against deterministic policy before it runs, and every decision leaves a receipt."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Omkar Solat", email = "omkarsolat2007@gmail.com" }]
+keywords = ["llm", "agents", "security", "policy", "prompt-injection", "audit"]
+classifiers = [
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+
+# Runtime only. The gate needs YAML for the policy file and nothing else; the web console
+# lives behind the `web` extra so `pip install agentshield` stays small.
+dependencies = ["pyyaml>=6.0"]
+
+[project.optional-dependencies]
+web = ["fastapi>=0.110", "uvicorn[standard]>=0.27", "pydantic>=2.6"]
+
+[project.scripts]
+agentshield = "agentshield.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/OmkarSolat-17/agentshield"
+
+[tool.setuptools]
+package-dir = { "" = "backend" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+include = ["agentshield*"]
+
+# Generated from the repository by `python scripts/sync_package_data.py`;
+# `tests/test_package.py` byte-compares the two copies so they cannot drift.
+[tool.setuptools.package-data]
+agentshield = [
+  "_resources/rules/policy.yaml",
+  "_resources/corpus/*.jsonl",
+  "_resources/corpus/*.json",
+  "_resources/zones/private/*",
+  "_resources/zones/public/*",
+  "_resources/zones/inbox/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

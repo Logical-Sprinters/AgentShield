@@ -30,8 +30,12 @@ from ..core.types import (
 )
 from ..provenance.taint import attribute, destination_of
 
+from ..paths import POLICY_FILE
+
 ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_RULES = ROOT / "rules" / "policy.yaml"
+# The checkout's rules/ in a normal clone; the packaged copy when the package is installed
+# somewhere else (see agentshield/paths.py).
+DEFAULT_RULES = POLICY_FILE
 
 IMPLEMENTED = {
     "R1_no_untrusted_recipient",
