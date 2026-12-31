@@ -4720,7 +4720,6 @@ html, body {
   #inspector, .inspector {
     position: sticky; top: 112px;
     max-height: calc(100dvh - 128px);
-    display: flex; flex-direction: column;
     overflow: hidden;
   }
   .inspector .insp-body { min-height: 0; overflow-y: auto; overscroll-behavior: auto; }
