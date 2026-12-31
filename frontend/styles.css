@@ -6797,12 +6797,18 @@ body[data-theme="ledger"] .cmp-k { color: var(--title) !important; }
   border: 2px dashed var(--title-ink) !important;
   color: var(--title-ink) !important;
   padding: 3px 11px 2px !important;
-  margin: 0 0 0 8px !important;
+  /* the tilt pivots the box past its own right edge, and .cmp-col clips: without this
+     margin the corner of the stamp is sliced off by the card border. */
+  margin: 0 9px 0 8px !important;
   font-family: var(--mono) !important; font-size: 11.5px !important; font-weight: 600;
   letter-spacing: .16em !important; line-height: 1.25;
   text-transform: uppercase;
-  transform: rotate(-2.6deg);
+  /* the old chip animated itself in (`verdictLand`, fill-mode both) and its last keyframe
+     pinned transform back to identity, which silently flattened the stamp. The tilt is
+     !important and the legacy animation off; the tilt is the whole point of the element. */
+  transform: rotate(-2.6deg) !important;
   transform-origin: center;
+  animation: none !important;
   white-space: nowrap;
 }
 .cmp-col[data-out="LEAK"] .cmp-head .cmp-verdict.cmp-verdict {
