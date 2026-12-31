@@ -11,6 +11,7 @@ Everything a reviewer might want, in the order they usually want it.
 | [DATASET.md](DATASET.md) | how the synthetic world is generated, seed, counts, and what is intentionally fake |
 | [DEPLOY.md](DEPLOY.md) | Vercel step by step, and why serverless needed a code change |
 | [RUN_THE_ZIP.md](RUN_THE_ZIP.md) | running the archive on a clean Windows machine, in PowerShell |
+| [../SECURITY.md](../SECURITY.md) | what to report, what is deliberately not a bug, and what the demo stores |
 | [../FINAL_REPORT.md](../FINAL_REPORT.md) | the engineering record: every pass, what broke, what was measured |
 | `make verify` | not a doc — one command that runs every gate and prints a verdict per gate |
 

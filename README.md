@@ -367,6 +367,13 @@ pipeline, three console views, the 42-item corpus, the evaluation, and the live-
       is the whole deploy
 - [ ] Signed, tamper-evident receipts (SHA-256 chain) — planned for the January audit round
 
+## Reporting a security problem
+
+See [SECURITY.md](SECURITY.md): what is in scope, what is deliberately not a vulnerability (the
+synthetic canaries, the labelled not-real sign-in, the stateless demo), what the demo stores
+(nothing about you), and the one thing worth reading first — the `BUILD` string, so a finding is
+against the tree that is actually running.
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Omkar Solat.

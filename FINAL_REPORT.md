@@ -1077,3 +1077,20 @@ all 4 gates passed.  (+2 browser gate(s) skipped by --fast)
 `--fast` drops the two browser gates for a ~2 minute loop while working on the engine or the API;
 the full run adds the rendered audit (~75 s) and the interaction suite (~55 s). Exit code is 0 only
 if every gate passed, so it works as a pre-commit hook or a CI step without parsing.
+
+### 16.9 · A security policy that is worth the name
+
+A security project without a `SECURITY.md` is a project that has not thought about being told it is
+wrong. The file says three things, and the second is the one that saves time:
+
+1. **How to report** — one address, the `BUILD` string, the commit, and a request not to open a
+   public issue for something exploitable.
+2. **What is deliberately not a vulnerability**, with a link to the threat model: the labelled
+   synthetic sign-in, the decoy canaries in `data/zones/` (the CI credential scan excludes exactly
+   those), replay-only mode, the stateless unauthenticated demo, and model-level prompt injection
+   being outside the evaluated claim. All five are things a reviewer might otherwise report.
+3. **What the demo stores** — nothing about the visitor: no identity cookie, no telemetry, no
+   account; receipts and inert outbox files go to a per-invocation temp directory and are discarded.
+
+The in-scope table names the six places worth attacking (gate, provenance, inert tools, API,
+console, determinism) rather than "the app", because "the app" is not a thing anyone can test.
