@@ -617,7 +617,8 @@ mark.t[data-trust="USER"]      { background: var(--accent-soft); border-color: v
 .insp-empty strong { color: var(--ink); font-weight: 600; }
 .insp-empty p { margin: 0; max-width: 38ch; }
 
-.verdict-hero { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+.verdict-hero { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; animation: verdictLand 400ms var(--ease-out) both; }
+@keyframes verdictLand { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 .verdict-pill {
   font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
   padding: 0; border: 0; background: none; border-bottom: 2px solid currentColor;
