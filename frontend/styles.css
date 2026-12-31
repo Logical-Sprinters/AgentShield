@@ -4398,6 +4398,13 @@ html { scroll-behavior: auto; }
 }
 .live.is-live i { animation: dotPulse 2.4s var(--ease-in-out) infinite; }
 
+/* ── the active view tab underlines itself, growing from the left ──────── */
+.view-btn.is-on::after {
+  transform-origin: left center;
+  animation: barGrow 220ms var(--ease-out) both;
+}
+@keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
 /* ── a thin scroll-progress hairline under the window chrome ──────────── */
 .scroll-progress {
   position: fixed; top: 0; left: 0; right: 0;
