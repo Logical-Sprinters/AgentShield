@@ -1171,6 +1171,39 @@ body[data-view="overview"] .landing { display: flex; }
 
 /* landing footer band */
 .landing { min-height: 100%; }
+/* ── a sample receipt strip :: fills the gap between the band argument and the footer,
+     so the bottom of the overview carries evidence rather than empty air ────── */
+.receipt-strip {
+  padding: 32px var(--gut) 40px;
+  border-top: 1px solid var(--rule);
+  background: var(--surface);
+}
+.receipt-strip .rs-head { max-width: 60ch; margin-bottom: 20px; }
+.receipt-strip .rs-kicker {
+  font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint);
+  font-family: var(--mono); display: block; margin-bottom: 8px;
+}
+.receipt-strip .rs-title {
+  font-size: 20px; line-height: 1.3; font-weight: 600; color: var(--ink); margin: 0 0 6px;
+  font-family: var(--display);
+}
+.receipt-strip .rs-lede { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); margin: 0; }
+.receipt-strip .rs-receipt {
+  border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
+  background: var(--surface-2); font-size: 12.5px; line-height: 1.7;
+}
+.receipt-strip .rs-row {
+  display: grid; grid-template-columns: 130px 1fr; gap: 16px;
+  padding: 8px 14px; border-bottom: 1px solid var(--rule);
+}
+.receipt-strip .rs-row:last-child { border-bottom: 0; }
+.receipt-strip .rs-k { color: var(--faint); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.receipt-strip .rs-v { color: var(--ink); word-break: break-word; }
+.receipt-strip .rs-block { color: var(--danger); font-weight: 600; }
+.receipt-strip .rs-note {
+  font-size: 12px; color: var(--muted); margin: 12px 0 0; line-height: 1.6;
+}
+
 .landing-foot {
   margin-top: auto; display: flex; align-items: center; justify-content: space-between;
   gap: 24px; padding: 22px var(--gut) 26px; border-top: 1px solid var(--rule);
