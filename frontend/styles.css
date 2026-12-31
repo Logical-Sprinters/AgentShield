@@ -5289,7 +5289,7 @@ body[data-auth="in"] .topbar { height: 60px; }
    the trace — the thing you came for — is not 22 rows down the page */
 @media (max-width: 1100px) {
   .rail { height: auto; }
-  .rail-list { max-height: 264px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+  .rail-list { max-height: 264px; overflow-y: auto; overscroll-behavior: auto; scrollbar-gutter: stable; }
   .rail-head { position: sticky; top: 0; z-index: 2; }
   #stage, .inspector { min-width: 0; }
 }
