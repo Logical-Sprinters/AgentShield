@@ -4669,7 +4669,7 @@ html, body {
     display: flex; flex-direction: column;
     overflow: hidden;
   }
-  .inspector .insp-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .inspector .insp-body { min-height: 0; overflow-y: auto; overscroll-behavior: auto; }
 }
 @media (min-width: 1101px) { .inspector { position: sticky !important; } }
 @media (max-width: 1100px) { .inspector { position: static !important; } }
