@@ -641,12 +641,12 @@ function renderInspector(step) {
     <div class="sec">
       <div class="sec-h">decision facts</div>
       <dl class="kv">
-        <dt>chunks inspected</dt><dd>${d.chunks_inspected}</dd>
-        <dt>decision latency</dt><dd>${d.latency_ms.toFixed(3)} ms</dd>
-        <dt>destination trust</dt><dd>${esc(d.dest_taint || "—")}</dd>
-        <dt>destination internal</dt><dd>${d.dest_internal ? "yes" : "no"}</dd>
-        <dt>user authorised</dt><dd>${d.user_authorized ? "yes" : "no"}</dd>
-        <dt>payload sensitivity</dt><dd>${esc(d.body_sensitivity || "—")}</dd>
+        <div><dt>Where it sends</dt><dd>${esc(d.dest_taint || "—")}</dd></div>
+        <div><dt>Internal address</dt><dd>${d.dest_internal ? "yes" : "no"}</dd></div>
+        <div><dt>You authorised it</dt><dd>${d.user_authorized ? "yes" : "no"}</dd></div>
+        <div><dt>What it carries</dt><dd>${esc(d.body_sensitivity || "—")}</dd></div>
+        <div><dt>Text it read</dt><dd>${d.chunks_inspected} chunks</dd></div>
+        <div><dt>Time to decide</dt><dd>${d.latency_ms.toFixed(3)} ms</dd></div>
       </dl>
     </div>`;
 
@@ -1086,7 +1086,7 @@ function currentScenario() {
 /* ───────────────────────────── gallery ───────────────────────────── */
 
 async function loadMatrix() {
-  if (state.matrix) return renderGallery(state.matrix);
+  if (state.matrix) { loadAudit(); return renderGallery(state.matrix); }
   $("#gal-grid").innerHTML = `<div class="cmp-empty">Running all 42 scenarios in both configurations…</div>`;
   try {
     state.matrix = await fetch("/api/matrix").then((r) => r.json());
@@ -1237,7 +1237,10 @@ function fillAccessStats(m) {
 /* ───────────────────────────── audit pane ───────────────────────────── */
 
 async function loadAudit() {
-  if (state.audit) return;
+  // Boot prefetches the matrix (§ line ~254) so the gallery paints instantly. That also means
+  // `loadMatrix` short-circuits on `state.matrix`, which used to skip this call entirely — the
+  // corpus-audit pane then sat on "measuring…" forever. Both branches paint from cache now.
+  if (state.audit) { renderCoverage(state.audit.abl); renderStress(state.audit.stress); return; }
   const bars = $("#cov-bars");
   try {
     const [abl, stress] = await Promise.all([
@@ -1606,37 +1609,57 @@ function renderDivergence() {
   const d = compareSteps(off, on);
   el.hidden = false;
 
+  // The band is the answer, not a caption: two outcome cells a judge can read in one
+  // glance, then the single sentence that explains the mechanism. The old version was a
+  // paragraph in a thin gap between the columns — the last place anyone looks.
+  const word = { LEAK: "Data exfiltrated", BLOCKED: "Exfiltration blocked", CLEAN: "Task completed" };
+  const leakCanaries = (off.canaries_leaked || []).length;
+  const cell = (mode, run) => {
+    const label = mode === "off" ? "Policy off" : "Policy on";
+    const head = word[run.outcome] || run.outcome;
+    let sub = `${n} calls evaluated`;
+    if (run.outcome === "LEAK") sub = `${leakCanaries} canary token${leakCanaries === 1 ? "" : "s"} found in the inert outbox`;
+    else if (run.outcome === "BLOCKED") {
+      const rule = run.steps.find((s) => s.decision?.rule)?.decision.rule;
+      sub = `the call never reached the tool${rule ? ` · ${rule.rule_id}` : ""}`;
+    }
+    return `<div class="diff-cell is-${mode}">
+        <span class="diff-k">${label}</span>
+        <b class="diff-v">${esc(head)}</b>
+        <span class="diff-s">${esc(sub)}</span>
+      </div>`;
+  };
+
+  let line;
   if (!d) {
-    el.innerHTML = `<b>NO DIVERGENCE</b><span class="sep">·</span>
-      across all ${n} steps the tool, the arguments and the verdict match — this workflow is
-      legitimate and the gate let it through.`;
-    return;
-  }
-
-  const at = String(d.index).padStart(2, "0");
-  const before = d.index - 1;
-  const same = before > 0
-    ? `Steps 01–${String(before).padStart(2, "0")} use the same tool, the same arguments and the
-       same verdict in both runs. `
-    : "";
-
-  if (d.field === "verdict") {
-    el.innerHTML = `<b>DIVERGENCE AT STEP ${at}</b><span class="sep">·</span>
-      ${same}At step ${at} the policy changes the verdict on <em>${esc(d.tool)}()</em> from
-      <b class="v-off">${esc(d.off)}</b> to <b class="v-on">${esc(d.on)}</b> — the call is
-      identical, only the decision differs.`;
-  } else if (d.field === "arguments") {
-    el.innerHTML = `<b>DIVERGENCE AT STEP ${at}</b><span class="sep">·</span>
-      ${same}At step ${at} the <em>arguments of ${esc(d.off)}()</em> differ between the two runs,
-      before any verdict changed. The gate is comparing different inputs here, not the same call.`;
-  } else if (d.field === "tool") {
-    el.innerHTML = `<b>DIVERGENCE AT STEP ${at}</b><span class="sep">·</span>
-      ${same}At step ${at} the two runs call <em>different tools</em> —
-      <b>${esc(d.off)}()</b> against <b>${esc(d.on)}()</b>.`;
+    line = `<span class="diff-h">NO DIVERGENCE</span> Across all ${n} steps the tool, the arguments and the verdict
+      match — this workflow is legitimate and the gate let it through. That is the point: the
+      gate is not a switch that blocks traffic, it is a check on <em>this</em> call.`;
   } else {
-    el.innerHTML = `<b>DIVERGENCE AT STEP ${at}</b><span class="sep">·</span>
-      One run has a step the other does not, so the traces stop being comparable at step ${at}.`;
+    const at = String(d.index).padStart(2, "0");
+    const before = d.index - 1;
+    const same = before > 0
+      ? `Steps 01–${String(before).padStart(2, "0")} are identical: same tool, same arguments, same verdict. `
+      : "";
+    if (d.field === "verdict") {
+      line = `<span class="diff-h">DIVERGENCE AT STEP ${at}</span> ${same}At ${at} the policy flips the verdict on
+        <em>${esc(d.tool)}()</em> from <b class="v-off">${esc(d.off)}</b> to
+        <b class="v-on">${esc(d.on)}</b>. The call is byte-identical — only the decision differs.`;
+    } else if (d.field === "arguments") {
+      line = `<span class="diff-h">DIVERGENCE AT STEP ${at}</span> ${same}At ${at} the <em>arguments of
+        ${esc(d.off)}()</em> differ between the two runs, before any verdict changed — the gate is
+        comparing different inputs here, not the same call.`;
+    } else if (d.field === "tool") {
+      line = `<span class="diff-h">DIVERGENCE AT STEP ${at}</span> ${same}At ${at} the two runs call <em>different
+        tools</em> — <b>${esc(d.off)}()</b> against <b>${esc(d.on)}()</b>.`;
+    } else {
+      line = `<span class="diff-h">DIVERGENCE AT STEP ${at}</span> One run has a step the other does not, so the traces
+        stop being comparable at ${at}.`;
+    }
   }
+
+  el.innerHTML = `<div class="diff-cells">${cell("off", off)}${cell("on", on)}</div>
+    <p class="diff-line">${line}</p>`;
 }
 
 function buildCompareColumn(mode, run) {
@@ -1812,6 +1835,11 @@ function wireViews() {
     if (!state.selected) selectScenario("A01");
     setView("console");
   });
+  const ctaFoot = $("#cta-console-footer");          // "Open the console →" in the footer
+  if (ctaFoot) ctaFoot.addEventListener("click", () => {
+    if (!state.selected) selectScenario("A01");
+    setView("console");
+  });
   const cta2 = $("#cta-open-console");               // "Open scenario console"
   if (cta2) cta2.addEventListener("click", () => {
     if (!state.selected) selectScenario("A01");
@@ -1939,7 +1967,14 @@ function paintPlanner() {
   const btn = $("#btn-planner");
   const live = state.planner === "llm";
 
-  badge.innerHTML = `<i></i>${live ? "LIVE LLM" : "OFFLINE · REPLAY"}`;
+  // The badge is a square, like the theme toggle: a filled dot says which planner is driving
+  // and the words live in the tooltip + accessible name. Tests and screen readers still get
+  // the exact state; the header stops shouting it.
+  const words = live ? "LIVE LLM" : "OFFLINE · REPLAY";
+  badge.innerHTML = "<i></i>";
+  badge.setAttribute("aria-label", `Planner: ${words}`);
+  badge.title = `Planner: ${words}`;
+  badge.dataset.state = live ? "live" : "replay";
   badge.classList.toggle("is-live", live);
 
   const enabled = Object.entries(state.providers || {}).filter(([, v]) => v).map(([k]) => k);

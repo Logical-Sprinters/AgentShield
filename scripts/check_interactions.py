@@ -376,17 +376,31 @@ def first_run(page, ck: Checker) -> None:
     page.wait_for_timeout(700)
     page.click('.view-btn[data-view="console"]')
     page.wait_for_timeout(600)
-    ck.check("first run: the console explains itself once",
-             page.evaluate("!document.querySelector('#console-coach').hidden"))
-    page.click("#coach-close")
-    page.wait_for_timeout(250)
-    ck.check("first run: the note can be dismissed",
-             page.evaluate("document.querySelector('#console-coach').hidden"))
-    for view in ("overview", "gallery", "console"):
+    # §49: the three-line coach card in the rail was replaced by one strip above all three
+    # panels. Same promise — the console says what it is for — with less furniture.
+    ck.check("first run: the console names its three steps",
+             page.evaluate("""(() => {
+               const el = document.querySelector('.flow-bar');
+               if (!el) return false;
+               return getComputedStyle(el).display !== 'none'
+                 && el.querySelectorAll('.fb-step').length === 3;
+             })()"""))
+    ck.check("first run: each panel head carries its step number",
+             page.evaluate("""(() => {
+               const num = (s) => { const e = document.querySelector(s); return e
+                 ? getComputedStyle(e, '::before').content : ''; };
+               return /01/.test(num('.rail-title'))
+                 && /03/.test(num('.insp-title'))
+                 && /02/.test(num('.stage-head .task-tag'));
+             })()"""))
+    for view in ("overview", "gallery"):
         page.click(f'.view-btn[data-view="{view}"]')
         page.wait_for_timeout(450)
-    ck.check("first run: it does not come back on its own",
-             page.evaluate("document.querySelector('#console-coach').hidden"))
+    ck.check("first run: the strip stays inside the console",
+             page.evaluate("""(() => {
+               const el = document.querySelector('.flow-bar');
+               return !!el && getComputedStyle(el).display === 'none';
+             })()"""))
 
 
 def main() -> int:

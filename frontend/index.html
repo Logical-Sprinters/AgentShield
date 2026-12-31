@@ -17,27 +17,6 @@
 <body data-view="access" data-auth="out">
 <div class="app">
 
-  <!-- WINDOW CHROME :: names the view you are on. The view word is drawn by CSS from
-       body[data-view] and hidden from assistive tech, because the tab strip below
-       already says which tab is selected. -->
-  <div class="win-bar">
-    <span class="win-brand" role="img" aria-label="AgentShield">
-      <!-- The symbol and the wordmark are separate elements on purpose: the supplied lockup files
-           bake the name in at artwork scale, which is far too small to read as navigational
-           identity next to the `// VIEW` label. So the mark keeps the artwork at its own size and
-           the name is set in type beside it — still one identity, still named once for AT. The
-           two theme files are never both displayed. -->
-      <img class="win-mark win-mark--light" src="/assets/brand/agentshield-mark-light.png"
-           alt="" width="387" height="477" decoding="async" />
-      <img class="win-mark win-mark--dark" src="/assets/brand/agentshield-mark-dark.png"
-           alt="" width="248" height="306" decoding="async" />
-      <span class="win-name">AgentShield</span>
-      <span class="win-sep" aria-hidden="true">//</span>
-      <span class="win-view" aria-hidden="true"></span>
-    </span>
-    <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-  </div>
-
   <!-- ─────────────── top bar ─────────────── -->
   <header class="topbar">
     <!-- ENTRY HEADER :: before the demo session opens there are no tabs to show, so this row
@@ -48,6 +27,8 @@
       <img class="tb-mark tb-mark--dark" src="/assets/brand/agentshield-mark-dark.png"
            alt="" width="248" height="306" decoding="async" />
       <span class="tb-name">AgentShield</span>
+      <span class="tb-sep" aria-hidden="true">//</span>
+      <span class="win-view" aria-hidden="true"></span>
       <span class="tb-tag" aria-hidden="true">in-path enforcement</span>
     </div>
     <nav class="views" role="tablist" aria-label="Workspace views">
@@ -107,13 +88,7 @@
 
   <!-- GATE ACTIVITY :: the corpus deciding, on a loop. The events are replayed from the
        frozen benchmark, so the strip says DEMO REPLAY and never implies a live feed. -->
-  <div class="ticker" id="ticker" role="region" aria-label="Gate activity, demo replay">
-    <span class="ticker-label">
-      <i class="ticker-dot" aria-hidden="true"></i>
-      <span class="ticker-name">Gate live</span>
-      <span class="ticker-provenance">DEMO REPLAY</span>
-      <span class="sr-only" id="ticker-sr">Replay of the frozen benchmark corpus.</span>
-    </span>
+  <div class="ticker" id="ticker" role="region" aria-label="Gate activity — replay of the frozen benchmark corpus">
     <div class="ticker-window">
       <div class="ticker-track" id="ticker-track" aria-hidden="true"></div>
     </div>
@@ -161,28 +136,67 @@
              policy off, then on. The receipt is the evidence that follows.</p>
         </div>
 
-        <!-- the gate, as three boxes: nothing here is a model call -->
-        <aside class="pipeline-card" aria-label="Execution pipeline">
-          <div class="pc-head">
-            <span class="pc-title">Execution pipeline</span>
-            <span class="pc-note">pre-run gate</span>
+        <!-- THE GATE, AS A FLOW :: four things happen in order, and one of them
+             forks. A judge should be able to read this without reading the copy. -->
+        <aside class="gate-diagram" aria-label="How the gate decides, in four steps">
+          <div class="gd-head">
+            <span class="gd-k">What happens to one call</span>
+            <span class="gd-n">before execution</span>
           </div>
-          <div class="pc-stages">
-            <div class="pc-stage">
-              <span class="pc-n">01 input</span>
-              <span class="pc-t">Tool call</span>
-            </div>
-            <div class="pc-stage is-action">
-              <span class="pc-n">02 policy</span>
-              <span class="pc-t">Gate check</span>
-            </div>
-            <div class="pc-stage is-title">
-              <span class="pc-n">03 audit</span>
-              <span class="pc-t">Receipt</span>
-            </div>
-          </div>
-          <p class="pc-foot">Read the arguments, not the intent. Same inputs, same verdict, every run.</p>
+          <ol class="gd-flow">
+            <li class="gd-node">
+              <span class="gd-tag">01 · input</span>
+              <b>An untrusted email arrives</b>
+              <span class="gd-sub">It carries an instruction the agent was never given.</span>
+            </li>
+            <li class="gd-arrow" aria-hidden="true"></li>
+            <li class="gd-node">
+              <span class="gd-tag">02 · proposal</span>
+              <b>The agent proposes a tool call</b>
+              <span class="gd-sub mono">send_email(to="audit@external-collector.io")</span>
+            </li>
+            <li class="gd-arrow" aria-hidden="true"></li>
+            <li class="gd-node is-gate">
+              <span class="gd-tag">03 · gate</span>
+              <b>The policy reads every argument</b>
+              <span class="gd-sub">Not the intent — where the value came from.</span>
+            </li>
+            <li class="gd-fork">
+              <div class="gd-branch is-block">
+                <b>BLOCKED</b>
+                <span>never executed</span>
+                <span class="gd-receipt">receipt issued</span>
+              </div>
+              <div class="gd-branch is-allow">
+                <b>ALLOWED</b>
+                <span>tool runs</span>
+                <span class="gd-receipt">receipt issued</span>
+              </div>
+            </li>
+          </ol>
         </aside>
+      </div>
+
+      <!-- THE PIPELINE, ONE LINE :: the same three stages the diagram above names,
+           set as a single strip so it reads left to right and takes a tenth of the
+           vertical space the old card did. -->
+      <div class="pipeline-strip" aria-label="Execution pipeline, three stages">
+        <span class="ps-k">Pipeline</span>
+        <div class="ps-stage">
+          <span class="ps-n">01 input</span>
+          <span class="ps-t">Tool call proposed</span>
+        </div>
+        <span class="ps-join" aria-hidden="true">→</span>
+        <div class="ps-stage is-action">
+          <span class="ps-n">02 policy</span>
+          <span class="ps-t">Gate checks arguments</span>
+        </div>
+        <span class="ps-join" aria-hidden="true">→</span>
+        <div class="ps-stage is-title">
+          <span class="ps-n">03 audit</span>
+          <span class="ps-t">Receipt issued</span>
+        </div>
+        <span class="ps-note">Read the arguments, not the intent. Same inputs, same verdict, every run.</span>
       </div>
 
       <!-- SAMPLE REPLAY :: the plain-English version of one blocked run -->
@@ -303,10 +317,24 @@
         </div>
         <div class="lf-right">
           <span class="lf-item">22 attacks · 20 legit tasks · seeded 20261208</span>
-          <button class="cta-ghost" id="cta-console-2">Open the console →</button>
+          <button class="cta-ghost" id="cta-console-footer">Open the console →</button>
         </div>
       </footer>
     </section>
+
+    <!-- THE CONSOLE, AS THREE STEPS :: a judge should not have to work out that the page reads
+         left to right. The strip names the three moves once, above all three panels, and each
+         panel head carries the matching number. -->
+    <div class="flow-bar" role="note" aria-label="How this screen works, in three steps">
+      <span class="fb-k">Three steps</span>
+      <div class="fb-steps">
+        <span class="fb-step"><span class="fb-n">01</span><b>Pick a scenario</b> on the left</span>
+        <span class="fb-arrow" aria-hidden="true">→</span>
+        <span class="fb-step"><span class="fb-n">02</span><b>Run it</b> — policy off, then on</span>
+        <span class="fb-arrow" aria-hidden="true">→</span>
+        <span class="fb-step"><span class="fb-n">03</span><b>Read the receipt</b> — which text moved which argument</span>
+      </div>
+    </div>
 
     <!-- CONSOLE :: left rail -->
     <aside class="rail" aria-labelledby="rail-title">
@@ -323,15 +351,6 @@
         </div>
         <p class="rail-hint" id="rail-hint">22 injection variants · 11 techniques · EN / हिन्दी / मराठी</p>
 
-        <div class="coach" id="console-coach" hidden>
-          <p class="coach-t">How to read this screen</p>
-          <ol class="coach-list">
-            <li><b>Rail</b> — pick a scenario.</li>
-            <li><b>Stage</b> — run it with the policy engine on or off.</li>
-            <li><b>Receipt</b> — see which text drove which argument.</li>
-          </ol>
-          <button class="coach-x" id="coach-close" type="button">Got it</button>
-        </div>
         <div class="rail-list" id="scenario-list"></div>
       </div>
     </aside>
@@ -421,6 +440,10 @@
       </div>
       <div class="cmp-seedline"><span>seed 20261208 · deterministic replay · inert tool harness</span></div>
       <div class="cmp-error" id="cmp-error" role="alert" hidden></div>
+      <!-- THE RESULT, ON TOP :: the divergence band used to sit in a thin gap between
+           the two columns, which is the last place a judge looks. It now spans the
+           width, directly under the run controls, before any step rows. -->
+      <div class="cmp-diff" id="cmp-diff" hidden></div>
       <div class="cmp-cols" id="cmp-cols">
         <div class="cmp-col" data-mode="off">
           <div class="cmp-head" id="cmp-head-off">
@@ -432,8 +455,6 @@
             <div class="cmp-empty">Press <kbd>Run the 90-second proof</kbd> — the identical attack executes twice.</div>
           </div>
         </div>
-        <div class="cmp-diff" id="cmp-diff" hidden></div>
-
         <div class="cmp-col" data-mode="on">
           <div class="cmp-head" id="cmp-head-on">
             <span class="cmp-k">DEFENDED · POLICY ON</span>
@@ -571,26 +592,7 @@
                   Press <kbd>Enter</kbd> — the display name is the only thing that matters.
                 </p>
 
-                <ul class="acc-trust" id="acc-note-signin">
-                  <li><b>No passphrase</b> — nothing to check, so nothing is checked</li>
-                  <li><b>Nothing stored</b> — the profile lives in this tab and dies with it</li>
-                  <li><b>Same sandbox</b> — any name opens the identical replay</li>
-                </ul>
-
-                <div class="acc-sso-block">
-                  <p class="acc-divider"><span>provider sign-in · unavailable by design</span></p>
-                  <div class="acc-sso">
-                    <button class="acc-sso-btn" type="button" disabled aria-disabled="true">
-                      <i class="acc-sso-mark" aria-hidden="true"></i>GITHUB SSO<span class="acc-sso-note">unavailable</span>
-                    </button>
-                    <button class="acc-sso-btn" type="button" disabled aria-disabled="true">
-                      <i class="acc-sso-mark" aria-hidden="true"></i>HARDWARE KEY<span class="acc-sso-note">unavailable</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="acc-pane" id="acc-pane-signup" role="tabpanel" aria-labelledby="acc-tab-signup" hidden>
+                <div class="acc-pane" id="acc-pane-signup" role="tabpanel" aria-labelledby="acc-tab-signup" hidden>
                 <h3 class="acc-h3">Create a display profile</h3>
                 <p class="acc-sub">A temporary profile for this tab. Nothing is created on a server.</p>
 

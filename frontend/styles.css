@@ -54,6 +54,8 @@
   --faint:     #A4967F;
   --rule:      #EFE6D3;   /* hard 2px borders, not hairlines */
   --rule-strong:#EFE6D3;
+  --shadow:    #0A0705;   /* offset shadows: a shadow, not a white slab. `--rule` is the
+                             ink of this theme — correct for borders, wrong under a button. */
 
   --title:     #2FA79B;   /* window chrome: the same teal the light theme uses */
   --title-ink: #08130F;   /* 6.41:1 on --title */
@@ -107,6 +109,7 @@ body[data-theme="broadside"] {               /* SAND — a bound report in dayli
   --faint:     #5C5544;   /* 5.08:1 on --bg-2 — the floor of this palette */
   --rule:      #1D1A13;
   --rule-strong:#1D1A13;
+  --shadow:    #1D1A13;   /* same ink in daylight, as it always was */
 
   --title:     #0A5F5B;   /* deeper forest teal than Paper's, so it stops
                              being the brightest thing on a page of paper */
@@ -313,7 +316,7 @@ body[data-view="gallery"] .gallery { display: flex; }
 .scn.is-on {
   background: var(--surface);
   border-left-color: var(--accent);
-  box-shadow: inset -1px 0 0 var(--rule);
+  box-shadow: inset -1px 0 0 var(--shadow, var(--rule));
 }
 .scn-id {
   font-family: var(--mono); font-size: 11px; color: var(--faint); letter-spacing: .06em;
@@ -1912,13 +1915,13 @@ body {
   letter-spacing: -.01em; text-transform: none;
   color: var(--ink); background: var(--surface);
   border: 1px solid var(--rule); padding: 7px 10px 6px;
-  box-shadow: 4px 4px 0 var(--rule);
+  box-shadow: 4px 4px 0 var(--shadow, var(--rule));
   transition: transform .08s linear, box-shadow .08s linear, background .12s linear;
 }
 .view-btn:hover { color: var(--ink); background: var(--surface-2); }
 .view-btn.is-on {
   color: var(--bg); background: var(--ink); font-weight: 700;
-  box-shadow: 2px 2px 0 var(--rule); transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--shadow, var(--rule)); transform: translate(1px, 1px);
 }
 .view-btn.is-on::after { display: none; }
 
@@ -1926,7 +1929,7 @@ body {
 
 .cta, .run-btn, .cmp-run, .cta-2, .cta-ghost, .compare-btn, .seg-btn, .btn {
   font-family: var(--display); letter-spacing: .04em; text-transform: uppercase;
-  border: 1px solid var(--rule); box-shadow: 4px 4px 0 var(--rule);
+  border: 1px solid var(--rule); box-shadow: 4px 4px 0 var(--shadow, var(--rule));
   transition: transform .08s linear, box-shadow .08s linear, background .12s linear;
 }
 .cta, .run-btn, .cmp-run {
@@ -1943,7 +1946,7 @@ body {
 }
 .cta:active, .run-btn:active, .cmp-run:active, .cta-2:active,
 .cta-ghost:active, .compare-btn:active, .view-btn:active {
-  transform: translate(4px, 4px); box-shadow: 0 0 0 var(--rule);
+  transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow, var(--rule));
 }
 .cta-arrow {
   width: 26px; height: 26px; background: var(--cta-chip); color: inherit;
@@ -1955,7 +1958,7 @@ body {
 /* the policy switch: square, bordered, no pill */
 .switch {
   width: 46px; height: 24px; border: 1px solid var(--rule); background: var(--surface);
-  box-shadow: 2px 2px 0 var(--rule); position: relative;
+  box-shadow: 2px 2px 0 var(--shadow, var(--rule)); position: relative;
 }
 .switch .knob { top: 2px; left: 2px; width: 16px; height: 16px; background: var(--ink); }
 .switch.is-on { background: var(--action); }
@@ -1978,7 +1981,7 @@ body {
 .band, .pillar-box, .outcome, .cmp-col, .stat, .trace-panel {
   background: var(--surface);
   border: 1px solid var(--rule);
-  box-shadow: 4px 4px 0 var(--rule);
+  box-shadow: 4px 4px 0 var(--shadow, var(--rule));
 }
 .honesty-bar { border-bottom: 1px solid var(--rule); background: var(--surface-2); }
 .topbar { border-bottom: 1px solid var(--rule); background: var(--surface); }
@@ -2008,7 +2011,7 @@ body {
   --focus: #F7EEDF;
   background: var(--code-bg); color: var(--code-fg);
   border: 1px solid var(--rule);
-  box-shadow: 4px 4px 0 var(--rule);
+  box-shadow: 4px 4px 0 var(--shadow, var(--rule));
 }
 #inspector .insp-head, .trace .stage-head, #cmp-evidence .cmp-ev-head {
   background: var(--title); color: var(--title-ink);
@@ -2157,9 +2160,9 @@ a { color: var(--info); }
 /* the gallery grid used `background: var(--rule)` behind 1px gaps — with a hard ink
    rule that painted the whole wall in the rule colour. Real gaps instead. */
 .gal-grid { background: var(--bg); gap: 14px; padding: 16px; }
-.gal-card { background: var(--surface); border: 1px solid var(--rule); box-shadow: 4px 4px 0 var(--rule); }
+.gal-card { background: var(--surface); border: 1px solid var(--rule); box-shadow: 4px 4px 0 var(--shadow, var(--rule)); }
 .gal-card:hover { background: var(--surface-2); }
-.gal-card:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--rule); }
+.gal-card:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow, var(--rule)); }
 .gal-grid { box-shadow: none; }
 
 /* ── 15 · pass four ──────────────────────────────────────────────────────── */
@@ -2227,7 +2230,7 @@ a { color: var(--info); }
 }
 .lh-stats > * {
   background: var(--surface); border: 1px solid var(--rule);
-  box-shadow: 4px 4px 0 var(--rule); padding: 10px 12px 11px;
+  box-shadow: 4px 4px 0 var(--shadow, var(--rule)); padding: 10px 12px 11px;
 }
 
 /* the ticker is a strip of small type, so it sits on surface, not on the dimmer
@@ -2236,7 +2239,7 @@ a { color: var(--info); }
 
 /* the sample-replay card is a panel, so its plate is surface — green and red on it
    clear 4.5:1 the way they do not on the page cream */
-.proof { background: var(--surface); border: 1px solid var(--rule); box-shadow: 4px 4px 0 var(--rule); }
+.proof { background: var(--surface); border: 1px solid var(--rule); box-shadow: 4px 4px 0 var(--shadow, var(--rule)); }
 .proof-item { background: var(--surface); }
 .proof-item[data-hit], .proof-item.is-hit { background: var(--danger-soft); }
 
@@ -2299,7 +2302,7 @@ body { background: var(--bg); }
 body[data-view="overview"] .win-view::after { content: "Overview"; }
 body[data-view="console"]  .win-view::after { content: "Console"; }
 body[data-view="compare"]  .win-view::after { content: "Compare"; }
-body[data-view="gallery"]  .win-view::after { content: "Gallery"; }
+body[data-view="gallery"]  .win-view::after { content: "Scenarios"; }
 body[data-view="access"]   .win-view::after { content: "Access"; }
 .win-dots { display: flex; align-items: center; gap: 5px; }
 .win-dots i {
@@ -2334,7 +2337,7 @@ body[data-view="access"]   .win-view::after { content: "Access"; }
 .view-btn.is-on::after { display: none; content: none; }
 
 .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.top-actions .ghost-btn, .top-actions .live { box-shadow: 3px 3px 0 var(--rule); }
+.top-actions .ghost-btn, .top-actions .live { box-shadow: 3px 3px 0 var(--shadow, var(--rule)); }
 .top-actions .ghost-btn {
   padding: 7px 14px; background: var(--surface); color: var(--ink);
   border: 1px solid var(--rule); border-radius: 4px;
@@ -2342,7 +2345,7 @@ body[data-view="access"]   .win-view::after { content: "Access"; }
   text-transform: uppercase; line-height: 1; cursor: pointer;
 }
 .top-actions .ghost-btn:hover { background: var(--surface-2); }
-.top-actions .ghost-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--rule); }
+.top-actions .ghost-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--shadow, var(--rule)); }
 .top-actions .live {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px;
   background: var(--surface-2); border: 1px solid var(--rule);
@@ -2400,7 +2403,7 @@ body[data-view="access"] .access { display: grid; }
 .pipeline-card, .replay-panel, .proof, .rail, .outcome, .inspector, .audit,
 .cmp-col, .cmp-evidence, .gal-panel, .acc-card, .handshake, .cmp-diff, .band {
   background: var(--surface); border: 1px solid var(--rule);
-  border-radius: 4px; box-shadow: 4px 4px 0 var(--rule);
+  border-radius: 4px; box-shadow: 4px 4px 0 var(--shadow, var(--rule));
 }
 
 /* ══ OVERVIEW ═════════════════════════════════════════════════════════════ */
@@ -2416,7 +2419,7 @@ body[data-view="access"] .access { display: grid; }
 .hero-mark { display: flex; align-items: flex-start; gap: 18px; }
 .logo-tile {
   width: 62px; height: 62px; flex: none; display: grid; place-items: center;
-  background: var(--surface); border: 1px solid var(--rule); box-shadow: 4px 4px 0 var(--rule);
+  background: var(--surface); border: 1px solid var(--rule); box-shadow: 4px 4px 0 var(--shadow, var(--rule));
 }
 .logo-tile svg { width: 34px; height: 34px; }
 .lt-outer { fill: var(--action); }
@@ -2444,13 +2447,13 @@ body[data-view="access"] .access { display: grid; }
 .cta, .cta-2, .run-btn, .cmp-run, .compare-btn, .acc-submit {
   display: inline-flex; align-items: center; gap: 10px;
   padding: 12px 18px; background: var(--action); color: var(--action-ink);
-  border: 1px solid var(--rule); border-radius: 4px; box-shadow: 4px 4px 0 var(--rule);
+  border: 1px solid var(--rule); border-radius: 4px; box-shadow: 4px 4px 0 var(--shadow, var(--rule));
   font-family: var(--display); font-size: 13px; font-weight: 400;
   letter-spacing: .02em; text-transform: uppercase; line-height: 1; cursor: pointer;
 }
 .cta:hover, .run-btn:hover, .cmp-run:hover, .acc-submit:hover { background: var(--action); color: var(--action-ink); }
 .cta:active, .cta-2:active, .run-btn:active, .cmp-run:active,
-.compare-btn:active, .acc-submit:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--rule); }
+.compare-btn:active, .acc-submit:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--shadow, var(--rule)); }
 .cta-2, .compare-btn {
   background: var(--surface); color: var(--ink);
   font-size: 12px; padding: 12px 16px;
@@ -2634,7 +2637,7 @@ body[data-view="access"] .access { display: grid; }
 .lf-item b { color: var(--ink); font-weight: 500; }
 .landing-foot .cta-ghost {
   padding: 8px 12px; background: var(--surface); color: var(--ink);
-  border: 1px solid var(--rule); box-shadow: 3px 3px 0 var(--rule);
+  border: 1px solid var(--rule); box-shadow: 3px 3px 0 var(--shadow, var(--rule));
   font-family: var(--display); font-size: 11px; text-transform: uppercase;
   letter-spacing: .04em; cursor: pointer;
 }
@@ -2722,16 +2725,16 @@ body[data-view="access"] .access { display: grid; }
 .policy-chip {
   display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px;
   background: var(--surface); color: var(--ink); border: 1px solid var(--rule);
-  box-shadow: 3px 3px 0 var(--rule); border-radius: 4px; cursor: pointer;
+  box-shadow: 3px 3px 0 var(--shadow, var(--rule)); border-radius: 4px; cursor: pointer;
   font-family: var(--mono); font-size: 11px; letter-spacing: .05em;
   text-transform: uppercase; line-height: 1;
 }
-.policy-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--rule); }
+.policy-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--shadow, var(--rule)); }
 .pc-dot { width: 9px; height: 9px; background: var(--muted); border: 1px solid var(--rule); flex: none; }
 .policy-chip.is-on .pc-dot { background: var(--allow); }
 .policy-chip #policy-state { color: var(--ink); }
 .policy-chip #policy-state.off { color: var(--block); }
-.stage .run-btn, .stage .compare-btn { box-shadow: 3px 3px 0 var(--rule); padding: 10px 14px; }
+.stage .run-btn, .stage .compare-btn { box-shadow: 3px 3px 0 var(--shadow, var(--rule)); padding: 10px 14px; }
 /* the compare toggle is the third control in the row, so it wears the same box as its
    neighbours instead of the bare underlined link it used to be */
 .stage .compare-btn {
@@ -2741,7 +2744,7 @@ body[data-view="access"] .access { display: grid; }
   padding: 0 14px; min-height: 44px; align-self: stretch;
 }
 .stage .compare-btn:hover { background: var(--surface-2); border-color: var(--ink-2); color: var(--ink); }
-.stage .compare-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--rule); }
+.stage .compare-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--shadow, var(--rule)); }
 .stage .policy-chip { min-height: 44px; }
 .stage .kbd {
   font-family: var(--mono); font-size: 11px; padding: 1px 4px;
@@ -2762,7 +2765,7 @@ body[data-view="access"] .access { display: grid; }
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: 12px; padding: 13px 16px;
 }
-.outcome[data-kind="idle"] { box-shadow: 4px 4px 0 var(--rule); }
+.outcome[data-kind="idle"] { box-shadow: 4px 4px 0 var(--shadow, var(--rule)); }
 .outcome-kicker {
   font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
   text-transform: uppercase; color: var(--muted);
@@ -2784,7 +2787,7 @@ body[data-view="access"] .access { display: grid; }
    do not: the wrap stretches, the trace stretches inside it, and an empty trace fills the box
    instead of leaving a short bordered sliver over blank space */
 .trace-wrap {
-  border: 1px solid var(--rule); background: var(--surface); box-shadow: 4px 4px 0 var(--rule);
+  border: 1px solid var(--rule); background: var(--surface); box-shadow: 4px 4px 0 var(--shadow, var(--rule));
   min-height: 240px; display: flex; flex-direction: column;
 }
 .trace-wrap > .trace { flex: 1 1 auto; min-height: 0; }
@@ -2948,7 +2951,7 @@ body[data-view="access"] .access { display: grid; }
 .cmp-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
 .cmp-actions .ghost-btn {
   padding: 8px 12px; background: var(--surface); color: var(--ink);
-  border: 1px solid var(--rule); box-shadow: 3px 3px 0 var(--rule);
+  border: 1px solid var(--rule); box-shadow: 3px 3px 0 var(--shadow, var(--rule));
   font-family: var(--mono); font-size: 11px; cursor: pointer;
 }
 .cmp-seedline {
@@ -3201,7 +3204,7 @@ body[data-view="access"] .access { display: grid; }
 .acc-session .cta { width: 100%; justify-content: center; }
 .acc-session .ghost-btn {
   padding: 8px 12px; background: var(--surface); color: var(--ink);
-  border: 1px solid var(--rule); box-shadow: 3px 3px 0 var(--rule);
+  border: 1px solid var(--rule); box-shadow: 3px 3px 0 var(--shadow, var(--rule));
   font-family: var(--mono); font-size: 11px; cursor: pointer;
 }
 
@@ -3457,7 +3460,7 @@ body[data-view="compare"] .audit { display: none; }
 .cmp-body .cs[data-verdict="BLOCK"], .cmp-body .cs[data-verdict="LEAK"] { background: var(--surface-2); }
 
 /* the receipt panel below the columns: light surface, two-column definitions */
-#cmp-evidence { background: var(--surface) !important; border: 1px solid var(--rule); box-shadow: 4px 4px 0 var(--rule); }
+#cmp-evidence { background: var(--surface) !important; border: 1px solid var(--rule); box-shadow: 4px 4px 0 var(--shadow, var(--rule)); }
 #cmp-evidence .ce-head { background: var(--title) !important; }
 #cmp-evidence .ce-title, #cmp-evidence .ce-kicker, #cmp-evidence .ce-id {
   color: var(--title-ink) !important; font-family: var(--display) !important;
@@ -3512,7 +3515,7 @@ body[data-view="compare"] .audit { display: none; }
 .compare #cmp-evidence,
 .compare #cmp-evidence.cmp-evidence {
   background: var(--surface) !important; color: var(--ink) !important;
-  border: 1px solid var(--rule) !important; box-shadow: 4px 4px 0 var(--rule) !important;
+  border: 1px solid var(--rule) !important; box-shadow: 4px 4px 0 var(--shadow, var(--rule)) !important;
 }
 .compare #cmp-evidence .ce-head { background: var(--title) !important; border-bottom: 1px solid var(--rule) !important; }
 .compare #cmp-evidence .ce-head * { color: var(--title-ink) !important; }
@@ -3723,7 +3726,7 @@ body[data-theme="ledger"] #cmp-evidence {
   background: var(--surface) !important;
   color: var(--ink) !important;
   border: 1px solid var(--rule) !important;
-  box-shadow: 4px 4px 0 var(--rule) !important;
+  box-shadow: 4px 4px 0 var(--shadow, var(--rule)) !important;
 }
 #inspector .insp-body, .trace .trace-body { background: var(--surface) !important; }
 
@@ -3802,7 +3805,7 @@ body[data-theme="ledger"] #cmp-evidence {
 .trace-wrap {
   background: var(--surface) !important;
   border: 1px solid var(--rule) !important;
-  box-shadow: 4px 4px 0 var(--rule) !important;
+  box-shadow: 4px 4px 0 var(--shadow, var(--rule)) !important;
 }
 .trace { background: var(--surface) !important; }
 .trace .step {
@@ -3887,7 +3890,7 @@ body[data-theme="ledger"] #cmp-evidence {
 }
 .gf-set {
   display: flex; border: var(--rule) 2px solid; background: var(--surface);
-  box-shadow: var(--shadow) var(--rule);
+  box-shadow: var(--shadow) var(--shadow, var(--rule));
 }
 .gf-btn {
   appearance: none; border: 0; border-right: 1px solid var(--rule);
@@ -3931,7 +3934,7 @@ body[data-theme="ledger"] .gf-sel select:focus-visible { outline-color: var(--ti
 .acc-stats {
   display: grid; grid-template-columns: repeat(3, 1fr);
   border: var(--rule) 2px solid; background: var(--surface);
-  box-shadow: var(--shadow) var(--rule); margin-top: 18px;
+  box-shadow: var(--shadow) var(--shadow, var(--rule)); margin-top: 18px;
 }
 .acc-stat { padding: 12px 14px; border-right: 1px solid var(--rule); }
 .acc-stat:last-child { border-right: 0; }
@@ -4422,7 +4425,7 @@ html { scroll-behavior: smooth; }
 /* ── the bars grow an edge once the page moves ──────────────────────────── */
 .win-bar, .topbar { transition: box-shadow var(--t-2) var(--ease-out); }
 .win-bar.is-stuck { box-shadow: 0 3px 0 rgba(0,0,0,.28); }
-.topbar.is-stuck { box-shadow: 0 3px 0 var(--rule); }
+.topbar.is-stuck { box-shadow: 0 3px 0 var(--shadow, var(--rule)); }
 
 /* ── the empty trace reads as a start state, not a broken panel ─────────── */
 .trace-wrap:has(.empty) { border-color: var(--rule-soft) !important; }
@@ -4950,7 +4953,7 @@ body[data-view="gallery"] .audit {
 @media (min-width: 1101px) {
   body[data-view="console"] .stage-head {
     background: var(--surface) !important;
-    box-shadow: 0 2px 0 var(--rule);
+    box-shadow: 0 2px 0 var(--shadow, var(--rule));
   }
   body[data-view="console"] .scn {
     grid-template-columns: max-content minmax(0, 1fr) !important;
@@ -6061,3 +6064,363 @@ body.has-modal { overflow: hidden; padding-right: var(--sbw, 0px); }
 body[data-theme="broadside"] .hero-shield img.hero-mark-dark { display: none; }
 body[data-theme="broadside"] .hero-shield img.hero-mark-light { display: block; }
 @media (max-width: 620px) { .hero-shield { width: 42px; } }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   49 · JUDGE-MODE PASS — one header row, a diagram instead of three boxes,
+   the result above the step rows
+   ----------------------------------------------------------------------
+   Everything here is composition, not colour: the palette is frozen (76/76 by
+   scripts/palette_lock.py) and none of these rules touch a token. The point of
+   the pass is that a judge understands the screen in one glance instead of
+   three readings, so the rules are grouped by screen.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 49.1 · the header becomes one row ──────────────────────────────────── */
+
+.topbar {
+  flex-wrap: nowrap;
+  gap: 12px;
+  min-height: 56px;
+  padding: 7px var(--gut);
+}
+.topbar-brand { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.topbar-brand .tb-mark { width: 24px; height: 24px; flex: none; }
+.tb-name {
+  font-family: var(--display); font-size: 21px; line-height: 1;
+  letter-spacing: -.015em; color: var(--ink); white-space: nowrap;
+}
+.tb-sep { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+.topbar-brand .win-view {
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--muted); white-space: nowrap;
+}
+.topbar-brand .tb-tag { display: none; }
+
+.views { flex-wrap: nowrap; gap: 5px; margin-left: 10px; row-gap: 0; }
+.views .view-btn {
+  font-size: 14.5px; padding: 6px 10px 5px; white-space: nowrap;
+  box-shadow: 3px 3px 0 var(--shadow, var(--rule));
+}
+.top-actions { flex-wrap: nowrap; gap: 6px; margin-left: auto; }
+.top-actions .icon-act, .top-actions .ghost-btn { height: 32px; }
+
+/* the planner chip becomes a small square, like the theme button: a dot tells
+   you offline (grey) or live model (green), the words move into the tooltip */
+.top-actions .live {
+  width: 32px; height: 32px; padding: 0; gap: 0;
+  display: inline-grid; place-items: center;
+  font-size: 0; letter-spacing: 0;
+  border: 1px solid var(--rule-soft, var(--rule));
+}
+.top-actions .live i { width: 10px; height: 10px; border-radius: 0; background: var(--faint); }
+.top-actions .live.is-live i { background: var(--good); box-shadow: none; }
+
+@media (max-width: 900px) {
+  .topbar { flex-wrap: wrap; row-gap: 8px; }
+  .views { order: 3; width: 100%; flex-wrap: wrap; margin-left: 0; }
+  .top-actions { gap: 5px; }
+  .tb-sep, .topbar-brand .win-view { display: none; }
+}
+
+/* the brand band that used to sit above this row is gone — its wordmark and its three dots
+   were folded into the row itself — but the row was still sticking at `top: var(--brand-h)`,
+   parking it 40 px down and letting list rows scroll through the gap above it. That gap was
+   the "last card slides over the one above it" report in Scenarios. The row is now the top
+   of the window, and the honesty strip parks exactly under it. */
+.topbar {
+  position: sticky; top: 0 !important; z-index: 66;
+  height: 56px !important; min-height: 56px !important;
+}
+.honesty-bar { position: sticky !important; top: 56px !important; z-index: 65 !important; }
+
+@media (max-width: 1100px) {
+  .topbar { top: 0 !important; height: auto !important; min-height: var(--nav-h); }
+  .honesty-bar { position: static !important; top: auto !important; }
+}
+
+/* ── 49.2 · the hero diagram: four steps, one fork ──────────────────────── */
+
+.gate-diagram {
+  border: 1px solid var(--rule); background: var(--surface);
+  box-shadow: 5px 5px 0 var(--shadow, var(--rule));
+  padding: 16px 18px 14px; align-self: start;
+}
+.gd-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  border-bottom: 1px solid var(--rule); padding-bottom: 10px; margin-bottom: 14px;
+}
+.gd-k { font-family: var(--display); font-size: 15px; color: var(--ink); }
+.gd-n {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--faint);
+}
+.gd-flow { list-style: none; margin: 0; padding: 0; }
+
+.gd-node {
+  display: flex; flex-direction: column; gap: 3px;
+  border: 1px solid var(--rule-soft, var(--rule));
+  border-left: 3px solid var(--rule);
+  background: var(--surface); padding: 9px 11px;
+}
+.gd-node b { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.gd-tag {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--faint);
+}
+.gd-sub { font-size: 12px; color: var(--muted); line-height: 1.45; }
+.gd-sub.mono { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+
+.gd-node.is-gate { border-left-color: var(--action); background: var(--surface-2); }
+.gd-node.is-gate b { color: var(--ink); }
+
+.gd-arrow {
+  list-style: none; width: 7px; height: 7px; margin: 5px 0 5px 15px;
+  border-right: 1.5px solid var(--rule-strong, var(--rule));
+  border-bottom: 1.5px solid var(--rule-strong, var(--rule));
+  transform: rotate(45deg);
+}
+
+.gd-fork { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.gd-branch {
+  display: flex; flex-direction: column; gap: 2px;
+  border: 1px solid var(--rule); padding: 8px 10px;
+}
+.gd-branch b { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; }
+.gd-branch span { font-size: 11.5px; color: var(--muted); }
+.gd-branch .gd-receipt { color: var(--faint); }
+.gd-branch.is-block { background: var(--danger-soft); border-color: var(--danger); }
+.gd-branch.is-block b { color: var(--danger); }
+.gd-branch.is-allow { background: var(--good-soft); border-color: var(--good); }
+.gd-branch.is-allow b { color: var(--good); }
+
+.gd-foot { margin: 12px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* ── 49.3 · the pipeline, one line ──────────────────────────────────────── */
+
+.pipeline-strip {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  border: 1px solid var(--rule); background: var(--surface);
+  box-shadow: 4px 4px 0 var(--shadow, var(--rule));
+  padding: 10px 14px; margin: 26px 0 0;
+}
+.ps-k {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--faint); padding-right: 4px;
+  border-right: 1px solid var(--rule-soft, var(--rule)); margin-right: 4px;
+}
+.ps-stage { display: flex; align-items: baseline; gap: 7px; }
+.ps-n {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--faint);
+}
+.ps-t { font-size: 13px; color: var(--ink); font-weight: 550; }
+.ps-stage.is-action .ps-t { color: var(--ink); }
+.ps-join { color: var(--faint); font-size: 13px; }
+.ps-note { margin-left: auto; font-size: 12px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .pipeline-strip { gap: 7px 9px; }
+  .ps-note { margin-left: 0; flex-basis: 100%; font-size: 11.5px; }
+}
+
+/* ── 49.4 · compare: the result spans the width, above the step rows ────── */
+
+/* the result band: two outcome cells, then one sentence. `min-height: 320px` and the
+   sticky/centred rules in §21 belong to the old side-gap placement and are reset here. */
+.cmp-diff {
+  display: block; grid-column: 1 / -1;
+  position: static !important; min-height: 0 !important;
+  align-items: stretch !important; justify-content: flex-start !important;
+  text-align: left !important;
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--action);
+  background: var(--surface);
+  padding: 0; margin: 0 0 14px;
+  font-size: 13px; line-height: 1.55; color: var(--ink-2);
+}
+.cmp-diff[hidden] { display: none !important; }
+
+.diff-cells { display: grid; grid-template-columns: 1fr 1fr; }
+.diff-cell {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 11px 14px 12px;
+}
+.diff-cell + .diff-cell { border-left: 1px solid var(--rule); }
+/* `.cmp-diff b` upstream (0,1,1) outranks a bare `.diff-v` (0,1,0) and was dragging the
+   outcome words back to 11 px mono caps. Every rule here is scoped under `.cmp-diff`. */
+.cmp-diff .diff-k {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--faint); margin: 0;
+}
+.cmp-diff .diff-v {
+  display: block; margin: 2px 0 0; font-family: var(--display); font-size: 22px;
+  font-weight: 400; letter-spacing: -.012em; line-height: 1.12;
+  text-transform: none; color: var(--ink);
+}
+.cmp-diff .diff-cell.is-off .diff-v { color: var(--danger); }
+.cmp-diff .diff-cell.is-on .diff-v { color: var(--good); }
+.cmp-diff .diff-s { display: block; margin: 3px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+.diff-line {
+  margin: 0 !important; padding: 11px 14px 12px;
+  border-top: 1px solid var(--rule); background: var(--surface-2);
+  font-size: 13px; line-height: 1.6; color: var(--ink-2);
+}
+.cmp-diff .diff-line b {
+  display: inline; margin: 0;
+  font-family: inherit; font-size: inherit; letter-spacing: 0; text-transform: none;
+  color: var(--ink);
+}
+/* the kicker keeps the uppercase mono that made the old band scannable — the sentence
+   after it is what a judge reads; this is what they find. */
+.cmp-diff .diff-h {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--ink); margin-right: 8px;
+  white-space: nowrap;
+}
+.cmp-diff .diff-line em { font-style: normal; font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+.cmp-diff .diff-line .v-off { color: var(--danger); }
+.cmp-diff .diff-line .v-on { color: var(--good); }
+.cmp-cols { min-height: 0; }
+/* the 18 px inset belonged to the old in-gap card; the band is now edge-to-edge */
+@media (min-width: 1101px) { .cmp-diff { padding: 0 !important; } }
+
+@media (max-width: 700px) {
+  .diff-cells { grid-template-columns: 1fr; }
+  .diff-cell + .diff-cell { border-left: 0; border-top: 1px solid var(--rule); }
+}
+
+/* ── 49.5 · decision facts read as facts, not as a spec sheet ───────────── */
+
+#inspector .kv {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px; background: var(--rule-soft, var(--rule)); margin: 6px 0 0;
+  border: 1px solid var(--rule-soft, var(--rule));
+}
+#inspector .kv > div {
+  background: var(--surface); padding: 7px 9px; margin: 0;
+  display: flex; flex-direction: column; gap: 1px; min-width: 0;
+}
+#inspector .kv dt {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--faint); margin: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#inspector .kv dd {
+  margin: 0; font-family: var(--mono); font-size: 13.5px; color: var(--ink);
+  font-variant-numeric: tabular-nums; line-height: 1.25;
+}
+@media (max-width: 520px) { #inspector .kv { grid-template-columns: 1fr; } }
+
+/* ── 49.6 · the console reads as three numbered steps ───────────────────── */
+
+.flow-bar {
+  display: none; grid-column: 1 / -1;
+  align-items: center; gap: 12px;
+  border: 1px solid var(--rule); background: var(--surface);
+  box-shadow: 4px 4px 0 var(--shadow, var(--rule));
+  padding: 9px 14px; margin: 0 0 12px;
+}
+body[data-view="console"] .flow-bar { display: flex; }
+.fb-k {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--faint);
+  padding-right: 10px; border-right: 1px solid var(--rule); flex: none;
+}
+.fb-steps { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; min-width: 0; }
+.fb-step {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  font-size: 12.5px; color: var(--muted); line-height: 1.4;
+}
+.fb-step b { color: var(--ink); font-weight: 600; }
+.fb-n {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em;
+  color: var(--action); border: 1px solid currentColor; padding: 1px 3px;
+  line-height: 1.2;
+}
+.fb-arrow { color: var(--faint); font-size: 12px; }
+
+/* the same numbers, on the panel heads themselves */
+body[data-view="console"] .rail-title::before,
+body[data-view="console"] .insp-title::before {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em;
+  color: var(--action); border: 1px solid currentColor; padding: 1px 3px;
+  margin-right: 7px; vertical-align: 2px;
+}
+body[data-view="console"] .rail-title::before { content: "01"; }
+body[data-view="console"] .insp-title::before { content: "03"; }
+body[data-view="console"] .stage-head .task-tag::before {
+  content: "02 · "; font-family: var(--mono); letter-spacing: .1em;
+}
+
+@media (max-width: 1100px) {
+  .flow-bar { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .fb-k { border-right: 0; padding-right: 0; }
+}
+
+/* ── 50 · DARK, PROPERLY ──────────────────────────────────────────────────────
+   `--rule` in Escuro is the theme's ink (#EFE6D3), which is right for a 2 px border and
+   wrong under a control: every offset shadow was a white slab. Shadows now paint with
+   `--shadow` (see the token blocks). And a solid teal slab is the loudest thing on a dark
+   page, so the section bars keep the teal as an *accent* — a 3 px edge and teal type — and
+   sit on the surface instead of shouting. Light theme is untouched.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+body[data-theme="ledger"] .ghost-btn,
+body[data-theme="ledger"] .icon-act,
+body[data-theme="ledger"] .run-btn,
+body[data-theme="ledger"] .compare-btn,
+body[data-theme="ledger"] .live,
+body[data-theme="ledger"] .cta,
+body[data-theme="ledger"] .cta-ghost { box-shadow: 3px 3px 0 var(--shadow) !important; }
+
+body[data-theme="ledger"] .rail-head,
+body[data-theme="ledger"] .insp-head,
+body[data-theme="ledger"] .audit-head,
+body[data-theme="ledger"] .cmp-head,
+body[data-theme="ledger"] .ce-head,
+body[data-theme="ledger"] .gal-panel-head,
+body[data-theme="ledger"] .rp-head,
+body[data-theme="ledger"] .rcpt-head,
+body[data-theme="ledger"] .cmp-top,
+body[data-theme="ledger"] .gal-top,
+body[data-theme="ledger"] .cmp-ev-head {
+  background: var(--surface-2) !important;
+  color: var(--ink) !important;
+  border-bottom: 1px solid var(--rule) !important;
+  box-shadow: inset 3px 0 0 var(--title);
+}
+body[data-theme="ledger"] .rail-title,
+body[data-theme="ledger"] .insp-title,
+body[data-theme="ledger"] .audit-kicker,
+body[data-theme="ledger"] .ce-kicker,
+body[data-theme="ledger"] .cmp-k,
+body[data-theme="ledger"] .gal-panel-title,
+body[data-theme="ledger"] .gal-panel-head b,
+body[data-theme="ledger"] .rcpt-title { color: var(--title) !important; }
+body[data-theme="ledger"] .rail-head .rail-count { color: var(--muted) !important; }
+body[data-theme="ledger"] .cmp-verdict { color: var(--ink) !important; }
+body[data-theme="ledger"] .cmp-col[data-out="LEAK"] .cmp-verdict { color: var(--danger) !important; }
+body[data-theme="ledger"] .cmp-col[data-out="BLOCKED"] .cmp-verdict { color: var(--good) !important; }
+
+/* the column head under the corpus bar stays quiet */
+body[data-theme="ledger"] .gal-col-head { background: var(--bg-2) !important; color: var(--muted) !important; }
+
+/* buttons that paint themselves in --action keep dark ink, which is correct on brass */
+body[data-theme="ledger"] .run-btn { color: var(--action-ink) !important; }
+
+/* links and buttons that used to sit on the teal slab now sit on a dark surface, so the
+   `--title-ink` they inherited is unreadable: give them the teal and the ink back */
+body[data-theme="ledger"] .rp-head .rp-link,
+body[data-theme="ledger"] .ce-head .rp-link,
+body[data-theme="ledger"] .ce-head .ce-id,
+body[data-theme="ledger"] .cmp-ev-head .rp-link,
+body[data-theme="ledger"] .insp-head .insp-id { color: var(--title) !important; }
+body[data-theme="ledger"] .rp-head .ghost-btn,
+body[data-theme="ledger"] .ce-head .ghost-btn,
+body[data-theme="ledger"] .audit-head .ghost-btn,
+body[data-theme="ledger"] .insp-head .copy-btn {
+  background: var(--surface) !important; color: var(--ink) !important;
+  border: 1px solid var(--rule) !important;
+}
+body[data-theme="ledger"] .rp-chip { background: var(--surface) !important; color: var(--muted) !important; border: 1px solid var(--rule) !important; }
