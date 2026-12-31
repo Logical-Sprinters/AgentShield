@@ -2793,7 +2793,7 @@ body[data-view="access"] .access { display: grid; }
   min-height: 240px; display: flex; flex-direction: column;
 }
 .trace-wrap > .trace { flex: 1 1 auto; min-height: 0; }
-.trace > .empty { flex: 1 1 auto; }
+.trace > .empty { flex: 1 1 auto; animation: rowIn 300ms var(--ease-out) both; }
 .trace { display: flex; flex-direction: column; }
 .trace .step {
   display: block; padding: 12px 14px; border-bottom: 1px solid var(--rule);
