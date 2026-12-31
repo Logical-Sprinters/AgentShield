@@ -2175,3 +2175,29 @@ function signOut() {
     signOut();
   });
 })();
+
+/* ── the pinned chrome is measured, not assumed ────────────────────────────
+   The honesty strip parks under the top row, but the top row is not 56 px at every
+   width: below 1100 px it wraps to 60 px, 106 px or 138 px depending on the viewport,
+   so the strip (hard-coded at 46 px) slid up over the logo and the theme toggle — the
+   nav row looked like it had scrolled away while the strip stayed. Read the real height
+   and publish it as --chrome-h; every width then stacks the two rows correctly. */
+(() => {
+  const top = document.querySelector(".topbar");
+  const hon = document.querySelector(".honesty-bar");
+  if (!top || !hon) return;
+  let raf = 0;
+  const sync = () => {
+    raf = 0;
+    const h = Math.round(top.getBoundingClientRect().height);
+    document.documentElement.style.setProperty("--chrome-h", h + "px");
+    hon.style.top = h + "px";
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(sync); };
+  sync();
+  addEventListener("resize", queue, { passive: true });
+  addEventListener("orientationchange", queue, { passive: true });
+  document.addEventListener("click", queue, true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
+  if (window.ResizeObserver) new ResizeObserver(queue).observe(top);
+})();

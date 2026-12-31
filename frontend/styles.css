@@ -6716,3 +6716,61 @@ body[data-theme="ledger"] .cmp-k { color: var(--title) !important; }
   border-color: color-mix(in oklab, var(--ink) 34%, transparent) !important;
   box-shadow: none !important;
 }
+
+/* ── 53 · the console panel is a closed box, and the site chrome never leaves the screen
+   53.1  `#stage{overflow-x:hidden}` silently promotes the y axis to `auto` (the CSS
+   overflow rule: one axis visible + one hidden is not allowed), so the *panel itself*
+   scrolled. The sticky head then parked on top of its own 1 px top border and its opaque
+   background swallowed the left edge — that is the "the box looks open at the top and the
+   left" report — and rows slid underneath it. The panel is clipped on both axes and the
+   only scroll container inside it is `.trace-wrap`, so nothing can ever overlap the head.
+   53.2  The honesty strip is pinned under the top row at every width, not just >1100 px. */
+#stage { overflow: hidden !important; }
+#stage > .stage-head { position: static !important; flex: 0 0 auto; }
+#stage > .trace-wrap { flex: 1 1 auto; min-height: 120px; overflow-y: auto; overscroll-behavior: auto; }
+/* the outcome card is never squeezed: it shrank to 98 px on a 700 px-tall window and
+   clipped its own second line, so it keeps its height and the trace gives way instead. */
+#stage > .outcome { flex: 0 0 auto; min-height: 0; }
+
+.topbar { position: sticky !important; top: 0 !important; }
+.honesty-bar { position: sticky !important; top: 56px !important; }
+@media (max-width: 1100px) {
+  .topbar { top: 0 !important; }
+  .honesty-bar { position: sticky !important; top: var(--nav-h, 46px) !important; z-index: 64 !important; }
+}
+
+/* 53.3 · §"every view flows; nothing is a nested scroll trap" was written when the console
+   page scrolled as a whole. The console now owns the viewport (52.1), so the three panels
+   must own their own overflow — otherwise the 42-row rail and the trace are clipped and
+   unreachable. Scoped to the console view only; every other view still flows. */
+@media (min-width: 1101px) {
+  body[data-view="console"] #stage > .trace-wrap {
+    overflow-y: auto !important; overflow-x: hidden !important;
+    max-height: none !important;
+    overscroll-behavior: auto !important;
+  }
+  body[data-view="console"] .rail {
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden !important;
+  }
+  body[data-view="console"] .rail-list {
+    flex: 1 1 auto; min-height: 0;
+    max-height: none !important;
+    overflow-y: auto !important; overflow-x: hidden !important;
+    overscroll-behavior: auto !important;
+  }
+  body[data-view="console"] .inspector {
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden !important;
+  }
+  body[data-view="console"] .insp-body {
+    flex: 1 1 auto; min-height: 0;
+    max-height: none !important;
+    overflow-y: auto !important; overflow-x: hidden !important;
+  }
+}
+
+/* 53.4 · the strip follows the measured height of the row above it (see the block at the end
+   of app.js). The 56 px fallback is only what the desktop row is tall. */
+.honesty-bar { position: sticky !important; top: var(--chrome-h, 56px) !important; }
+@media (max-width: 1100px) {
+  .honesty-bar { position: sticky !important; top: var(--chrome-h, 46px) !important; }
+}
