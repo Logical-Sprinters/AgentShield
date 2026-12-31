@@ -4405,6 +4405,14 @@ html { scroll-behavior: auto; }
 }
 @keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
+/* ── cards lift a hair on hover: a pixel of motion, never a layout shift ─ */
+.gal-card, .acc-card, .proof-item, .cmp-col, .handshake {
+  will-change: transform;
+}
+.gal-card:hover, .acc-card:hover, .proof-item:hover, .cmp-col:hover, .handshake:hover {
+  transform: translateY(-2px);
+}
+
 /* ── a thin scroll-progress hairline under the window chrome ──────────── */
 .scroll-progress {
   position: fixed; top: 0; left: 0; right: 0;
