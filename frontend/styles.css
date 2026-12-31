@@ -2978,6 +2978,9 @@ body[data-view="access"] .access { display: grid; }
   font-family: var(--display); font-size: 12px; letter-spacing: .05em;
   text-transform: uppercase; color: var(--title-ink);
 }
+/* REMOVED (round 4, 52.4): the verdict used to be a filled mono chip painted with
+   #fff on --block/--allow. It is now the column headline, so this block is retired —
+   keeping it only re-painted the text white over a transparent background.
 .cmp-verdict {
   margin: 0; padding: 4px 8px; border: 2px solid var(--title-ink);
   background: var(--title-ink); color: var(--title);
@@ -2988,6 +2991,7 @@ body[data-view="access"] .access { display: grid; }
   background: var(--block); color: #fff; border-color: var(--block);
 }
 .cmp-col[data-mode="on"].is-done .cmp-verdict { background: var(--allow); color: #fff; border-color: var(--allow); }
+*/
 .cmp-sub {
   margin: 0; padding: 8px 14px; border-bottom: 1px solid var(--rule);
   background: var(--surface-2); font-family: var(--sans); font-size: 11.5px;
@@ -3426,7 +3430,10 @@ body[data-view="compare"] .audit { display: none; }
 .cmp-actions .run-btn, .cmp-actions .cmp-run { width: auto; height: auto; align-self: flex-start; }
 .cmp-header { align-items: flex-start; }
 
-/* the verdict chip keeps its own paint inside the teal bar */
+/* REMOVED (round 4, 52.4): "the verdict chip keeps its own paint inside the teal bar" —
+   there is no teal bar and no chip any more. These three rules forced #FFFFFF on a
+   filled --block/--allow chip and therefore won the cascade over the headline style,
+   painting white text on a transparent bar (invisible in daylight).
 .cmp-col .cmp-head .cmp-verdict {
   color: var(--title) !important; background: var(--title-ink) !important;
   border: 2px solid var(--title-ink) !important;
@@ -3438,6 +3445,7 @@ body[data-view="compare"] .audit { display: none; }
 .cmp-col[data-mode="on"].is-settled .cmp-head .cmp-verdict {
   color: #FFFFFF !important; background: var(--allow) !important; border-color: var(--allow) !important;
 }
+*/
 .cmp-col .cmp-head .cmp-k { color: var(--title-ink) !important; }
 
 /* step rows inside a column */
@@ -6576,3 +6584,135 @@ html, body { overscroll-behavior-y: auto !important; }
 .ce-grid dd.decision b { color: var(--danger); letter-spacing: .04em; }
 .ce-grid dd.quote mark { background: var(--danger-soft); color: var(--ink); }
 .ce-grid dd.why { font-family: var(--serif); font-size: 14px; color: var(--ink-2); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   52 · the console fills the window; the compare columns line up
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 52.1 · no dead band under the console ────────────────────────────────
+   `.app` was content-height with `min-height: 100vh`, so its flex children were
+   laid out in 830 px of a 900 px window and the last 70 px stayed empty. On a
+   desktop the console is an instrument, not a document: it owns the viewport,
+   and its three panels are what scroll. */
+:root { --chrome: 86px; }              /* topbar 56 + honesty strip 30 */
+@media (min-width: 1101px) {
+  body[data-view="console"] .app { height: 100dvh; min-height: 0; overflow: hidden; }
+  body[data-view="console"] .shell { flex: 1 1 auto; min-height: 0; }
+}
+
+/* ── 52.2 · the window-button dots are gone everywhere ────────────────────── */
+.rail-head::after, .stage-head::after, .insp-head::after, .audit-head::after,
+.cmp-top::after, .gal-top::after, .drawer-head::after, .cmp-head::after {
+  content: none !important; display: none !important; box-shadow: none !important;
+}
+.rail-head > *, .stage-head > *, .insp-head > *, .audit-head > *,
+.cmp-top > *, .gal-top > *, .drawer-head > *, .cmp-head > * { padding-right: 0 !important; }
+
+/* ── 52.3 · the two compare columns are the same object, twice ──────────── */
+.cmp-cols { align-items: stretch; gap: 16px; }
+.cmp-col {
+  border: 1px solid var(--rule);
+  box-shadow: 4px 4px 0 var(--shadow, var(--rule));
+  background: var(--surface);
+}
+.cmp-col + .cmp-col { border-left: 1px solid var(--rule); }
+
+.cmp-head {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "k verdict" "sub sub";
+  align-items: center; gap: 8px 12px;
+  min-height: 78px; padding: 12px 14px !important;
+  flex-wrap: nowrap !important;
+  border-bottom: 1px solid var(--rule);
+}
+.cmp-k { grid-area: k; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; }
+.cmp-verdict { grid-area: verdict; margin: 0 !important; font-size: 17px !important; line-height: 1.2; }
+.cmp-sub { grid-area: sub; margin: 0 !important; font-size: 11.5px; line-height: 1.45; }
+
+.cmp-body { flex: 1 1 auto; display: flex; flex-direction: column; }
+.cmp-empty {
+  flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
+  min-height: 132px; padding: 18px !important; text-align: center;
+  color: var(--muted);
+}
+body[data-theme="ledger"] .cmp-head { background: var(--surface-2) !important; }
+body[data-theme="ledger"] .cmp-k { color: var(--title) !important; }
+
+/* ── 52.4 · the compare head, settled: a surface bar with the verdict as the headline
+   Three older blocks disagree about this bar (a teal slab with an 11 px mono chip inside
+   it, and a 30 px serif headline under it). The bar is now a surface in both themes, and
+   the verdict is the headline — which is what a reader looks at first. */
+/* specificity note: #2213 carries `.cmp-col[data-out] .cmp-head` (0,3,0) with
+   !important, so this override must carry the same weight or it loses. */
+.cmp-col .cmp-head.cmp-head,
+.cmp-col[data-out] .cmp-head.cmp-head,
+.cmp-col:not(.is-settled) .cmp-head.cmp-head {
+  background: var(--surface-2) !important;
+  border-bottom: 1px solid var(--rule) !important;
+}
+.cmp-col .cmp-head .cmp-k {
+  color: var(--title) !important;
+  font-family: var(--mono); font-size: 10.5px !important; letter-spacing: .14em !important;
+  text-transform: uppercase;
+}
+.cmp-col .cmp-head .cmp-verdict {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important; margin: 0 !important;
+  font-family: var(--display); font-size: 22px !important; font-weight: 400;
+  letter-spacing: -.01em; line-height: 1.15;
+  text-transform: none;
+  color: var(--muted) !important;
+}
+.cmp-col .cmp-head .cmp-sub {
+  background: transparent !important;
+  border: 0 !important; padding: 0 !important;
+  color: var(--muted) !important;
+  font-family: var(--sans); font-size: 11.5px !important; line-height: 1.45;
+}
+.cmp-col[data-out="LEAK"] .cmp-head .cmp-verdict { color: var(--danger) !important; }
+.cmp-col[data-out="BLOCKED"] .cmp-head .cmp-verdict { color: var(--good) !important; }
+.cmp-col[data-out="CLEAN"] .cmp-head .cmp-verdict { color: var(--info) !important; }
+
+/* ── 52.5 · the compare card is one object: a ruled card, not two open wells
+   The column had a border only in the dark theme (a theme-scoped rule zeroed it in
+   daylight), the body was transparent, and the offset shadow fell back to `--rule`
+   wherever `--shadow` was missing — which is a white slab on the dark theme. All
+   three are pinned here: a real card edge, a body surface, and the empty state as a
+   framed placeholder so the panel never reads as an unfinished hole. */
+.cmp-cols { align-items: stretch !important; gap: 16px !important; }
+.cmp-col {
+  background: var(--surface) !important;
+  border: 1px solid var(--rule) !important;
+  border-radius: var(--r) !important;
+  box-shadow: 4px 4px 0 var(--shadow) !important;   /* ink in day, near-black at night — never white */
+  overflow: hidden;
+}
+.cmp-col .cmp-body { background: var(--surface) !important; flex: 1 1 auto; }
+/* block, not flex-column: as a flex column the words either side of the <kbd> become
+   separate items and the left column wrapped to three lines while the right used two. */
+.cmp-col .cmp-empty {
+  flex: 1 1 auto; display: block; text-align: center;
+  margin: 14px !important; padding: 30px 22px !important;
+  min-height: 132px;
+  border: 1px dashed color-mix(in oklab, var(--ink) 26%, transparent) !important;
+  border-radius: 2px;
+  background: var(--bg-2) !important;
+  color: var(--muted) !important;
+  font-family: var(--sans); font-size: 12.5px; line-height: 1.5;
+}
+.cmp-col .cmp-empty::before {
+  content: "Awaiting run"; display: block; margin-bottom: 9px;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--faint);
+}
+.cmp-col .cmp-empty kbd {
+  font-family: var(--mono); font-size: 10.5px;
+  padding: 2px 6px; border: 1px solid var(--rule); border-radius: 2px;
+  background: var(--surface-2); color: var(--ink);
+}
+.cmp-col .cmp-empty kbd {
+  border-color: color-mix(in oklab, var(--ink) 34%, transparent) !important;
+  box-shadow: none !important;
+}
