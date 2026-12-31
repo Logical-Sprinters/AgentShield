@@ -1,0 +1,65 @@
+"""vercel.json is code: it is the one file that only fails on the host.
+
+The first deploy of build 2026.12.30.8 died in `vercel build` with
+
+    Invalid request: `functions.api/index.py.includeFiles` should be string.
+
+because includeFiles was a JSON array. Nothing in the local test suite could see
+that: uvicorn does not read vercel.json. These assertions are the cheapest place
+to catch it, and they run in CI on every push.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = ROOT / "vercel.json"
+
+
+def config() -> dict:
+    return json.loads(CONFIG.read_text())
+
+
+def test_vercel_json_is_valid_json_with_a_function_entry():
+    data = config()
+    assert "functions" in data, "no functions block: the deploy would not include the app"
+    assert "api/index.py" in data["functions"], "the entrypoint key must match the file on disk"
+    assert (ROOT / "api" / "index.py").is_file()
+
+
+def test_include_files_is_a_glob_string_not_a_list():
+    """The exact defect that failed the deploy."""
+    fn = config()["functions"]["api/index.py"]
+    assert "includeFiles" in fn, "without includeFiles the bundle is api/index.py alone"
+    assert isinstance(fn["includeFiles"], str), (
+        "Vercel requires a glob STRING here; a list fails `vercel build` with "
+        "INVALID_VERCEL_CONFIG before anything is deployed"
+    )
+    assert fn["includeFiles"].strip(), "an empty glob includes nothing"
+
+
+def test_include_files_covers_everything_the_app_reads_at_runtime():
+    """Each directory the app opens at runtime must be inside the glob."""
+    glob = config()["functions"]["api/index.py"]["includeFiles"]
+    group = re.match(r"^\{([^}]+)\}", glob)
+    assert group, f"expected a brace-expanded glob, got {glob!r}"
+    for top in [t.strip() for t in group.group(1).split(",") if t.strip()]:
+        assert (ROOT / top).is_dir(), f"includeFiles names {top}/ but there is no such directory"
+    for needed in ("backend", "frontend", "data", "rules"):
+        assert needed in group.group(1), f"{needed}/ must travel with the function"
+
+
+def test_every_request_is_rewritten_to_the_function():
+    rewrites = config().get("rewrites") or []
+    assert any(r.get("destination") == "/api/index" for r in rewrites), (
+        "nothing serves /styles.css, /app.js or the API without the catch-all rewrite"
+    )
+
+
+def test_vercelignore_keeps_local_artefacts_out_of_the_upload():
+    lines = [ln.strip() for ln in (ROOT / ".vercelignore").read_text().splitlines()]
+    keep = {ln for ln in lines if ln and not ln.startswith("#")}
+    for pattern in ("runs/", "**/__pycache__/", "tests/", "*.zip"):
+        assert pattern in keep, f"{pattern} should stay out of a public deployment"

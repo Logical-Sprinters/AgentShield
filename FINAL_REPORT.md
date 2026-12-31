@@ -1094,3 +1094,31 @@ wrong. The file says three things, and the second is the one that saves time:
 
 The in-scope table names the six places worth attacking (gate, provenance, inert tools, API,
 console, determinism) rather than "the app", because "the app" is not a thing anyone can test.
+
+### 16.10 · The first real deploy failed, and that is the useful data point
+
+Build `2026.12.30.8` deployed clean but never started:
+
+```
+Error: [INVALID_VERCEL_CONFIG] Invalid vercel.json -
+       `functions['api/index.py'].includeFiles` should be string.
+```
+
+`includeFiles` takes a **glob string**, not a JSON array. The array form is what every example in
+my head looked like, and nothing local could catch it — uvicorn never reads `vercel.json`, so the
+file was only ever exercised by the host, at the moment of deploy.
+
+Fixed by using one brace-expanded glob that covers every directory the app opens at runtime:
+
+```json
+"includeFiles": "{backend,frontend,data,rules}/**"
+```
+
+and, more usefully, by making it testable: `tests/test_deploy_config.py` (5 assertions) parses the
+config, checks `includeFiles` is a string, expands the brace group and asserts each named directory
+exists, and checks the catch-all rewrite is present. It runs in CI on every push and in `make
+verify` via pytest, so the second deploy of a broken `vercel.json` cannot happen — the failure now
+costs six milliseconds instead of a build minute and a context switch.
+
+`docs/DEPLOY.md` carries the corrected snippet and the exact error text, because the next person to
+"tidy" that value into a list will hit the same wall.

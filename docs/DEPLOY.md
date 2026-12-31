@@ -43,8 +43,7 @@ cold start.
 {
   "functions": {
     "api/index.py": {
-      "includeFiles": ["backend/**", "frontend/**", "data/corpus/**",
-                       "data/zones/**", "rules/**"],
+      "includeFiles": "{backend,frontend,data,rules}/**",
       "memory": 1024,
       "maxDuration": 60
     }
@@ -56,6 +55,11 @@ cold start.
 - `includeFiles` — the function bundle is only `api/index.py` unless the data it reads at runtime
   is listed. The corpus, the zones, the policy and the frontend all have to travel with it, or you
   get a deploy that boots and 404s on the first scenario.
+- **It must be a glob string, not an array.** Vercel rejects a list with
+  `Invalid request: functions.api/index.py.includeFiles should be string` and stops in
+  `vercel build`, before anything is uploaded. That is what happened to build `2026.12.30.8`;
+  `tests/test_deploy_config.py` now asserts the type, the brace group, that every directory it
+  names exists, and that the catch-all rewrite is present.
 - `rewrites` — every path (including `/` and `/styles.css`) is handed to FastAPI, which serves the
   console and the API from one process.
 - `maxDuration: 60` — a full corpus run is well under it; this is headroom, not a requirement.
