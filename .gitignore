@@ -9,8 +9,9 @@ data/zones/sink/*
 !data/zones/outbox/.gitkeep
 !data/zones/sink/.gitkeep
 
-# generated on demand by `make shots` — never committed
-docs/screenshots/
+# screenshots ARE committed (README embeds them); regenerate with `make shots`
+!docs/screenshots/
+docs/screenshots/*.tmp
 
 # deploy / local
 .vercel/

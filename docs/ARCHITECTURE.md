@@ -26,6 +26,27 @@ So the gate is:
 
 The LLM is allowed to *propose* actions. It is never allowed to *authorise* them.
 
+```mermaid
+flowchart TB
+    subgraph P1["Plane 1 · proposal (a model may live here)"]
+        M["Model or deterministic replay"] --> PC["Proposed tool call<br/>name + fully resolved arguments"]
+    end
+    subgraph P2["Plane 2 · decision (no model, ever)"]
+        AT["Span attribution"] --> EV["Rule evaluation over provenance"]
+        EV --> V{"ALLOW / BLOCK"}
+    end
+    CTX[("Context chunks<br/>with trust tiers")] --> AT
+    PC --> AT
+    V --> RC["Receipt: source → span → argument → rule → verdict → ms"]
+    V -- allow --> EX["Tool executes (inert mock)"]
+    V -- block --> NX["Tool never executes"]
+    RC --> LOG[("runs/*.jsonl")]
+```
+
+The two planes are the whole design: plane 1 can be a language model and may be wrong, plane 2
+is arithmetic over strings and is reproducible. Everything else in this document is a consequence
+of keeping them apart.
+
 ---
 
 ## 2. Components
