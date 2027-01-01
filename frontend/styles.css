@@ -8064,3 +8064,23 @@ body[data-view="console"] .stage-head .stage-actions {
   .views { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 3px !important; }
   .views .view-btn { justify-content: center; }
 }
+
+/* 64.26 · the entry screen reads as a page, not a door: the mark, headline and evidence
+   come first and the access card follows. (The earlier rule put the form on top so nobody
+   had to scroll past a poster to reach the door; the poster is two lines, not a poster.) */
+@media (max-width: 1024px) {
+  .acc-card { order: 2 !important; }
+  .acc-left { order: 1 !important; }
+}
+
+@media (max-width: 760px) {
+  /* 64.27 · the compare run control was laid out for a row; stacked, its 140px flex-basis
+     became a 140px-tall button. One control, one row, one height. */
+  .cmp-actions { width: 100% !important; }
+  .cmp-actions > * {
+    flex: 0 0 auto !important; width: 100% !important;
+    height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+  }
+  /* 64.28 · the two hero controls, sized as buttons rather than as slabs */
+  .lh-actions .cta, .lh-actions .cta-2 { height: 46px !important; font-size: 13.5px !important; }
+}
