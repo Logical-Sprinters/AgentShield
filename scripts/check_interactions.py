@@ -86,8 +86,7 @@ def enter(page, theme: str = "ledger") -> None:
     if current != theme:
         page.click("#btn-theme")
         page.wait_for_timeout(250)
-    page.fill("#acc-name", "A. Rao")
-    page.click("#acc-submit")
+    page.click("#acc-guest")
     page.wait_for_timeout(750)
 
 
@@ -225,8 +224,7 @@ def motion(page, ck: Checker) -> None:
     page.emulate_media(reduced_motion="reduce")
     page.goto(page.base_url, wait_until="networkidle")
     page.wait_for_timeout(400)
-    page.fill("#acc-name", "A. Rao")
-    page.click("#acc-submit")
+    page.click("#acc-guest")
     page.wait_for_timeout(800)
     ck.check("reduced motion: reveal system stays disarmed",
              page.evaluate("!document.documentElement.classList.contains('js-motion')"))
@@ -243,8 +241,7 @@ def motion(page, ck: Checker) -> None:
     page.emulate_media(reduced_motion="no-preference")
     page.goto(page.base_url, wait_until="networkidle")
     page.wait_for_timeout(500)
-    page.fill("#acc-name", "A. Rao")
-    page.click("#acc-submit")
+    page.click("#acc-guest")
     page.wait_for_timeout(900)
     ck.check("motion: reveal is armed when the OS allows it",
              page.evaluate("document.documentElement.classList.contains('js-motion')"))
@@ -371,8 +368,7 @@ def branding(page, ck: Checker) -> None:
 def first_run(page, ck: Checker) -> None:
     page.goto(page.base_url, wait_until="networkidle")
     page.wait_for_timeout(400)
-    page.fill("#acc-name", "A. Rao")
-    page.click("#acc-submit")
+    page.click("#acc-guest")
     page.wait_for_timeout(700)
     page.click('.view-btn[data-view="console"]')
     page.wait_for_timeout(600)

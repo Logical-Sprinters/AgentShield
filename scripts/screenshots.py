@@ -81,8 +81,7 @@ def shot(base: str, out: Path) -> None:
             pg.wait_for_timeout(280)
 
     def enter(pg, name: str = "A. Rao") -> None:
-        pg.fill("#acc-name", name)
-        pg.click("#acc-submit")
+        pg.click("#acc-guest")
         pg.wait_for_timeout(700)
 
     def grab(pg, name: str, suffix: str = "") -> None:

@@ -148,7 +148,7 @@ from the YAML, so the prose cannot drift from the code.
 | **Console** | one scenario, step by step, with the full causal receipt beside it. The outcome card folds to a strip while you scroll the trace and unfolds at the top, so the evidence gets the room |
 | **Compare** | the same attack run *twice* — both traces walk step by step in lockstep until the gate fires, then the verdicts land. *Open standalone receipt* lifts that receipt onto its own screen |
 | **Gallery** | all 22 attack variants × both configurations, filterable by kind, technique and language, **and an audit pane that answers the two questions the numbers raise** |
-| **Access** | the gate screen. It is a labelled synthetic session: no account exists, nothing is sent, nothing is stored |
+| **Access** | the gate screen, and the only stateful screen. Accounts are **local to the browser**: the passphrase is hashed with PBKDF2-SHA256 (210,000 rounds, random salt) via WebCrypto and compared against that hash, so unknown names and wrong passphrases are refused. Nothing is transmitted and no server account exists. *Continue as guest* opens the workspace with no account at all |
 
 Two palettes ship with the console — **Espresso** (dark) and **Sand** (light) — toggled from
 the header or with `P`. Same structure, same semantics, same two accents; only the temperature

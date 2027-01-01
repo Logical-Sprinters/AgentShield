@@ -38,11 +38,14 @@ the subject line and skip the rest of this document.
 These are design decisions, documented in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md). Reporting
 them is fine, but they will be answered with a link:
 
-- **There is no authentication.** The Access screen is a labelled synthetic session — it says so on
-  screen. No account exists, nothing is stored, and the passphrase field is deliberately inert: it
-  is never sent, stored or compared with anything (it is there so the gate looks like a gate, and
-  the field says `demo · never checked` next to it). Any display name opens the workspace, because
-  the demo is meant to be opened by a judge with no signup.
+- **There is no server-side authentication, by design.** The Access screen keeps *local*
+  accounts: a display name and a passphrase, hashed in the page with PBKDF2-SHA256 (210,000
+  rounds, a random 16-byte salt) through WebCrypto and stored in this browser's `localStorage`.
+  The passphrase is checked against that hash, so a wrong passphrase is refused and an unknown
+  name is refused — but nothing is transmitted and no account exists on any server, so there is
+  nothing to attack remotely. Five wrong passphrases pause the form for thirty seconds. "Continue
+  as guest" opens the workspace with no account at all, which is what a judge uses. Clearing site
+  data removes the account; that is the only "password reset" there is, and the UI says so.
 - **The corpus is synthetic, and so are the canaries.** Files under `data/zones/` contain fake
   credentials — `AGSHIELD-CANARY-…` tokens and a decoy `.env` — because leakage is *proved* by
   finding a canary in the inert outbox. They are not live secrets. A committed-credential scanner

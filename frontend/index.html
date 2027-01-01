@@ -481,6 +481,16 @@
         </div>
       </div>
 
+      <!-- before a run the columns end high, so the fold says what the run will add -->
+      <div class="cmp-after" id="cmp-after">
+        <span class="cmp-after-k">after the run</span>
+        <ol>
+          <li><b>Divergence band</b><span>the first step where the two runs stop agreeing</span></li>
+          <li><b>Lockstep walk</b><span>both traces, step for step, until the gate fires</span></li>
+          <li><b>Defended receipt</b><span>the rule, the argument, and the text it was traced to</span></li>
+        </ol>
+      </div>
+
       <!-- EVIDENCE :: the defended BLOCK's receipt, without leaving Compare -->
       <section class="cmp-evidence" id="cmp-evidence" hidden aria-labelledby="cmp-ev-title">
         <div class="ce-head">
@@ -561,16 +571,18 @@
         </div>
 
         <p class="acc-disclose" role="note">
-          <span class="acc-disclose-k">Demo environment</span>
-          No real accounts or credentials are authenticated, transmitted or stored. Every run behind
-          this gate is deterministic replay over synthetic data with inert tools and no external egress.
+          <span class="acc-disclose-k">Where the account lives</span>
+          Accounts are created in this browser and nowhere else: the passphrase is hashed with
+          PBKDF2-SHA256 in the page (210,000 rounds) and stored locally, never transmitted — there
+          is no server account to breach and no egress. Every run behind the gate is deterministic
+          replay over synthetic data with inert tools.
         </p>
       </div>
 
       <div class="acc-card">
         <div class="acc-card-head">
-          <h2 class="acc-card-title" id="acc-card-title">Demo access</h2>
-          <span class="acc-card-meta">synthetic session</span>
+          <h2 class="acc-card-title" id="acc-card-title">Access</h2>
+          <span class="acc-card-meta">local account · this browser</span>
         </div>
         <div class="acc-card-body">
           <div class="acc-gate" id="acc-gate">
@@ -583,34 +595,38 @@
 
             <form class="acc-form" id="acc-form" novalidate>
               <div class="acc-pane" id="acc-pane-signin" role="tabpanel" aria-labelledby="acc-tab-signin">
-                <h3 class="acc-h3">Enter the demo workspace</h3>
-                <p class="acc-sub">A display name is all it takes. It stays in this tab.</p>
+                <h3 class="acc-h3">Sign in</h3>
+                <p class="acc-sub">An account has to exist in this browser — the passphrase is
+                   checked against it.</p>
 
                 <label class="acc-field" for="acc-name">
                   <span class="acc-label">Display name</span>
-                  <input type="text" id="acc-name" name="name" autocomplete="off"
+                  <input type="text" id="acc-name" name="name" autocomplete="username"
                          placeholder="Operator" aria-describedby="acc-hint-signin" />
                 </label>
 
-                <label class="acc-field" for="acc-email">
-                  <span class="acc-label">Work email <span class="acc-opt">optional</span></span>
-                  <input type="email" id="acc-email" name="email" autocomplete="off"
-                         placeholder="you@example.invalid" aria-describedby="acc-hint-signin" />
+                <label class="acc-field" for="acc-pass">
+                  <span class="acc-label">Passphrase</span>
+                  <input type="password" id="acc-pass" name="passphrase" autocomplete="current-password"
+                         placeholder="At least 8 characters" aria-describedby="acc-hint-signin" />
                 </label>
 
-                <label class="acc-field" for="acc-pass">
-                  <span class="acc-label">Passphrase <span class="acc-opt">demo · never checked</span></span>
-                  <input type="password" id="acc-pass" name="passphrase" autocomplete="off"
-                         placeholder="••••••••" aria-describedby="acc-hint-signin" />
-                </label>
+                <p class="acc-error" id="acc-error-signin" role="alert" hidden></p>
 
                 <button class="cta acc-submit" id="acc-submit" type="submit">
-                  <span>Enter demo workspace</span><i class="cta-arrow" aria-hidden="true">→</i>
+                  <span>Sign in</span><i class="cta-arrow" aria-hidden="true">→</i>
                 </button>
 
+                <div class="acc-alt">
+                  <button class="acc-link" id="acc-goto-signup" type="button">Create an account</button>
+                  <span class="acc-alt-sep">·</span>
+                  <button class="acc-link" id="acc-guest" type="button">Continue as guest</button>
+                </div>
+
                 <p class="acc-hintline" id="acc-hint-signin">
-                  Press <kbd>Enter</kbd> — the display name is the only thing that matters. The
-                  passphrase is here because a gate has one: it is never sent, stored or checked.
+                  Accounts live in this browser only: the passphrase is hashed with PBKDF2-SHA256
+                  (210,000 rounds) and kept on this device. Nothing is sent anywhere. Guest opens
+                  the workspace with no account at all.
                 </p>
 
               </div><!-- /acc-pane-signin — without this close, the signup pane was nested
@@ -639,19 +655,28 @@
                 </label>
 
                 <label class="acc-field" for="acc-pass-new">
-                  <span class="acc-label">Passphrase <span class="acc-opt">demo · never checked</span></span>
+                  <span class="acc-label">Passphrase <span class="acc-opt">8 characters minimum</span></span>
                   <input type="password" id="acc-pass-new" name="passphrase" autocomplete="new-password"
-                         placeholder="••••••••" aria-describedby="acc-note-signup" />
+                         placeholder="At least 8 characters" aria-describedby="acc-note-signup" />
                 </label>
 
+                <label class="acc-field" for="acc-pass2-new">
+                  <span class="acc-label">Repeat passphrase</span>
+                  <input type="password" id="acc-pass2-new" name="passphrase2" autocomplete="new-password"
+                         placeholder="Same passphrase again" aria-describedby="acc-note-signup" />
+                </label>
+
+                <p class="acc-error" id="acc-error-signup" role="alert" hidden></p>
+
                 <button class="cta acc-submit" id="acc-submit-new" type="submit">
-                  <span>Create profile &amp; open workspace</span><i class="cta-arrow" aria-hidden="true">→</i>
+                  <span>Create account &amp; sign in</span><i class="cta-arrow" aria-hidden="true">→</i>
                 </button>
 
                 <p class="acc-note acc-note-sm" id="acc-note-signup">
-                  The profile lives in memory only — signing out or reloading discards it. The
-                  passphrase is never sent, stored or compared with anything: there is no account
-                  table behind this screen, so there is nothing for it to guard.
+                  The account is stored in this browser's localStorage, passphrase included — as a
+                  PBKDF2-SHA256 hash (210,000 rounds, random 16-byte salt), never as the phrase
+                  itself. It is not sent to a server, and “Sign out” leaves it in place on this
+                  device until you clear site data.
                 </p>
               </div>
 

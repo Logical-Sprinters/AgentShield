@@ -294,8 +294,7 @@ def spawn_server():
 def enter_demo(page) -> None:
     """Walk through the gate the way a judge does: a display name, then in."""
     page.wait_for_selector("#acc-name", state="visible", timeout=15000)
-    page.fill("#acc-name", "UI audit")
-    page.click("#acc-submit")
+    page.click("#acc-guest")
     page.wait_for_function("document.body.dataset.auth === 'in'", timeout=15000)
     page.wait_for_timeout(400)
 
