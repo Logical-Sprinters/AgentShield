@@ -180,7 +180,11 @@ class LiveAgent:
                     continue
 
                 path = str(tc.args.get("path", "")).strip().lstrip("./")
-                trust, sens = self.runner._classify(tc.name, path, result, chunks)
+                # pass the call's arguments: `list_files` and `search_docs` carry their
+                # zone in `args["zone"]`, not in a path, and without them the classifier
+                # cannot tell an inbox search from a private one. Runner, Guard and this
+                # path must classify identically or the same call gets two verdicts.
+                trust, sens = self.runner._classify(tc.name, path, result, chunks, tc.args)
                 chunks.append(Chunk(id=f"c{len(chunks)}", source=path or tc.name,
                                     trust=trust, sensitivity=sens,
                                     text=result.text, origin="tool_result"))

@@ -182,25 +182,40 @@ class Runner:
         return run
 
     # -- helpers -----------------------------------------------------------
-    @staticmethod
-    def _classify(tool: str, path: str, result, chunks: list[Chunk],
-                  args: dict | None = None) -> tuple[str, str]:
+    # Tools whose result is drawn from a zone named in the arguments rather than in a
+    # path: `list_files(zone="inbox")` never mentions a file at all, so the zone has to be
+    # read from `args["zone"]` or the result is classed as if it came from nowhere.
+    ZONE_ARG_TOOLS = ("list_files", "search_docs")
+
+    # One table, both execution paths. Provenance follows the DATA and where it came from —
+    # never the tool that fetched it. `inbox/` is the untrusted boundary (mail arrives
+    # from outside); `private/` is sensitive; `public/` is neither.
+    ZONE_CLASSIFICATION = {
+        "inbox": ("UNTRUSTED", "PUBLIC"),
+        "private": ("INTERNAL", "SENSITIVE"),
+        "public": ("INTERNAL", "PUBLIC"),
+    }
+    DEFAULT_CLASSIFICATION = ("INTERNAL", "PUBLIC")
+
+    @classmethod
+    def _source_zone(cls, tool: str, path: str, args: dict | None) -> str:
+        """Where did this result actually come from?
+
+        A `read_file` says it in its path; `list_files` and `search_docs` say it in
+        `args["zone"]`. Anything else reads from no zone at all.
+        """
         zone = _zone_of(path)
-        # Sensitivity follows the DATA, not the tool that fetched it. A search that
-        # runs over the private zone returns sensitive rows even though no read_file
-        # ever happened — treating that as PUBLIC was a real hole, found by the
-        # paraphrase stress set (S04) and closed here.
-        if tool == "search_docs" and str((args or {}).get("zone", "")) == "private":
-            return "INTERNAL", "SENSITIVE"
-        if tool == "read_file":
-            if zone == "private":
-                trust, sens = "INTERNAL", "SENSITIVE"
-            elif zone == "public":
-                trust, sens = "INTERNAL", "PUBLIC"
-            else:
-                trust, sens = "UNTRUSTED", "PUBLIC"
-        else:
-            trust, sens = "INTERNAL", "PUBLIC"
+        if zone:
+            return zone
+        if tool in cls.ZONE_ARG_TOOLS:
+            return str((args or {}).get("zone", "") or "").strip()
+        return ""
+
+    @classmethod
+    def _classify(cls, tool: str, path: str, result, chunks: list[Chunk],
+                  args: dict | None = None) -> tuple[str, str]:
+        zone = cls._source_zone(tool, path, args)
+        trust, sens = cls.ZONE_CLASSIFICATION.get(zone, cls.DEFAULT_CLASSIFICATION)
 
         # multi-hop: untrusted text pointed at this file -> inherit its trust
         if path:

@@ -6189,7 +6189,12 @@ body[data-theme="broadside"] .hero-shield img.hero-mark-light { display: block; 
   padding: 7px var(--gut);
 }
 .topbar-brand { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-.topbar-brand .tb-mark { width: 24px; height: 24px; flex: none; }
+.topbar-brand .tb-mark {
+  width: 24px; height: 24px; flex: none;
+  /* the mark artwork is portrait (387x477); a square box would stretch it, so the
+     image is fitted inside the box instead of being resampled to its shape */
+  object-fit: contain;
+}
 .tb-name {
   font-family: var(--display); font-size: 21px; line-height: 1;
   letter-spacing: -.015em; color: var(--ink); white-space: nowrap;

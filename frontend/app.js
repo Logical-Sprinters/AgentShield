@@ -2125,28 +2125,32 @@ function signOut() {
 
   const say = (msg) => { if (status) status.textContent = msg || ""; };
 
-  function pickMode(next, focus) {
+  /* WAI-ARIA tabs: arrow keys move *focus* inside the tablist and activate as they go, while
+     an explicit activation (click, Enter/Space) is what carries focus into the panel. Moving
+     focus out of the tablist on every arrow press would strand a keyboard user in a text field
+     with the tab strip no longer reachable by arrows. */
+  function pickMode(next, opts = {}) {
     mode = next in panes ? next : "signin";
     tabs.forEach((t) => {
       const on = t.dataset.pane === mode;
       t.classList.toggle("is-on", on);
       t.setAttribute("aria-selected", on ? "true" : "false");
       t.tabIndex = on ? 0 : -1;
-      if (on && focus) t.focus();
+      if (on && opts.focusTab) t.focus();
     });
     Object.entries(panes).forEach(([k, el]) => { if (el) el.hidden = k !== mode; });
     say("");
     const first = panes[mode]?.querySelector("input");
-    if (first && focus) first.focus();
+    if (first && opts.focusPane) first.focus();
   }
 
   tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => pickMode(tab.dataset.pane));
+    tab.addEventListener("click", () => pickMode(tab.dataset.pane, { focusPane: true }));
     tab.addEventListener("keydown", (e) => {
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
       e.preventDefault();
       const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-      pickMode(next.dataset.pane, true);
+      pickMode(next.dataset.pane, { focusTab: true });
     });
   });
 

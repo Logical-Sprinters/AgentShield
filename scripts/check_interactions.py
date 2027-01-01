@@ -112,7 +112,7 @@ def rules_drawer(page, ck: Checker, theme: str) -> None:
     ck.check(f"{theme}: drawer sits above the sticky chrome",
              page.evaluate("""() => {
                  const z = Number(getComputedStyle(document.querySelector('#drawer')).zIndex);
-                 const bars = ['.win-bar', '.topbar', '.honesty-bar']
+                 const bars = ['.topbar', '.topbar', '.honesty-bar']
                    .map((s) => Number(getComputedStyle(document.querySelector(s)).zIndex || 0));
                  return z > Math.max(...bars);
              }"""))
@@ -284,7 +284,7 @@ def navigation(page, ck: Checker) -> None:
     for view in VIEWS:
         page.click(f'.view-btn[data-view="{view}"]')
         page.wait_for_timeout(520)
-        tops.append(page.evaluate("document.querySelector('.win-bar').getBoundingClientRect().top"))
+        tops.append(page.evaluate("document.querySelector('.topbar').getBoundingClientRect().top"))
         width = page.evaluate("document.documentElement.scrollWidth")
         ck.check(f"nav: {view} adds no horizontal overflow",
                  width <= page.evaluate("document.documentElement.clientWidth") + 1, f"{width}px")
@@ -309,23 +309,23 @@ def branding(page, ck: Checker) -> None:
     for theme in ("ledger", "broadside"):
         enter(page, theme)
         info = page.evaluate("""() => {
-            const imgs = [...document.querySelectorAll('.win-mark')]
+            const imgs = [...document.querySelectorAll('.tb-mark')]
               .filter((i) => getComputedStyle(i).display !== 'none');
             const one = imgs[0];
             const r = one.getBoundingClientRect();
-            const name = document.querySelector('.win-name');
+            const name = document.querySelector('.tb-name');
             const view = document.querySelector('.win-view');
             const nr = name.getBoundingClientRect();
             const vr = view.getBoundingClientRect();
             return {count: imgs.length, src: one.getAttribute('src'),
                     natural: one.naturalWidth / one.naturalHeight, shown: r.width / r.height,
-                    named: document.querySelector('.win-brand').getAttribute('aria-label'),
+                    named: document.querySelector('.topbar-brand').getAttribute('aria-label'),
                     names: [...document.querySelectorAll('.win-brand *')]
                       .filter((e) => e.textContent.trim().toUpperCase() === 'AGENTSHIELD'
                                   && getComputedStyle(e).display !== 'none'
                                   && e.getBoundingClientRect().width > 0).length,
                     nameSize: parseFloat(getComputedStyle(name).fontSize),
-                    brandAlign: getComputedStyle(document.querySelector('.win-brand')).alignItems,
+                    brandAlign: getComputedStyle(document.querySelector('.topbar-brand')).alignItems,
                     centres: Math.abs((nr.top + nr.bottom) / 2 - (vr.top + vr.bottom) / 2)};
         }""")
         ck.check(f"{theme}: exactly one mark is rendered", info["count"] == 1, str(info["count"]))
@@ -348,11 +348,11 @@ def branding(page, ck: Checker) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     page.wait_for_timeout(400)
     small = page.evaluate("""() => {
-        const lock = [...document.querySelectorAll('.win-mark')]
+        const lock = [...document.querySelectorAll('.tb-mark')]
           .filter((i) => getComputedStyle(i).display !== 'none');
-        const name = document.querySelector('.win-name');
+        const name = document.querySelector('.tb-name');
         const view = document.querySelector('.win-view');
-        const bar = document.querySelector('.win-bar').getBoundingClientRect();
+        const bar = document.querySelector('.topbar').getBoundingClientRect();
         return {marks: lock.length, name: getComputedStyle(name).display,
                 view: getComputedStyle(view).display,
                 src: lock[0] && lock[0].getAttribute('src'), w: bar.width, h: bar.height,
