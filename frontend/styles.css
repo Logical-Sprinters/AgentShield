@@ -7354,8 +7354,9 @@ body[data-theme="ledger"] .cmp-k { color: var(--title) !important; }
 }
 
 /* ── 59.7 · the chip that was the same colour as the page ─────────────────────────────── */
-.pc-stage { background: #FFFFFF; border: 1.5px solid var(--rule); }
-body[data-theme="ledger"] .pc-stage { background: #241B14; border-color: #55493D; }
+/* the three pipeline chips sit on the page, not on a sheet of white: the stock is the page */
+.pc-stage { background: var(--bg); border: 1.5px solid var(--rule); }
+body[data-theme="ledger"] .pc-stage { background: var(--bg); border-color: #55493D; }
 body[data-theme="ledger"] .pc-stage.is-action { background: var(--action) !important; }
 body[data-theme="ledger"] .pc-stage.is-title  { background: var(--title) !important; }
 
@@ -7841,3 +7842,38 @@ body[data-theme="ledger"] .gal-filters .gf-btn.is-on b { color: var(--bg) !impor
 /* the two dropdowns take the same 2px rule, so the strip is one row of one control type */
 .gal-filters .gf-sel select { border: 2px solid var(--rule) !important; border-right-width: 2px !important; }
 .gal-filters .gf-sel select:hover { border-color: var(--ink) !important; }
+
+/* ═══ 63 · AIR, RECLAIMED ═══════════════════════════════════════════════════════════════
+   Four reports: the strip above the console columns was floating in 22px of space above and
+   32px below, the three stage actions still read off-centre, the access card spread its
+   fields and buttons across half a screen of nothing, and the "01 input · Tool call" chip in
+   Compare was white on sand. */
+
+/* ── 63.1 · the strip belongs to the columns, so it sits closer to them ───────────────
+   Was 22px above (20 shell padding + 2 margin) and 32px below (16 margin + 16 row gap).
+   Both sides are 10px now, and because the console is laid out to the viewport height, the
+   ~34px that buys back goes straight into the three panels. */
+body[data-view="console"] .shell { padding-top: 10px !important; row-gap: 10px !important; }
+body[data-view="console"] .flow-bar { margin: 0 !important; }
+
+/* ── 63.2 · the stage actions are centred at every width, not only above 1101px ─────── */
+body[data-view="console"] .stage-head .stage-actions {
+  justify-content: center !important;
+  margin-left: auto !important; margin-right: auto !important;
+  /* 20px of leftover left padding was pushing the group 10px right of the true centre */
+  padding-left: 0 !important; padding-right: 0 !important;
+}
+
+/* ── 63.3 · the access card, tightened ────────────────────────────────────────────────
+   Every gap was paid twice — a 14px flex gap in the pane *and* a margin on the block inside
+   it — so a label sat 32px under the sentence above it and the button 38px under the last
+   field. One rhythm now: 8px between blocks, 4px above a field's own rule. */
+.acc-card .acc-tabs { margin-bottom: 12px !important; }
+.acc-pane { gap: 8px !important; }
+.acc-h3 { margin: 0 0 2px !important; }
+.acc-sub { margin: 0 0 2px !important; }
+.acc-field { margin-bottom: 4px !important; gap: 5px !important; }
+.acc-alt { margin-top: 2px !important; }
+.acc-hintline { margin: 8px 0 0 !important; }
+.acc-pane .cta, .acc-pane .cta-2, .acc-pane .acc-submit { margin-top: 6px !important; }
+.acc-note { padding: 8px 10px !important; }
