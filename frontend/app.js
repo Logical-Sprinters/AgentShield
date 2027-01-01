@@ -2523,10 +2523,23 @@ function signOut() {
   const wrap = stage && stage.querySelector(".trace-wrap");
   if (!stage || !wrap) return;
   const FOLD_AT = 28;           // px of trace scroll before the card folds
+  const UNFOLD_AT = 8;          // ... and the hysteresis that keeps it from flickering back
+  const FOLD_ROOM = 90;         // ... and only when there is that much evidence to make room for
   let raf = 0;
   const sync = () => {
     raf = 0;
-    const fold = wrap.scrollTop > FOLD_AT;
+    /* Folding the card gives the trace more room — which moves the scroll position that
+       decided to fold. On a short window (the empty state is only ~30 px taller than its
+       box) that feedback loop flips the class on every wheel tick and the card visibly
+       vibrates. Two guards, both cheap: never fold unless the trace really has somewhere
+       to go, and never unfold until the trace is genuinely back at the top. */
+    const room = wrap.scrollHeight - wrap.clientHeight;
+    const folded = stage.classList.contains("is-reading");
+    /* Before the first run the trace holds three explainer cards and nothing else: there is
+       no evidence to make room for, and folding it moves the very scroll position that
+       decided to fold — the class then flips on every wheel tick. */
+    const evidence = !wrap.querySelector(".trace > .empty");
+    const fold = evidence && room >= FOLD_ROOM && wrap.scrollTop > (folded ? UNFOLD_AT : FOLD_AT);
     if (stage.classList.contains("is-reading") !== fold) {
       stage.classList.toggle("is-reading", fold);
       const card = stage.querySelector(".outcome");
