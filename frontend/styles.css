@@ -8115,3 +8115,43 @@ body[data-view="console"] .stage-head .stage-actions {
   .access .acc-card { order: 5; }
   .access .acc-disclose { order: 6; }
 }
+
+/* ── 80 · THE TRACE: one frame per step, a hairline rule, room to breathe ───
+   Each step used to be a flat row butted against the next by a 1px rule, with the
+   argument and result boxes carrying their own 12px left inset from the old
+   timeline, and the result clipped mid-line by a fade. Steps are now equal cards
+   with a 12px gap, every box inside shares the card's left edge, and the result
+   shows exactly three whole lines. */
+.trace { gap: 12px !important; padding: 12px !important; }
+.trace .step {
+  border: 1px solid var(--rule) !important;
+  border-bottom: 1px solid var(--rule) !important;
+  border-radius: 4px !important;
+  padding: 14px 16px !important;
+  background: var(--surface) !important;
+}
+.trace .step:last-child { border-bottom: 1px solid var(--rule) !important; }
+.trace .step .step-head { gap: 10px !important; }
+.trace .step .step-args { margin-top: 10px !important; padding-left: 0 !important; }
+.trace .step .arg {
+  padding: 4px 8px !important;
+  border: 1px solid var(--rule) !important;
+  border-radius: 3px !important;
+}
+.trace .step .arg-echo { padding-left: 0 !important; }
+.trace .step .step-result {
+  position: relative !important;
+  margin-top: 10px !important;
+  padding: 8px 10px !important;
+  border: 1px solid var(--rule) !important;
+  border-radius: 3px !important;
+  background: var(--surface-2) !important;
+  /* the whole result, inside its own frame. The step used to clamp to three lines and
+     clip the fourth through the middle — the slice is what read as a collision, so the
+     frame now grows instead (the generator bounds every result at 300 characters). */
+  display: block !important;
+  -webkit-line-clamp: unset !important; line-clamp: unset !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.trace .step .step-result::after { content: none !important; }
