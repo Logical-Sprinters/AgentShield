@@ -7796,3 +7796,48 @@ body[data-theme="ledger"] #inspector .insp-head :focus-visible,
 body[data-theme="ledger"] #inspector .copy-btn:focus-visible {
   outline-color: var(--title) !important;
 }
+
+/* ═══ 62 · THE THREE COUNT BUTTONS, CENTRED AND BORDERED ════════════════════════════════
+   Three complaints about one row: the chosen count was brass-on-dark, which read as a
+   warning rather than a selection; the label sat on the baseline of a mono `<b>` so it hung
+   low in the box; and a later rule (`border: 1px solid --rule-soft !important`) had taken
+   the border down to a hairline of the dimmest bronze in the palette, so the buttons looked
+   like free-floating text. This block is the last word on all three. */
+
+.gal-filters .gf-btn {
+  display: inline-flex;
+  align-items: center;          /* vertical: centre, not baseline */
+  justify-content: center;      /* horizontal: centre the label and its count */
+  text-align: center;
+  gap: 8px;
+  line-height: 1;
+  border: 2px solid var(--rule) !important;   /* cream on the warm black, ink on cream */
+  border-right-width: 2px !important;
+  background: var(--surface) !important;
+  box-shadow: 3px 3px 0 var(--shadow, var(--rule));
+}
+.gal-filters .gf-btn b { line-height: 1; display: inline-block; }
+.gal-filters .gf-btn:hover:not(.is-on) {
+  background: var(--surface-2) !important;
+  border-color: var(--ink) !important;
+}
+
+/* the selected count: brass in daylight, the palette's cream white after dark */
+.gal-filters .gf-btn.is-on,
+.gal-filters .gf-btn.is-on:hover {
+  background: var(--action) !important;
+  color: var(--action-ink) !important;
+  border-color: var(--rule) !important;
+}
+.gal-filters .gf-btn.is-on b { color: var(--action-ink) !important; }
+
+body[data-theme="ledger"] .gal-filters .gf-btn.is-on,
+body[data-theme="ledger"] .gal-filters .gf-btn.is-on:hover {
+  background: var(--ink) !important;          /* #F7EEDF */
+  color: var(--bg) !important;                /* #17110D */
+  border-color: var(--ink) !important;
+}
+body[data-theme="ledger"] .gal-filters .gf-btn.is-on b { color: var(--bg) !important; }
+/* the two dropdowns take the same 2px rule, so the strip is one row of one control type */
+.gal-filters .gf-sel select { border: 2px solid var(--rule) !important; border-right-width: 2px !important; }
+.gal-filters .gf-sel select:hover { border-color: var(--ink) !important; }
