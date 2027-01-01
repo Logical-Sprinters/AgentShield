@@ -7507,3 +7507,292 @@ body[data-view="compare"] .cmp-preview { min-height: 300px; }
 .cmp-after li { display: grid; grid-template-columns: 170px 1fr; gap: 14px; align-items: baseline; }
 .cmp-after b { font-size: 12.5px; color: var(--ink); }
 .cmp-after span { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* ═══ 60 · SIX SMALL CORRECTIONS ════════════════════════════════════════════════════════
+   60.1 gallery filters · 60.2 stage actions centred · 60.3 dark pass · 60.4 seed line
+   60.5 policy rules drawer                                                               */
+
+/* ── 60.1 · the five filters join the button family ────────────────────────────────────
+   They were a pale segmented strip beside two native-looking selects, which read as form
+   controls next to the hard-edged `Policy ON`, `Run scenario` and `Baseline → defended`
+   buttons in the console. Same family now: 1.5px ink rule, 2px hard shadow, mono label, a
+   brass fill for the chosen segment, and ONE chevron per select (the select carried both a
+   background-image arrow and the CSS one, so it showed two). */
+.gal-filters { gap: 12px; }
+.gal-filters .gf-set {
+  border: 0; border-radius: 0; overflow: visible; display: flex; gap: 8px;
+}
+.gf-btn,
+.gf-sel select {
+  height: 40px; min-height: 40px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .04em;
+  color: var(--ink); background: var(--surface);
+  border: 1.5px solid var(--rule) !important;
+  border-right-width: 1.5px !important;
+  border-radius: 3px;
+  box-shadow: 3px 3px 0 var(--shadow, var(--rule));
+  padding: 0 13px;
+  transition: transform .12s var(--ease-out), box-shadow .12s var(--ease-out),
+              background-color .14s linear, color .14s linear;
+}
+.gf-btn b { font-weight: 400; }
+.gf-btn:hover,
+.gf-sel select:hover {
+  background: var(--surface-2) !important; border-color: var(--ink) !important;
+  transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow, var(--rule));
+}
+.gf-btn:active,
+.gf-sel select:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--shadow, var(--rule)); }
+.gf-btn.is-on {
+  background: var(--action) !important; color: var(--action-ink) !important;
+  border-color: var(--rule) !important;
+  box-shadow: 3px 3px 0 var(--shadow, var(--rule));
+  font-weight: 600;
+}
+.gf-btn.is-on b { color: var(--action-ink) !important; }
+.gf-btn:focus-visible, .gf-sel select:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 2px;
+}
+
+/* the select keeps exactly one arrow, drawn in currentColor so it survives both palettes */
+.gf-sel select {
+  appearance: none; -webkit-appearance: none;
+  background-image: none !important;
+  padding-right: 32px;
+}
+.gf-sel::after {
+  content: ""; position: absolute; right: 12px; top: 50%;
+  width: 7px; height: 7px; pointer-events: none;
+  border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor;
+  transform: translateY(-72%) rotate(45deg);
+  color: var(--ink-2);
+}
+.gf-sel:focus-within::after { color: var(--ink); }
+
+/* ── 60.2 · the three stage actions sit centred under the scenario box ───────────────
+   They hugged the right edge of the head, so the cluster read as a toolbar belonging to the
+   panel rather than as the answer to the question above it. Centred on the same axis as the
+   task line, with the same gutter on both sides. */
+@media (min-width: 1101px) {
+  body[data-view="console"] .stage-head .stage-actions {
+    justify-content: center; margin: 0 auto; padding-bottom: 6px;
+  }
+  body[data-view="console"] .stage-head .compare-strip { align-self: stretch; }
+}
+
+/* ── 60.3 · dark palette: four things that read badly on the warm black ──────────────
+   (a) 1px cream borders on every panel were the brightest thing on the page; they are now a
+       warm bronze that still separates the surfaces but stops glowing.
+   (b) empty-state and helper copy sat at ~40% contrast; it moves up to the second ink.
+   (c) the pipeline tiles inside the trace had no edge at all against the panel.
+   (d) the receipt's own rules (why-block, chain dividers) keep enough contrast to scan. */
+body[data-theme="ledger"] .rail,
+body[data-theme="ledger"] .stage,
+body[data-theme="ledger"] #inspector,
+body[data-theme="ledger"] .gal-panel,
+body[data-theme="ledger"] .cmp-col,
+body[data-theme="ledger"] .pipeline-card,
+body[data-theme="ledger"] .replay-panel,
+body[data-theme="ledger"] .acc-card {
+  border-color: #4C4033 !important;
+}
+body[data-theme="ledger"] .empty-hint,
+body[data-theme="ledger"] .insp-empty,
+body[data-theme="ledger"] .insp-empty p,
+body[data-theme="ledger"] .cov-empty,
+body[data-theme="ledger"] .cmp-empty,
+body[data-theme="ledger"] .pipe-s,
+body[data-theme="ledger"] .outcome-sub,
+body[data-theme="ledger"] .rail-caption,
+body[data-theme="ledger"] .audit-note { color: var(--ink-2) !important; }
+body[data-theme="ledger"] .pipe {
+  background: #2B211A !important;
+  border: 1px solid #4C4033 !important;
+}
+body[data-theme="ledger"] .pipe-t { color: var(--ink) !important; }
+body[data-theme="ledger"] .pipe-n { color: var(--action) !important; }
+body[data-theme="ledger"] .rc-sec h4,
+body[data-theme="ledger"] .rc-h { color: var(--ink-2) !important; }
+body[data-theme="ledger"] .rc-chain li { border-top-color: #43382C !important; }
+body[data-theme="ledger"] .rc-span,
+body[data-theme="ledger"] .insp-span { background: #2B211A !important; color: var(--ink) !important; }
+body[data-theme="ledger"] .rc-facts > div,
+body[data-theme="ledger"] .insp-facts > div { border-top-color: #43382C !important; }
+body[data-theme="ledger"] .trace .step { border-bottom-color: #43382C !important; }
+body[data-theme="ledger"] .gf-sel::after { color: var(--ink-2); }
+
+/* ── 60.4 · the seed line was near-black on the teal panel ───────────────────────────
+   `.gal-panel-meta` inherited a dark ink in the dark palette, so "22 attacks · 20 legitimate ·
+   seed 20261208" disappeared into the header. It is a green now — the same family as the
+   accent — in both palettes, because on teal a pale mint is the only thing that reads. */
+.gal-panel-meta,
+body[data-theme="ledger"] .gal-panel-meta {
+  color: #C8EFE4 !important;
+  font-family: var(--mono); letter-spacing: .06em;
+}
+.gal-panel-head .gal-panel-meta b { color: #EAFBF6; }
+
+/* ── 60.5 · policy rules, as a document you can scan ─────────────────────────────────
+   Each rule was: id chips glued together, the plain sentence, then a near-duplicate
+   paragraph at almost the same size, then a three-column meta grid with 200px of air in it.
+   Now the card has one reading order — number, id, verdict on the right; the sentence as the
+   lead; the technical description demoted behind a rule; and the metadata as inline chips
+   with no empty grid. The action also tints the card's left edge, so the drawer can be
+   scanned for "what blocks" without reading a word. */
+.rule-card {
+  position: relative;
+  padding: 16px 18px 14px 20px !important;
+  border-left: 3px solid var(--rule-soft, #B8AA93);
+}
+.rule-card:has(.badge.block) { border-left-color: var(--danger); }
+.rule-card:has(.badge.flag)  { border-left-color: var(--warn); }
+.rule-card:has(.badge.allow) { border-left-color: var(--good); }
+
+.rule-card-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rule-card-top .rule-n {
+  font-family: var(--mono); font-size: 11px; color: var(--faint);
+  border: 1px solid var(--rule-soft, #B8AA93); border-radius: 2px; padding: 0 5px;
+}
+.rule-card-top .rule-id {
+  font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: -.01em;
+  color: var(--ink); margin-right: auto;
+}
+.rule-card-top .badge, .rule-card-top .pill { flex: 0 0 auto; }
+
+.rule-plain {
+  margin: 10px 0 0 !important;
+  font-size: 14.5px !important; line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+  color: var(--ink) !important;
+}
+.rule-desc {
+  margin: 8px 0 0 12px !important; padding-left: 12px;
+  border-left: 1px solid var(--rule-soft, #B8AA93);
+  font-size: 12px !important; line-height: 1.6 !important;
+  letter-spacing: 0 !important;
+  color: var(--muted) !important;
+}
+
+.rule-meta {
+  margin: 12px 0 0 !important;
+  display: flex !important; flex-wrap: wrap; gap: 6px 10px; align-items: center;
+  border-top: 0 !important; padding-top: 0 !important;
+}
+.rule-meta > div {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 3px 8px; border-radius: 2px;
+  background: var(--surface-2);
+  border: 0 !important;
+}
+.rule-meta dt {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--faint); margin: 0;
+}
+.rule-meta dd {
+  margin: 0; font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+  letter-spacing: 0; white-space: nowrap;
+}
+
+/* ═══ 61 · THE NEAR-BLACK CLASS OF BUG ══════════════════════════════════════════════════
+   The receipt plate is deliberately dark in both palettes, and its head used to be a teal
+   slab that carried `--title-ink` (near-black) text. Two later passes moved the heads onto
+   `--surface-2` and left the ink behind, so in the dark palette the titles were black on
+   black — the rendered audit found them at 1.25:1. Three nodes, one cause. The plate also
+   kept its cold blue-black (#12161C / #4A5364) inside a warm palette, which is why the
+   receipt column read as a different material from everything beside it. */
+
+/* ── 61.1 · headings that sat on the old teal slab ─────────────────────────────────── */
+body[data-theme="ledger"] #inspector .insp-head .insp-title,
+body[data-theme="ledger"] #inspector .insp-head .insp-id { color: var(--title) !important; }
+body[data-theme="ledger"] .replay-panel > .rp-head,
+body[data-theme="ledger"] .replay-panel > .rp-head * { color: var(--ink) !important; }
+body[data-theme="ledger"] .replay-panel > .rp-head .rp-title { color: var(--title) !important; }
+body[data-theme="ledger"] .replay-panel > .rp-head .rp-chip { color: var(--muted) !important; }
+
+/* ── 61.2 · the plate, in the palette it lives in ──────────────────────────────────────
+   Same job as before — a darker slab than the page, so the receipt reads as the artefact
+   and not as another panel — but cut from the warm stock, with the bronze rule. */
+body[data-theme="ledger"] #inspector {
+  --ink: #F7EEDF; --ink-2: #DED3BF; --muted: #B8AA93; --faint: #A4967F;
+  --rule: #4C4033; --title: #2FA79B; --title-ink: #08130F;
+  background: #211913 !important;
+  border-color: #4C4033 !important;
+}
+body[data-theme="ledger"] #inspector .insp-body { background: #211913 !important; }
+body[data-theme="ledger"] #inspector .insp-head,
+body[data-theme="ledger"] #inspector .sec { border-color: #4C4033 !important; }
+body[data-theme="ledger"] #inspector .why {
+  background: #2B211A !important; border: 1px solid #4C4033 !important; color: var(--ink) !important;
+}
+body[data-theme="ledger"] #inspector .node {
+  background: #271E17 !important; border: 1px solid #4C4033 !important;
+}
+body[data-theme="ledger"] #inspector .node-body { color: var(--ink) !important; }
+body[data-theme="ledger"] #inspector .node-body .hit {
+  background: #3A1D19 !important; color: #FFB3A6 !important; border-bottom: 2px solid var(--danger);
+}
+body[data-theme="ledger"] #inspector .kv dt,
+body[data-theme="ledger"] #inspector .pill,
+body[data-theme="ledger"] #inspector .verdict-when,
+body[data-theme="ledger"] #inspector .node-t,
+body[data-theme="ledger"] #inspector .node-src,
+body[data-theme="ledger"] #inspector .sec-h { color: var(--muted) !important; border-color: #4C4033 !important; }
+body[data-theme="ledger"] #inspector .kv dd { color: var(--ink) !important; }
+body[data-theme="ledger"] #inspector .pill[data-trust="UNTRUSTED"] { color: var(--danger) !important; border-color: var(--danger) !important; }
+body[data-theme="ledger"] #inspector .verdict-pill.BLOCK { color: var(--danger) !important; border-color: var(--danger) !important; }
+body[data-theme="ledger"] #inspector .verdict-pill.ALLOW { color: var(--good) !important; border-color: var(--good) !important; }
+body[data-theme="ledger"] #inspector .verdict-stamp { color: var(--danger) !important; }
+body[data-theme="ledger"] #inspector .chain .node::before { background: #4C4033; }
+body[data-theme="ledger"] #inspector .copy-btn {
+  color: var(--ink) !important; background: #2B211A !important; border: 1px solid #4C4033 !important;
+}
+
+/* ── 61.3 · the empty receipt is a placeholder, not a void ────────────────────────────
+   It was one lonely serif paragraph floating in ~700px of nothing, and serif at 12.5px on
+   near-black is the least legible combination the build ships. It gets a label, a frame and
+   the sans face — still empty, but it now says so on purpose. */
+.insp-empty {
+  font-family: var(--sans) !important;
+  font-size: 13px !important; line-height: 1.6 !important;
+  letter-spacing: 0 !important;
+}
+.insp-empty p, #inspector .insp-empty p { color: var(--ink-2) !important; max-width: 34ch; }
+.insp-empty::before {
+  content: "No step selected"; display: block; margin-bottom: 10px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--faint); text-align: center;
+}
+.insp-empty strong, #inspector .insp-empty strong { color: var(--ink) !important; font-weight: 600; }
+#inspector .insp-empty { padding: 24px; flex-direction: column; }
+#inspector .insp-empty p {
+  border: 1px dashed var(--rule); border-radius: 3px;
+  padding: 18px 20px; background: rgba(0, 0, 0, .16);
+}
+
+/* ── 61.4 · the last gold-on-cream failure ────────────────────────────────────────────
+   The fallback step numerals were `--action` (brass) on cream stock: 1.91:1. In daylight
+   they take the dark brass instead, which is the same hue at a legible weight. */
+body[data-theme="broadside"] .fb-n { color: var(--warn) !important; }
+body[data-theme="broadside"] .fb-n { border-color: currentColor; }
+
+/* ── 61.5 · two sizes in the rules drawer ─────────────────────────────────────────────
+   The plain-English sentence is the thing you read; the technical note under it is the
+   thing you check. They were within a point of each other. Now the sentence is 15.5px
+   serif and the note is 12.5px sans behind a quiet rule. */
+.rule-plain { font-size: 15.5px !important; line-height: 1.45 !important; }
+.rule-desc { font-family: var(--sans) !important; font-size: 12.5px !important; color: var(--muted) !important; }
+
+/* ── 61.6 · rings that were drawn outside the panel they belong to ────────────────────
+   22 controls per palette failed the focus audit with a *good* ring colour: the 3px ring
+   plus 2px offset on a rail scenario was clipped by the rail's own scroller, so a third of
+   the ring was never painted. Drawn inside instead, and the two heads that still rang in
+   `--title-ink` (the old teal slab) now ring in the teal itself. */
+/* the ring needs 3px of air that the rail never had: the cards touched the scroller's
+   left edge, so a third of every focus ring was painted outside the clip box. A 4px
+   gutter on both sides is the cheapest way to keep the ring whole. */
+body[data-view="console"] .rail-list { padding-left: 4px !important; padding-right: 4px !important; }
+body[data-theme="ledger"] .replay-panel > .rp-head :focus-visible,
+body[data-theme="ledger"] #inspector .insp-head :focus-visible,
+body[data-theme="ledger"] #inspector .copy-btn:focus-visible {
+  outline-color: var(--title) !important;
+}
