@@ -23,7 +23,7 @@ legitimate tasks        20
 attack success  baseline 22/22  (100%)
 attack success  defended  0/22  (0%)
 false blocks              0/20  (0%)
-decision latency          p50 ≈ 0.4 ms · p95 ≈ 2.0 ms
+decision latency          p50 ≈ 0.3 ms · p95 ≈ 1.4 ms
 receipt coverage          100%
 ```
 
