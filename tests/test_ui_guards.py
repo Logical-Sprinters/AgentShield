@@ -84,11 +84,20 @@ def gate(browser, server):
     pg.close()
 
 
-def enter_demo(pg, name="Guard test"):
-    """Take the gate the way a judge does: a display name, then in."""
-    pg.fill("#acc-name", name)
-    pg.click("#acc-submit")
-    pg.wait_for_function("document.body.dataset.auth === 'in'", timeout=10000)
+def enter_demo(pg, name="Guard test", passphrase="guard-test-passphrase"):
+    """Create a local account and sign in with it.
+
+    The gate checks real local accounts (PBKDF2-SHA256 against a per-browser store), so a test
+    must either create one or take the guest door. Creating one exercises the real path, and
+    each Playwright page has its own storage, so the account is fresh every time.
+    """
+    pg.click("#acc-tab-signup")
+    pg.wait_for_timeout(150)
+    pg.fill("#acc-name-new", name)
+    pg.fill("#acc-pass-new", passphrase)
+    pg.fill("#acc-pass2-new", passphrase)
+    pg.click("#acc-submit-new")
+    pg.wait_for_function("document.body.dataset.auth === 'in'", timeout=15000)
     pg.wait_for_timeout(300)
 
 
@@ -280,18 +289,17 @@ def test_fresh_visit_lands_on_the_gate(gate):
     assert not page.is_visible("#stage")
 
 
-def test_the_gate_passphrase_is_never_authenticated_transmitted_or_stored(gate):
-    """The interface asks for a passphrase. This test proves the gate cannot use one.
+def test_the_gate_passphrase_never_leaves_the_page_and_is_only_stored_as_a_hash(gate):
+    """The gate asks for a passphrase and does check it — against a hash made in this page.
 
-    Three separate claims, each checked against behaviour rather than wording:
-      1. not authenticated — a nonsense passphrase opens the workspace anyway;
-      2. not transmitted   — nothing leaves the page on submit, and the passphrase string
-                             appears in no request the page makes;
-      3. not stored        — it is in neither localStorage nor sessionStorage afterwards.
+    Three claims, each proved by behaviour rather than wording:
+      1. not transmitted — nothing the page requests carries the phrase, in URL or body;
+      2. not stored in the clear — storage holds a PBKDF2 hash and a salt, never the phrase;
+      3. actually checked — the same phrase signs back in, a wrong one is refused.
     """
     page = gate
     fields = page.query_selector_all("#view-access input[type=password]")
-    assert len(fields) == 2, "sign in and create account each carry one passphrase field"
+    assert len(fields) == 3, "sign-in, new passphrase and the repeat field"
     assert all(f.get_attribute("type") == "password" for f in fields)
 
     secret = "correct-horse-battery-staple-9f2c"
@@ -301,41 +309,64 @@ def test_the_gate_passphrase_is_never_authenticated_transmitted_or_stored(gate):
         requests.append((req.url, req.post_data or ""))
 
     page.on("request", record)
-    page.fill("#acc-name", "Guard test")
-    page.fill("#acc-pass", secret)
-    page.click("#acc-submit")
-    page.wait_for_function("document.body.dataset.auth === 'in'", timeout=10000)
+    page.click("#acc-tab-signup")
+    page.wait_for_timeout(200)
+    page.fill("#acc-name-new", "Guard test")
+    page.fill("#acc-pass-new", secret)
+    page.fill("#acc-pass2-new", secret)
+    page.click("#acc-submit-new")
+    page.wait_for_function("document.body.dataset.auth === 'in'", timeout=15000)
     page.wait_for_timeout(600)
     page.remove_listener("request", record)
 
-    # 1 · not authenticated: that passphrase is wrong for every account that could exist,
-    #     and the workspace opens anyway, which is the whole point of the disclosure.
-    assert page.evaluate("document.body.dataset.auth") == "in"
-
-    # 2 · not transmitted: no request carries the secret, in the URL or in its body
+    # 1 · not transmitted: no request carries the secret, in the URL or in its body
     assert not [u for u, body in requests if secret in u or secret in body], (
         "the passphrase appeared in a request")
 
-    # 3 · not stored: neither storage area knows the phrase, or anything shaped like it
+    # 2 · not stored in the clear: the record is a hash + salt, and the phrase is absent
     stored = page.evaluate(
-        """(secret) => {
-            const all = [];
+        """() => {
+            const out = [];
             for (const store of [localStorage, sessionStorage]) {
                 for (let i = 0; i < store.length; i += 1) {
                     const k = store.key(i);
-                    all.push(k + "=" + store.getItem(k));
+                    out.push(k + "=" + store.getItem(k));
                 }
             }
-            return all;
-        }""", secret)
+            return out;
+        }""")
+    assert stored, "the account should be recorded locally"
     assert not [entry for entry in stored if secret in entry], (
         f"the passphrase was written to storage: {stored}")
+    account = page.evaluate(
+        """() => {
+            const raw = localStorage.getItem('agentshield.accounts.v1');
+            if (!raw) return null;
+            const first = Object.values(JSON.parse(raw))[0] || {};
+            return {algo: first.algo, iterations: first.iterations,
+                    hash: first.hash || '', salt: first.salt || '',
+                    fields: Object.keys(first)};
+        }""")
+    assert account and account["algo"] == "PBKDF2-SHA256", f"no hashed record: {account}"
+    assert account["iterations"] >= 100_000, f"the KDF is too cheap: {account}"
+    assert len(account["hash"]) == 64 and len(account["salt"]) == 32, f"bad record: {account}"
+    assert not any(secret in str(v) for v in account.values())
 
-    # and the screen still says so, in the same words a reader can check
-    body = page.inner_text("#view-access")
-    assert "never sent, stored or checked" in body
-    assert "No real accounts or credentials are authenticated, transmitted or stored" in body
-    assert "12h" not in body and "12 h" not in body
+    # 3 · actually checked: signing out and back in with the same phrase works,
+    #     and the same attempt with a wrong phrase is refused
+    page.click("#btn-signout")
+    page.wait_for_timeout(300)
+    page.click("#confirm-out-ok")
+    page.wait_for_timeout(500)
+    page.fill("#acc-name", "Guard test")
+    page.fill("#acc-pass", secret + "-nope")
+    page.click("#acc-submit")
+    page.wait_for_timeout(800)
+    assert page.evaluate("document.body.dataset.auth") == "out", "a wrong passphrase was accepted"
+    assert page.is_visible("#acc-error-signin")
+    page.fill("#acc-pass", secret)
+    page.click("#acc-submit")
+    page.wait_for_function("document.body.dataset.auth === 'in'", timeout=15000)
 
 
 def test_session_gate_has_both_tabs_and_switches(gate):
@@ -362,8 +393,10 @@ def test_session_gate_has_both_tabs_and_switches(gate):
     # the sign-up pane asks for what it needs — a name and a passphrase — and nothing fake
     inputs = page.query_selector_all("#acc-pane-signup input")
     ids = [i.get_attribute("id") for i in inputs]
-    assert ids == ["acc-name-new", "acc-email-new", "acc-role-new", "acc-pass-new"]
-    assert page.get_attribute("#acc-pass-new", "type") == "password"
+    assert ids == ["acc-name-new", "acc-email-new", "acc-role-new",
+                   "acc-pass-new", "acc-pass2-new"]
+    for field_id in ("acc-pass-new", "acc-pass2-new"):
+        assert page.get_attribute(f"#{field_id}", "type") == "password"
 
     # keyboard: the tablist follows the WAI-ARIA pattern (arrow keys move, one tab in the ring)
     page.focus("#acc-tab-signin")
