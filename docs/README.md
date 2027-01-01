@@ -12,7 +12,7 @@ Everything a reviewer might want, in the order they usually want it.
 | [DEPLOY.md](DEPLOY.md) | Vercel step by step, and why serverless needed a code change |
 | [RUN_THE_ZIP.md](RUN_THE_ZIP.md) | running the archive on a clean Windows machine, in PowerShell |
 | [../SECURITY.md](../SECURITY.md) | what to report, what is deliberately not a bug, and what the demo stores |
-| [VERIFICATION.md](VERIFICATION.md) | every check that was run and the numbers it printed — **including the two UI gates that do not pass** |
+| [VERIFICATION.md](VERIFICATION.md) | every check that was run and the numbers it printed — **including the one UI gate that does not pass** |
 | [../CONTRIBUTORS.md](../CONTRIBUTORS.md) | who built what, and what the commit history actually shows |
 | [screenshots/](screenshots/) | the 14 committed screenshots the README embeds |
 | `make verify` | not a doc — one command that runs every gate and prints a verdict per gate |

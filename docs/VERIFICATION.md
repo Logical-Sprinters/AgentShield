@@ -17,21 +17,27 @@ make verify    # palette lock · fonts · tests · rendered audit · interaction
 ## 1. Test suite — `make test`
 
 ```
-115 passed, 1 warning in 79.64s
+115 passed, 1 warning in 89.12s
 ```
 
 The single warning is `StarletteDeprecationWarning: Using httpx with starlette.testclient is
 deprecated`, raised by starlette's own test client. Nothing is skipped, xfailed or deselected.
 
-| Area | What it pins down |
-|---|---|
-| `test_guard.py`, `test_policy*.py` | the five rules, priority order, terminal verdicts, and that `guard()` refuses before the tool runs |
-| `test_provenance*.py`, `test_provenance_zones.py` | span attribution, and the source-zone classification of tool **results** (18 tests) |
-| `test_runner.py`, `test_trace*.py` | receipts: every decision produces one, and it quotes the characters that caused it |
-| `test_api*.py`, `test_surface.py` | the HTTP surface, `/api/health`, `/api/policy.txt`, and the numbers the API serves matching `results.json` |
-| `test_package.py` | `pip install .` ships the same data bytes as the repository copy |
-| `test_ui_guards.py` | five browser guards: the gate's passphrase never leaves the page, the mark is undistorted, the drawer traps focus and returns it, the palette switch survives reload, the keyboard map is complete |
-| `test_concurrency.py` | concurrent runs keep separate receipts |
+Ten modules. The per-module counts are what `pytest --collect-only -q` prints on this tree —
+22 + 15 + 18 + 10 + 9 + 8 + 8 + 19 + 4 + 2 = 115.
+
+| Module | Tests | What it pins down |
+|---|---|---|
+| `test_policy.py` | 22 | the five rules and their priority, the measured table (22/22 → 0/22, 0/20 false blocks), the ablation, and the paraphrase stress set |
+| `test_guard.py` | 15 | `guard()` in enforce and observe mode — a refused call never executes, and an allowed one returns the tool's result unchanged |
+| `test_provenance_zones.py` | 18 | span attribution, and the source-zone classification of tool **results** |
+| `test_llm_planner.py` | 10 | the planner: a blocked call is reported back to the model, the step and wall-clock guards hold, and no key means replay by default |
+| `test_surface.py` | 9 | the exported policy, the wrapped tool refusing to dispatch, and `/api/ablation` + `/api/stress` serving the measured numbers |
+| `test_package.py` | 8 | `pip install .` ships the same bytes as the repository copy, readable through `importlib` |
+| `test_deploy_config.py` | 8 | `vercel.json` and `render.yaml` — entrypoints, `includeFiles`, and the port a host assigns |
+| `test_ui_guards.py` | 19 | five browser guards: the gate's passphrase never leaves the page, the mark is undistorted, the drawer traps focus and returns it, the palette switch survives reload, the keyboard map is complete |
+| `test_concurrency.py` | 4 | concurrent runs keep separate receipts and never mix their artefacts |
+| `test_provider_http.py` | 2 | the OpenAI-compatible adapter against a stub server, including an HTTP error becoming `ProviderError` |
 
 ## 2. Evaluation — `make eval` (seed 20261208, N=22 attacks / N=20 legitimate)
 
