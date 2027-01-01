@@ -107,7 +107,7 @@ Two stamps are visible in the UI on purpose:
 - **`seed 20261208`** — the corpus seed. Every scenario, every receipt and every number in
   `results.json` is generated from it, and `make data` reproduces the world bit for bit. Without
   the seed on screen the word "deterministic" would be unverifiable.
-- **`build 2026.12.30.11`** — served by `/api/health`, read from `VERSION`. It answers one
+- **`build 2027.01.01.1`** — served by `/api/health`, read from `VERSION`. It answers one
   question: *is the page I am looking at the tree I extracted?* If the browser shows a different
   stamp, an older server is still running on the port or a cached shell is being served.
 

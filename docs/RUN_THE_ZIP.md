@@ -94,7 +94,7 @@ Vercel function installs, and a test runner does not belong in a serverless bund
 
 ## Which build am I looking at?
 
-The honesty strip at the top carries a build stamp, e.g. `BUILD 2026.12.30.11`, filled from
+The honesty strip at the top carries a build stamp, e.g. `BUILD 2027.01.01.1`, filled from
 `/api/health`. It is the build of the *server you are talking to*, not of the browser cache.
 
 If the console looks like an older version — a list that is cut off, panels on top of each other,
@@ -102,7 +102,7 @@ a page that will not scroll — check that stamp first:
 
 | what you see | what it means |
 |---|---|
-| `build 2026.12.30.11` | current. Any remaining defect is a real defect; report it. |
+| `build 2027.01.01.1` | current. Any remaining defect is a real defect; report it. |
 | an older number, or `build unknown` | the folder you extracted is old, or an old server is still running. Stop it (Ctrl+C), delete the folder, extract the zip again, `.
 un.ps1 run`. |
 

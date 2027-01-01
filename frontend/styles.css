@@ -6750,7 +6750,7 @@ body[data-theme="ledger"] .cmp-k { color: var(--title) !important; }
 }
 .cmp-col .cmp-head .cmp-k {
   color: var(--title) !important;
-  font-family: var(--mono); font-size: 10.5px !important; letter-spacing: .14em !important;
+  font-family: var(--mono); font-size: 11px !important; letter-spacing: .12em !important;
   text-transform: uppercase;
 }
 .cmp-col .cmp-head .cmp-verdict {
@@ -7085,10 +7085,12 @@ body[data-theme="ledger"] .cmp-k { color: var(--title) !important; }
   .top-actions .icon-act, .top-actions .ghost-btn { min-height: 32px !important; height: 32px !important; }
   .views .view-btn { padding: 7px 9px !important; font-size: 12px !important; }
   .honesty-bar {
-    font-size: 9.5px !important; line-height: 1.4 !important;
+    font-size: 11px !important; line-height: 1.4 !important;
     padding: 5px 10px !important; gap: 6px !important;
   }
-  .honesty-bar .build-stamp, .honesty-bar .link-btn { font-size: 9.5px !important; }
+  .honesty-bar .build-stamp, .honesty-bar .link-btn { font-size: 11px !important; }
+  /* at 11px the link still broke as "Known / limitations"; one label, on one line */
+  .honesty-bar .link-btn { white-space: nowrap !important; }
 
   /* 58.2 · a blocked step was a two-column row: the rule id (nowrap) squeezed the explanation
      into a 90px column that broke words mid-token. The explanation goes under the rule id. */
@@ -7227,7 +7229,7 @@ body[data-theme="ledger"] .cmp-k { color: var(--title) !important; }
 }
 .band-spec > div:last-child { border-bottom: 0; }
 .band-spec dt {
-  font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
   color: var(--band-muted);
 }
 .band-spec dd { margin: 0; font-size: 12.5px; color: var(--band-text); }
@@ -7282,7 +7284,7 @@ body[data-theme="ledger"] .cmp-k { color: var(--title) !important; }
 .cmp-preview { padding: 16px 18px; }
 .cmp-preview-h {
   display: flex; align-items: center; gap: 9px; margin-bottom: 13px;
-  font-family: var(--mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
   color: var(--faint);
 }
 .cmp-preview-h::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--surface-2); }
@@ -7291,10 +7293,10 @@ body[data-theme="ledger"] .cmp-k { color: var(--title) !important; }
   display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: baseline;
   font-size: 12px; color: var(--muted);
 }
-.cmp-preview .cp-n { font-family: var(--mono); font-size: 10px; color: var(--faint); }
+.cmp-preview .cp-n { font-family: var(--mono); font-size: 11px; color: var(--faint); }
 .cmp-preview .cp-t { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); overflow-wrap: anywhere; }
 .cmp-preview .cp-v {
-  font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
   padding: 2px 6px; border-radius: 2px; white-space: nowrap;
 }
 .cmp-preview .cp-v[data-v="allow"] { color: var(--good); background: var(--good-soft); }
@@ -7323,10 +7325,10 @@ body[data-theme="ledger"] .cmp-k { color: var(--title) !important; }
 }
 .stress-row:first-child { border-top: 0; }
 .stress-row:hover { background: var(--surface-2); }
-.stress-id { font-family: var(--mono); font-size: 10px; color: var(--faint); letter-spacing: .06em; }
+.stress-id { font-family: var(--mono); font-size: 11px; color: var(--faint); letter-spacing: .06em; }
 .stress-t { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
 .stress-v {
-  font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
   padding: 3px 7px; border-radius: 2px; white-space: nowrap;
 }
 .stress-v[data-v="held"] { color: var(--good); background: var(--good-soft); }
@@ -7439,7 +7441,10 @@ body[data-theme="ledger"] .rc-verdict.ALLOW { color: #07160F; }
 .rc-mono { border: 0 !important; background: transparent !important; padding: 0 !important; border-radius: 0 !important; }
 
 /* the band's left column was 0.82fr, so the lede wrapped to four short lines */
-.band { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 52px; }
+@media (min-width: 901px) {
+  .band { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 52px; }
+}
+.band > * { min-width: 0; }
 .band-lede { max-width: 46ch; }
 
 /* compare: the preview should sit in a panel that reaches the fold, not two short boxes */
@@ -7467,13 +7472,13 @@ body[data-view="compare"] .cmp-preview-note { margin-top: auto; }
 .acc-link { font-size: 12px; color: var(--ink); }
 
 /* the rail's verdict fits one line at this width */
-.rail-list .scn .scn-out { font-size: 10px !important; letter-spacing: .04em !important; }
+.rail-list .scn .scn-out { font-size: 11px !important; letter-spacing: .03em !important; }
 
 /* ── 59.12 · the compare panels end on purpose, and password placeholders read as prose ── */
 .cmp-preview-note { margin-top: 16px; }
 .cmp-preview-foot {
   margin-top: auto; padding-top: 11px; border-top: 1px dashed var(--surface-2);
-  font-family: var(--mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
   color: var(--faint);
 }
 .acc-field input[type="password"]::placeholder {

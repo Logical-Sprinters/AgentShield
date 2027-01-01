@@ -22,3 +22,6 @@ docs/screenshots/*.tmp
 *.egg-info/
 build/
 dist/
+
+# the rendered audit writes this next to the code; CI uploads it as an artifact
+ui-audit.json

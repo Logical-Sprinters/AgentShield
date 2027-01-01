@@ -25,7 +25,7 @@ Then confirm what is actually running:
 
 ```powershell
 (Invoke-RestMethod https://<service>.onrender.com/api/health).build
-# 2026.12.30.11    <- must equal the VERSION file in the zip you deployed
+# 2027.01.01.1    <- must equal the VERSION file in the zip you deployed
 ```
 
 What the Blueprint sets, and why:
