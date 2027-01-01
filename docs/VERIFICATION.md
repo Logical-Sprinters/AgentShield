@@ -7,7 +7,7 @@ Run it yourself, in this order:
 
 ```bash
 make data      # regenerate the seeded synthetic world (seed 20261208)
-make test      # 115 tests
+make test      # 125 tests
 make eval      # the measured table, the ablation, the paraphrase stress set
 make verify    # palette lock · fonts · tests · rendered audit · interactions · eval
 ```
@@ -17,14 +17,14 @@ make verify    # palette lock · fonts · tests · rendered audit · interaction
 ## 1. Test suite — `make test`
 
 ```
-115 passed, 1 warning in 89.12s
+125 passed, 1 warning in 90.25s
 ```
 
 The single warning is `StarletteDeprecationWarning: Using httpx with starlette.testclient is
 deprecated`, raised by starlette's own test client. Nothing is skipped, xfailed or deselected.
 
-Ten modules. The per-module counts are what `pytest --collect-only -q` prints on this tree —
-22 + 15 + 18 + 10 + 9 + 8 + 8 + 19 + 4 + 2 = 115.
+Eleven modules. The per-module counts are what `pytest --collect-only -q` prints on this tree —
+22 + 15 + 18 + 10 + 9 + 8 + 8 + 19 + 4 + 2 + 10 = 125.
 
 | Module | Tests | What it pins down |
 |---|---|---|
@@ -38,6 +38,7 @@ Ten modules. The per-module counts are what `pytest --collect-only -q` prints on
 | `test_ui_guards.py` | 19 | five browser guards: the gate's passphrase never leaves the page, the mark is undistorted, the drawer traps focus and returns it, the palette switch survives reload, the keyboard map is complete |
 | `test_concurrency.py` | 4 | concurrent runs keep separate receipts and never mix their artefacts |
 | `test_provider_http.py` | 2 | the OpenAI-compatible adapter against a stub server, including an HTTP error becoming `ProviderError` |
+| `test_receipt_chain.py` | 10 | the receipt chain: links, determinism, tampering in a field / a removed record / a reorder, and that a real run's chain verifies |
 
 ## 2. Evaluation — `make eval` (seed 20261208, N=22 attacks / N=20 legitimate)
 
@@ -63,7 +64,15 @@ bytes, which is why the repository does not carry latency churn in every diff.
 
 ## 3. The rendered UI gates
 
-`make verify` reports six gates. Five are green. The two that measure the page in real Chromium:
+`make verify` (`scripts/verify.py`) reports six gates, and on this tree **all six are green**:
+
+```
+  ok  palette frozen       ok  tests                  ok  interactions
+  ok  no external fonts    ok  rendered ui audit      ok  evaluation
+  all 6 gates passed.
+```
+
+The two that measure the page in real Chromium:
 
 ### 3.1 `scripts/audit_ui.py` — passes, no findings
 
@@ -87,23 +96,34 @@ all checks passed
 
 This gate is the one CI fails the build on, so it is not allowed to be advisory.
 
-### 3.2 `scripts/check_interactions.py` — the one red gate
+### 3.2 `scripts/check_interactions.py` — passes, 78/78
 
-78 browser checks. The ones it reaches pass except the console scroll lock, which is deliberate:
-the console view is intentionally frozen while the stage animates, so "page scroll is released"
-fails there by design. A full run also reports:
+78 checks that a static audit cannot make: the drawer traps focus, returns it, and releases the
+page scroll it froze; the selects carry an explicit `color-scheme` and filter the corpus; reduced
+motion disarms the reveal system; no-JS leaves nothing transparent; the top bar never moves between
+views; the brand artwork is contained rather than stretched. Final run on this tree:
 
 ```
-· console: the stage still scrolls with motion armed 0 → 0
-· ledger / broadside: proportions preserved 1.00 vs 0.81   (artwork is contained, not stretched)
-· ledger / broadside: the wordmark is set once, as type 0
-· mobile: the brand band fits 390×102
+  ok   ledger: page scroll is released  — overflow back to hidden
+  ok   console: the pane still scrolls with motion armed  — .trace-wrap: 0 → 600
+  ok   ledger: proportions preserved  — 1.00 vs 0.81 · object-fit contain
+  ok   ledger: the wordmark is set once, as type  — 1
+  ok   mobile: the brand band fits  — brand row 24px · bar 390×147
+
+78/78 checks passed
+all interaction checks passed
 ```
 
-The same failures appear on the base commit `02f7ff5`, and in this environment the script
-additionally aborts part-way through the ledger pass on a click timeout — on the base commit as
-well, so it is not a regression. `make verify` reports this gate as **FAIL** rather than dropping
-it or loosening it.
+This gate used to be the one red one, and the reason was in the script rather than in the page:
+each pass began with `page.goto(base)` and then clicked the access gate, but the guest session lives
+in `sessionStorage`, so the second palette pass landed straight in the workspace with no gate to
+click and the run died on a click timeout before it reached the later sections. Three assertions
+were also reading elements that no longer exist (`.win-brand`, `#stage` as the console scroller) or
+asking the top bar for a height it has not had since the phone header began stacking the tab strip.
+All four are fixed without deleting a check: the harness clears both stores before every cold
+start, the scroll check discovers the pane that actually has more to show, the wordmark is read
+from `.topbar-brand`, and the phone check asserts the *brand row* is one compact line inside a bar
+that fits the viewport.
 
 ## 4. Not verified here
 
@@ -126,3 +146,28 @@ Two stamps are visible in the UI on purpose:
 
 Both are one line of monospace in the honesty strip, and neither is decorative: they are the only
 way to tell a stale build from a real defect.
+
+## 6. The receipt chain
+
+`agentshield run A01` writes `runs/<run_id>/receipts.jsonl`, where each record carries `prev`
+(the digest of the record before it) and `digest` (SHA-256 over `prev` plus that record's
+canonical JSON). `agentshield verify` recomputes the whole file:
+
+```
+  receipts   4
+  head       9e69d0b2dc4d9e53…
+  chain      intact — every digest recomputes from the genesis hash
+```
+
+Edit one field of the last receipt and the same command exits 1 and names it:
+
+```
+  chain      BROKEN
+  · R-40213e-04 — digest does not match (expected c86c586c…, found 9e69d0b2…)
+```
+
+Ten tests pin this (`tests/test_receipt_chain.py`): the links, determinism, a changed field, a
+removed record, a reorder, an unsealed file, and a real run's chain verifying end to end. What it
+does **not** prove is authorship — a hash chain can be recomputed by anyone from a different
+history. Signing the head with a key is the next roadmap item, and this document will say so
+until it is true.

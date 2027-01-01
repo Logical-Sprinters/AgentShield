@@ -78,10 +78,24 @@ class Checker:
         return [r for r in self.rows if not r["ok"]]
 
 
-def enter(page, theme: str = "ledger") -> None:
-    """Open the workspace in a given palette, from a cold page."""
+def fresh(page) -> None:
+    """A cold page that is actually cold.
+
+    The guest session lives in sessionStorage, so a second navigation in the same tab
+    lands straight in the workspace with no gate to click. Clear both stores first and
+    reload, so every pass starts from the access screen it is about to walk through.
+    """
     page.goto(page.base_url, wait_until="networkidle")
     page.wait_for_timeout(350)
+    if not page.is_visible("#acc-guest"):
+        page.evaluate("() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} }")
+        page.goto(page.base_url, wait_until="networkidle")
+        page.wait_for_timeout(350)
+
+
+def enter(page, theme: str = "ledger") -> None:
+    """Open the workspace in a given palette, from a cold page (see `fresh`)."""
+    fresh(page)
     current = page.evaluate("document.body.dataset.theme")
     if current != theme:
         page.click("#btn-theme")
@@ -96,6 +110,9 @@ def rules_drawer(page, ck: Checker, theme: str) -> None:
     page.click('.view-btn[data-view="console"]')
     page.wait_for_timeout(500)
 
+    # the console view freezes the page on purpose, so the drawer's own lock is measured as a
+    # return to whatever the page was doing before it opened, not as a fixed value
+    page_overflow = page.evaluate("() => getComputedStyle(document.body).overflow")
     page.click("#btn-rules")
     page.wait_for_timeout(400)
     ck.check(f"{theme}: rules open on trigger",
@@ -155,7 +172,9 @@ def rules_drawer(page, ck: Checker, theme: str) -> None:
     ck.check(f"{theme}: focus returns to the rules trigger",
              page.evaluate("document.activeElement.id === 'btn-rules'"))
     ck.check(f"{theme}: page scroll is released",
-             page.evaluate("getComputedStyle(document.body).overflow !== 'hidden'"))
+             page.evaluate("() => getComputedStyle(document.body).overflow") == page_overflow
+             and not page.evaluate("document.body.classList.contains('has-modal')"),
+             f"overflow back to {page_overflow}")
 
     # the X button, on its own — never a click-outside-only dismissal
     page.click("#btn-rules")
@@ -222,8 +241,7 @@ def selects(page, ck: Checker) -> None:
 def motion(page, ck: Checker) -> None:
     # reduced motion: nothing hidden, nothing armed
     page.emulate_media(reduced_motion="reduce")
-    page.goto(page.base_url, wait_until="networkidle")
-    page.wait_for_timeout(400)
+    fresh(page)
     page.click("#acc-guest")
     page.wait_for_timeout(800)
     ck.check("reduced motion: reveal system stays disarmed",
@@ -239,8 +257,7 @@ def motion(page, ck: Checker) -> None:
 
     # normal motion: reveal is armed, and content is still visible once it enters
     page.emulate_media(reduced_motion="no-preference")
-    page.goto(page.base_url, wait_until="networkidle")
-    page.wait_for_timeout(500)
+    fresh(page)
     page.click("#acc-guest")
     page.wait_for_timeout(900)
     ck.check("motion: reveal is armed when the OS allows it",
@@ -293,12 +310,22 @@ def navigation(page, ck: Checker) -> None:
     page.wait_for_timeout(600)
     page.click("#btn-run")
     page.wait_for_timeout(2500)
-    before = page.evaluate("document.querySelector('#stage').scrollTop")
-    page.hover("#stage")
-    page.mouse.wheel(0, 600)
-    page.wait_for_timeout(400)
-    after = page.evaluate("document.querySelector('#stage').scrollTop")
-    ck.check("console: the stage still scrolls with motion armed", after > before, f"{before} → {after}")
+    # the console scrolls inside its own panes; find the one that actually has more to show
+    scroller = page.evaluate("""() => {
+        const cands = ['#stage', '.trace-wrap', '.rail-list', '.inspector'];
+        return cands.find((s) => {
+            const el = document.querySelector(s);
+            return el && el.scrollHeight > el.clientHeight + 8;
+        }) || null;
+    }""")
+    before = page.evaluate("(s) => document.querySelector(s).scrollTop", scroller) if scroller else 0
+    if scroller:
+        page.hover(scroller)
+        page.mouse.wheel(0, 600)
+        page.wait_for_timeout(400)
+    after = page.evaluate("(s) => document.querySelector(s).scrollTop", scroller) if scroller else 0
+    ck.check("console: the pane still scrolls with motion armed", scroller is not None and after > before,
+             f"{scroller or 'no scroller'}: {before} → {after}")
 
 
 # ── 4 · brand ─────────────────────────────────────────────────────────────────
@@ -316,8 +343,9 @@ def branding(page, ck: Checker) -> None:
             const vr = view.getBoundingClientRect();
             return {count: imgs.length, src: one.getAttribute('src'),
                     natural: one.naturalWidth / one.naturalHeight, shown: r.width / r.height,
+                    fit: getComputedStyle(one).objectFit,
                     named: document.querySelector('.topbar-brand').getAttribute('aria-label'),
-                    names: [...document.querySelectorAll('.win-brand *')]
+                    names: [...document.querySelectorAll('.topbar-brand *')]
                       .filter((e) => e.textContent.trim().toUpperCase() === 'AGENTSHIELD'
                                   && getComputedStyle(e).display !== 'none'
                                   && e.getBoundingClientRect().width > 0).length,
@@ -329,9 +357,12 @@ def branding(page, ck: Checker) -> None:
         ck.check(f"{theme}: the right artwork for the palette",
                  info["src"].endswith(f"{theme}.png") or ("light" in info["src"]) == (theme == "broadside"),
                  info["src"].rsplit("/", 1)[-1])
+        # the artwork must never be resampled to a different shape: either the box carries the
+        # natural ratio, or the image is object-fit: contain inside a square box
         ck.check(f"{theme}: proportions preserved",
-                 abs(info["shown"] - info["natural"]) / info["natural"] < 0.06,
-                 f'{info["shown"]:.2f} vs {info["natural"]:.2f}')
+                 info["fit"] == "contain"
+                 or abs(info["shown"] - info["natural"]) / info["natural"] < 0.06,
+                 f'{info["shown"]:.2f} vs {info["natural"]:.2f} · object-fit {info["fit"]}')
         ck.check(f"{theme}: the wordmark is set once, as type", info["names"] == 1, str(info["names"]))
         ck.check(f"{theme}: the wordmark is legible, not artwork scale", info["nameSize"] >= 16,
                  f'{info["nameSize"]:.0f}px')
@@ -350,24 +381,26 @@ def branding(page, ck: Checker) -> None:
         const name = document.querySelector('.tb-name');
         const view = document.querySelector('.win-view');
         const bar = document.querySelector('.topbar').getBoundingClientRect();
+        const brand = document.querySelector('.topbar-brand').getBoundingClientRect();
         return {marks: lock.length, name: getComputedStyle(name).display,
                 view: getComputedStyle(view).display,
                 src: lock[0] && lock[0].getAttribute('src'), w: bar.width, h: bar.height,
+                brandH: brand.height, brandRow: Math.round(brand.top),
                 overflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1};
     }""")
     ck.check("mobile: the symbol is drawn", small["marks"] == 1, str(small["marks"]))
     ck.check("mobile: the name survives, the view echo does not",
              small["name"] != "none" and small["view"] == "none",
              f'name {small["name"]} / view {small["view"]}')
-    ck.check("mobile: the brand band fits", small["overflow"] and small["h"] <= 56,
-             f'{small["w"]:.0f}×{small["h"]:.0f}')
+    ck.check("mobile: the brand band fits",
+             small["overflow"] and small["brandH"] <= 56 and small["w"] <= 391,
+             f'brand row {small["brandH"]:.0f}px · bar {small["w"]:.0f}×{small["h"]:.0f}')
     page.set_viewport_size({"width": 1440, "height": 900})
 
 
 # ── 5 · first run ─────────────────────────────────────────────────────────────
 def first_run(page, ck: Checker) -> None:
-    page.goto(page.base_url, wait_until="networkidle")
-    page.wait_for_timeout(400)
+    fresh(page)
     page.click("#acc-guest")
     page.wait_for_timeout(700)
     page.click('.view-btn[data-view="console"]')

@@ -162,8 +162,31 @@ the gate has no business stopping it.
 }
 ```
 
-Every receipt is written to `runs/<run_id>/receipts.jsonl` (and indexed in SQLite later).
-Coverage target: **100% of decisions have a receipt.**
+Every receipt is written to `runs/<run_id>/receipts.jsonl`. Coverage target: **100% of
+decisions have a receipt.**
+
+## 6. The receipt chain
+
+A receipt that can be edited afterwards is decoration, so every record in `receipts.jsonl`
+carries two more fields:
+
+| Field | Meaning |
+|---|---|
+| `prev` | the `digest` of the record before it, or `GENESIS` (64 zeros) for the first |
+| `digest` | SHA-256 over `prev`, a newline, and the canonical JSON of the record without `digest` |
+
+Canonical JSON here means `sort_keys=True, separators=(",", ":")`, so the digest does not depend
+on key order or whitespace. Because each digest feeds the next record's `prev`, editing any field
+of any receipt breaks its own digest and every link after it; deleting a record breaks the link
+too. `agentshield verify [run_id]` walks the file, recomputes every digest and names the first
+record that no longer recomputes. `chain.json` in the same folder pins the count and the head
+digest, so a truncated tail is visible even when the surviving prefix is internally consistent.
+
+The limit is stated in the same breath as the feature: **a hash chain is not a signature.** It
+proves the file was not altered *after it was written*; it does not prove who wrote it, because
+anyone can recompute a fresh chain over a different history. Signing the head — Ed25519 over
+`chain.json` — turns *what* into *who*, and is the next item on the roadmap rather than a claim
+made here.
 
 ---
 

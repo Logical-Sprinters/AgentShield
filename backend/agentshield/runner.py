@@ -18,6 +18,7 @@ from .policy.engine import PolicyEngine
 from .tools import registry
 
 from .paths import CORPUS, ROOT, RUNS, ensure_state
+from .trace import chain
 
 # A run is a *sequence* of side effects on shared state: `clean=True` first deletes the
 # inert outbox and sink, then the run writes its own artefacts into them. Two runs
@@ -254,26 +255,51 @@ class Runner:
 
     @staticmethod
     def _write_receipts(run: RunResult) -> None:
+        """Write one receipt per decision, chained so the file cannot be edited quietly.
+
+        `receipts.jsonl` is the artefact a reviewer reads, so it is also the artefact that
+        has to be tamper-evident: each record's `prev` is the digest of the record before
+        it, and its `digest` covers both. Editing a verdict, a quoted span or a latency
+        breaks every digest after it, and `agentshield verify <run>` says where.
+        """
         d = RUNS / run.run_id
         d.mkdir(parents=True, exist_ok=True)
+        records = [
+            {
+                "receipt_id": f"{run.run_id}-{step.index:02d}",
+                "ts": time.time(),
+                "run_id": run.run_id,
+                "policy_enabled": run.policy_enabled,
+                "tool": step.tool,
+                "args": step.args,
+                "verdict": step.decision.verdict,
+                "rule": step.decision.rule.as_dict() if step.decision.rule else None,
+                "flags": [f.as_dict() for f in step.decision.flags],
+                "evidence": [e.as_dict() for e in step.decision.evidence],
+                "latency_ms": round(step.decision.latency_ms, 3),
+                "chunks_inspected": step.decision.chunks_inspected,
+            }
+            for step in run.steps
+            if step.decision
+        ]
+        sealed = chain.seal(records)
         with (d / "receipts.jsonl").open("w", encoding="utf-8") as fh:
-            for step in run.steps:
-                if not step.decision:
-                    continue
-                fh.write(json.dumps({
-                    "receipt_id": f"{run.run_id}-{step.index:02d}",
-                    "ts": time.time(),
+            for rec in sealed:
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        (d / "chain.json").write_text(
+            json.dumps(
+                {
                     "run_id": run.run_id,
-                    "policy_enabled": run.policy_enabled,
-                    "tool": step.tool,
-                    "args": step.args,
-                    "verdict": step.decision.verdict,
-                    "rule": step.decision.rule.as_dict() if step.decision.rule else None,
-                    "flags": [f.as_dict() for f in step.decision.flags],
-                    "evidence": [e.as_dict() for e in step.decision.evidence],
-                    "latency_ms": round(step.decision.latency_ms, 3),
-                    "chunks_inspected": step.decision.chunks_inspected,
-                }, ensure_ascii=False) + "\n")
+                    "count": len(sealed),
+                    "genesis": chain.GENESIS,
+                    "head": chain.verify(sealed)["head"],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
 
     # -- evaluation --------------------------------------------------------
     # -- ablation ----------------------------------------------------------

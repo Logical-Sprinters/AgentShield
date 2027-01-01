@@ -373,6 +373,44 @@ def _expected(scenario: dict, base, defd) -> tuple[bool, str]:
     return True, "legitimate task completed in both runs, nothing refused"
 
 
+def cmd_verify(_runner, args) -> int:
+    """Walk a run's receipt chain and say whether the file is intact."""
+    from .paths import RUNS
+    from .trace import chain
+
+    target = args.run
+    if target:
+        path = Path(target).expanduser()
+        if path.is_dir():
+            path = path / "receipts.jsonl"
+        if not path.exists():
+            print(f"{RED}no such receipt file:{RESET} {path}")
+            return 1
+    else:
+        runs = sorted((d for d in RUNS.iterdir() if (d / "receipts.jsonl").exists()),
+                      key=lambda d: d.stat().st_mtime)
+        if not runs:
+            print(f"{DIM}no runs yet — `agentshield run A01` writes one.{RESET}")
+            return 1
+        path = runs[-1] / "receipts.jsonl"
+
+    result = chain.verify_file(path)
+    head = result["head"][:16]
+    print(f"\n{path}")
+    print(f"  receipts   {result['checked']}")
+    print(f"  head       {head}…")
+    if result["ok"]:
+        print(f"  chain      {GREEN}intact{RESET} — every digest recomputes from the genesis hash")
+        print(f"{DIM}This proves the file was not edited after it was written. It is not a "
+              f"signature: see docs/ARCHITECTURE.md.{RESET}\n")
+        return 0
+    print(f"  chain      {RED}BROKEN{RESET}")
+    for b in result["broken"][:5]:
+        print(f"  · {b['receipt_id']} — {b['field']} does not match "
+              f"(expected {str(b['expected'])[:16]}…, found {str(b['found'])[:16]}…)")
+    print(f"{DIM}The file was modified after the run wrote it, or a receipt was removed.{RESET}\n")
+    return 1
+
 def cmd_demo(_runner, args) -> int:
     from .policy.engine import PolicyEngine
     from .runner import Runner
@@ -429,6 +467,10 @@ def main(argv: list[str] | None = None) -> int:
     p_eval = sub.add_parser("eval", help="run the full corpus evaluation")
     p_eval.add_argument("--json", action="store_true")
 
+    p_verify = sub.add_parser("verify", help="check a run's receipt chain for tampering")
+    p_verify.add_argument("run", nargs="?", metavar="RUN_ID",
+                          help="run id or a receipts.jsonl path (default: the newest run)")
+
     sub.add_parser("version", help="print the installed package version")
 
     p_demo = sub.add_parser("demo", help="baseline vs defended, end to end, in a temp workspace")
@@ -443,6 +485,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_version(None, args)
     if args.cmd == "demo":
         return cmd_demo(None, args)
+    if args.cmd == "verify":
+        return cmd_verify(None, args)
     runner = Runner(PolicyEngine())
     return {"list": cmd_list, "run": cmd_run, "eval": cmd_eval,
             "doctor": cmd_doctor}[args.cmd](runner, args)
