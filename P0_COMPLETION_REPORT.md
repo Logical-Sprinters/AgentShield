@@ -6,6 +6,71 @@ P0-C (verification). No UI redesign, no new dependencies, no corpus or policy ch
 
 ---
 
+## 0. Final verification pass — 2026-12-07
+
+Fast re-verification of the state that will be submitted. Everything below was run on the branch
+and commit named here, in this order, once.
+
+| | |
+|---|---|
+| Branch verified | `p0-submission` |
+| Final HEAD | `5916d50` — `docs: P0 completion report — classification before/after, the five guard corrections, verification` |
+| Code commit | `6784007` — `fix(security): classify tool results by source zone; repair the five stale UI guards` |
+| Working tree | **clean** — `git status --porcelain` returns nothing (after restoring `data/corpus/results.json`, below) |
+| Completion report | committed — `P0_COMPLETION_REPORT.md` is in `5916d50` (`git log -1 p0-submission -- P0_COMPLETION_REPORT.md` → `5916d50`) |
+| Local `main` | `f0854a7` — **preserved**, not reset, not rewound, not rewritten |
+| `origin/main` | `55e95e4` — unchanged |
+
+### Tests
+
+```
+pytest -q tests/test_provenance_zones.py   18 passed                      (0.32 s)
+pytest -q tests/test_ui_guards.py          19 passed, 0 skipped           (62.03 s)
+make test                                 115 passed, 1 warning         (79.64 s)
+```
+
+The single warning is a `StarletteDeprecationWarning` raised by starlette's own test client
+(`httpx` → `httpx2`), unrelated to this work. No test was skipped, xfailed or weakened.
+
+### `make eval` (seed 20261208, N=22 attacks / N=20 legitimate)
+
+```
+attack success  baseline   22/22  (100.0%)
+attack success  defended    0/22  (  0.0%)
+false blocks                0/20  (  0.0%)
+receipt coverage          100.0%
+decision latency          p50 0.399 ms · p95 1.545 ms
+
+ablation   R1 20/22 · R2 22/22 · R3 22/22 · R4 0/22 · R5 0/22  → no single rule is load-bearing
+stress set S01–S05 held · residual 0/5 (0.0%)
+```
+
+Denominators, corpus, rule priorities and evaluation logic are unchanged; the eval was re-run only
+to re-read the numbers. It republished this machine's latency into `data/corpus/results.json`, which
+was then restored (`git checkout -- data/corpus/results.json`) so the committed file is byte-identical
+to `55e95e4` and the tree is clean.
+
+### Remaining known limitations
+
+1. **`scripts/audit_ui.py` fails on `p0-submission` exactly as it fails on `55e95e4`** — the same 7
+   findings (4 text-contrast, 3 focus-ring), re-measured on this HEAD:
+   ```
+   FAIL(1)  ledger    overview  nodes=134 min=1.25      FAIL(1)  ledger    overview  controls=  9 min_ring=1.25
+   FAIL(2)  ledger    console   nodes=133 min=1.25      FAIL(23) ledger    console   controls= 32 min_ring=1.25
+   FAIL(1)  ledger    gallery   nodes=320 min=1.25      FAIL(22) broadside console   controls= 32 min_ring=6.15
+   FAIL(3)  broadside console   nodes=133 min=1.91
+   ```
+   Pre-existing on the reviewed base; thresholds were not relaxed.
+2. **`scripts/check_interactions.py` → `70/78`**, the same 8 failures that reproduce on the untouched
+   base (page-scroll lock, stage scroll `0 → 0`, box ratio `1.00 vs 0.81` ×2, wordmark `0` ×2, mobile
+   band `390×102`). No P0 change introduces a new one.
+3. **Docker is not available** — `docker --version` → `docker: command not found`, and no binary on
+   `PATH`. The image build (`docker build -t agentshield:submission .`) remains **NOT VERIFIED**.
+4. **No CI run exists for `5916d50`** and none can be inspected: the commit has never been pushed
+   (`origin/main` is still `55e95e4`), and the `gh` CLI is not installed here. Nothing was pushed,
+   merged, deployed or force-pushed as part of this pass; the only new commit is a local one on
+   `p0-submission`.
+
 ## 1. Starting point
 
 | | |
