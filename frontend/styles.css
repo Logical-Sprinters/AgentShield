@@ -6999,3 +6999,52 @@ body[data-theme="ledger"] .cmp-k { color: var(--title) !important; }
   body[data-view="console"] #stage > .outcome .outcome-kicker { margin-bottom: 2px; }
   body[data-view="console"] #stage > .trace-wrap { flex: 1 1 auto; min-height: 240px; }
 }
+
+/* ── 56 · the outcome card folds while the trace is being read ────────────────
+   56.1 · nothing moves on its own: the card only folds when the trace has actually been
+   scrolled (stage.is-reading, set in app.js), and it unfolds again at the top. Height is
+   driven through max-height + padding with a transition, so the fold is animated and the
+   trace grows by exactly what the card gives up.
+   56.2 · the password field the gate screen was missing, in both panes. */
+@media (min-width: 1101px) {
+  body[data-view="console"] #stage > .outcome {
+    max-height: 220px;
+    overflow: hidden;
+    transition: padding var(--t-3) var(--ease-out), max-height var(--t-3) var(--ease-out),
+                background-color var(--t-2) linear;
+  }
+  body[data-view="console"] #stage > .outcome .outcome-title,
+  body[data-view="console"] #stage > .outcome .outcome-kicker,
+  body[data-view="console"] #stage > .outcome .outcome-sub {
+    transition: font-size var(--t-3) var(--ease-out), margin var(--t-3) var(--ease-out),
+                max-height var(--t-3) var(--ease-out), opacity var(--t-2) linear;
+    max-height: 120px;
+  }
+  body[data-view="console"] #stage.is-reading > .outcome {
+    padding: 7px 16px !important;
+    max-height: 46px;
+    /* the card keeps its verdict tint while folded — the colour is the answer, and hiding it
+       to save 20px would cost the reader the one thing the strip is for */
+  }
+  body[data-view="console"] #stage.is-reading > .outcome .outcome-kicker {
+    font-size: 9px !important; margin: 0 !important; opacity: .8;
+  }
+  body[data-view="console"] #stage.is-reading > .outcome .outcome-title {
+    font-size: 15px !important; margin: 0 !important; line-height: 1.25 !important;
+  }
+  body[data-view="console"] #stage.is-reading > .outcome .outcome-sub {
+    max-height: 0 !important; margin: 0 !important; opacity: 0;
+  }
+  body[data-view="console"] #stage.is-reading > .outcome::before { width: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-view="console"] #stage > .outcome,
+  body[data-view="console"] #stage > .outcome * { transition: none !important; }
+}
+
+/* 56.2 · passphrase fields — same field language as the rest of the card, monospaced dots so
+   the value reads as a secret even though the demo never looks at it. */
+.acc-field input[type="password"] {
+  font-family: var(--mono); letter-spacing: .18em;
+}
+.acc-field input[type="password"]::placeholder { letter-spacing: .18em; color: var(--faint); }

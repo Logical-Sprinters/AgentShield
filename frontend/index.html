@@ -589,13 +589,19 @@
                 <label class="acc-field" for="acc-name">
                   <span class="acc-label">Display name</span>
                   <input type="text" id="acc-name" name="name" autocomplete="off"
-                         placeholder="Operator" aria-describedby="acc-note-signin" />
+                         placeholder="Operator" aria-describedby="acc-hint-signin" />
                 </label>
 
                 <label class="acc-field" for="acc-email">
                   <span class="acc-label">Work email <span class="acc-opt">optional</span></span>
                   <input type="email" id="acc-email" name="email" autocomplete="off"
-                         placeholder="you@example.invalid" aria-describedby="acc-note-signin" />
+                         placeholder="you@example.invalid" aria-describedby="acc-hint-signin" />
+                </label>
+
+                <label class="acc-field" for="acc-pass">
+                  <span class="acc-label">Passphrase <span class="acc-opt">demo · never checked</span></span>
+                  <input type="password" id="acc-pass" name="passphrase" autocomplete="off"
+                         placeholder="••••••••" aria-describedby="acc-hint-signin" />
                 </label>
 
                 <button class="cta acc-submit" id="acc-submit" type="submit">
@@ -603,7 +609,8 @@
                 </button>
 
                 <p class="acc-hintline" id="acc-hint-signin">
-                  Press <kbd>Enter</kbd> — the display name is the only thing that matters.
+                  Press <kbd>Enter</kbd> — the display name is the only thing that matters. The
+                  passphrase is here because a gate has one: it is never sent, stored or checked.
                 </p>
 
               </div><!-- /acc-pane-signin — without this close, the signup pane was nested
@@ -631,13 +638,20 @@
                          placeholder="Security engineering" aria-describedby="acc-note-signup" />
                 </label>
 
+                <label class="acc-field" for="acc-pass-new">
+                  <span class="acc-label">Passphrase <span class="acc-opt">demo · never checked</span></span>
+                  <input type="password" id="acc-pass-new" name="passphrase" autocomplete="new-password"
+                         placeholder="••••••••" aria-describedby="acc-note-signup" />
+                </label>
+
                 <button class="cta acc-submit" id="acc-submit-new" type="submit">
                   <span>Create profile &amp; open workspace</span><i class="cta-arrow" aria-hidden="true">→</i>
                 </button>
 
                 <p class="acc-note acc-note-sm" id="acc-note-signup">
-                  The profile lives in memory only — signing out or reloading discards it. No
-                  passphrase is asked for, because none would be checked.
+                  The profile lives in memory only — signing out or reloading discards it. The
+                  passphrase is never sent, stored or compared with anything: there is no account
+                  table behind this screen, so there is nothing for it to guard.
                 </p>
               </div>
 

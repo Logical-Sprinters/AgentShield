@@ -2062,8 +2062,10 @@ document.addEventListener("click", (e) => {
 });
 
 (function initTheme() {
-  let saved = "ledger";
-  try { saved = localStorage.getItem(THEME_KEY) || "ledger"; } catch { /* sandboxed */ }
+  // The bound report (light) is the default: a first-time reader arrives on paper, and the
+  // dark palette is one click away. A saved choice still wins.
+  let saved = "broadside";
+  try { saved = localStorage.getItem(THEME_KEY) || "broadside"; } catch { /* sandboxed */ }
   setTheme(saved);
 })();
 
@@ -2206,4 +2208,37 @@ function signOut() {
   document.addEventListener("click", queue, true);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
   if (window.ResizeObserver) new ResizeObserver(queue).observe(top);
+})();
+
+
+/* ── the outcome card folds while you read, and comes back at the top ──────────
+   The card is the answer; the trace is the evidence. When the pointer or the keyboard
+   scrolls the trace, the answer collapses to its headline so the evidence gets the room,
+   and it unfolds again the moment the trace is back at the top. It never collapses on its
+   own: a run resets the trace to 0, so the card you just earned stays where it was. */
+(() => {
+  const stage = document.querySelector("#stage");
+  const wrap = stage && stage.querySelector(".trace-wrap");
+  if (!stage || !wrap) return;
+  const FOLD_AT = 28;           // px of trace scroll before the card folds
+  let raf = 0;
+  const sync = () => {
+    raf = 0;
+    const fold = wrap.scrollTop > FOLD_AT;
+    if (stage.classList.contains("is-reading") !== fold) {
+      stage.classList.toggle("is-reading", fold);
+      const card = stage.querySelector(".outcome");
+      if (card) card.setAttribute("aria-expanded", String(!fold));
+    }
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(sync); };
+  wrap.addEventListener("scroll", queue, { passive: true });
+  sync();
+  // a run re-renders the trace; the card must be unfolded again when the evidence resets
+  const run = document.querySelector("#btn-run");
+  if (run) run.addEventListener("click", () => {
+    stage.classList.remove("is-reading");
+    wrap.scrollTop = 0;
+    queue();
+  }, { passive: true });
 })();

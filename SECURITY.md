@@ -39,8 +39,10 @@ These are design decisions, documented in [docs/THREAT_MODEL.md](docs/THREAT_MOD
 them is fine, but they will be answered with a link:
 
 - **There is no authentication.** The Access screen is a labelled synthetic session — it says so on
-  screen. No account exists, no password is checked, nothing is stored. The demo is meant to be
-  opened by a judge with no signup.
+  screen. No account exists, nothing is stored, and the passphrase field is deliberately inert: it
+  is never sent, stored or compared with anything (it is there so the gate looks like a gate, and
+  the field says `demo · never checked` next to it). Any display name opens the workspace, because
+  the demo is meant to be opened by a judge with no signup.
 - **The corpus is synthetic, and so are the canaries.** Files under `data/zones/` contain fake
   credentials — `AGSHIELD-CANARY-…` tokens and a decoy `.env` — because leakage is *proved* by
   finding a canary in the inert outbox. They are not live secrets. A committed-credential scanner
