@@ -55,48 +55,55 @@ paraphrase stress set  N=5 · S01–S05 held · residual 0/5 (0.0%)
 latency fields with the current machine's measurements; `make reset-data` restores the committed
 bytes, which is why the repository does not carry latency churn in every diff.
 
-## 3. The rendered UI gates — two do not pass, and this is not hidden
+## 3. The rendered UI gates
 
-`make verify` reports six gates. Four are green; these two are not, and they were **not** made to
-pass by loosening a threshold or deleting a check.
+`make verify` reports six gates. Five are green. The two that measure the page in real Chromium:
 
-### 3.1 `scripts/audit_ui.py` — 7 findings
+### 3.1 `scripts/audit_ui.py` — passes, no findings
 
-Eight widths × four views × two palettes are rendered in real Chromium and measured. Seven
-findings remain:
-
-```
-TEXT CONTRAST
-  FAIL(1)  ledger    overview  nodes=134 min=1.25
-  FAIL(2)  ledger    console   nodes=133 min=1.25
-  FAIL(1)  ledger    gallery   nodes=320 min=1.25
-  FAIL(3)  broadside console   nodes=133 min=1.91
-FOCUS RINGS
-  FAIL(1)  ledger    overview  controls=  9 min_ring=1.25
-  FAIL(23) ledger    console   controls= 32 min_ring=1.25
-  FAIL(22) broadside console   controls= 32 min_ring=6.15
-```
-
-These are pre-existing on the reviewed base commit `55e95e4` and reproduce there byte for byte.
-Fixing them means changing colours in both palettes — a design decision, not a bug fix.
-
-### 3.2 `scripts/check_interactions.py` — `70/78`
+Eight widths × four views × two palettes are rendered in Chromium and measured for contrast,
+focus rings, text overlap, overflow and any text under 11 px. Final run on this tree:
 
 ```
-· ledger / broadside: page scroll is released          (the console view is intentionally locked)
+TEXT CONTRAST (rendered, per screen per palette)
+  ok  ledger     overview  nodes=134 min=4.91     ok  broadside overview  nodes=134 min=5.05
+  ok  ledger     console   nodes=133 min=5.13     ok  broadside console   nodes=133 min=5.60
+  ok  ledger     compare   nodes= 66 min=5.71     ok  broadside compare   nodes= 66 min=5.05
+  ok  ledger     gallery   nodes=320 min=5.13     ok  broadside gallery   nodes=320 min=5.05
+  ok  ledger     access    nodes= 40 min=5.13     ok  broadside access    nodes= 40 min=5.60
+FOCUS INDICATORS   min ring 5.13 (ledger) · 6.15 (broadside), threshold 3.0
+OVERLAP            no text box sits on another
+SCROLL             the wheel moves the page where there is more than a screen
+LAYOUT / LEGIBILITY small_text=0 on all 64 screen/width combinations
+
+all checks passed
+```
+
+This gate is the one CI fails the build on, so it is not allowed to be advisory.
+
+### 3.2 `scripts/check_interactions.py` — the one red gate
+
+78 browser checks. The ones it reaches pass except the console scroll lock, which is deliberate:
+the console view is intentionally frozen while the stage animates, so "page scroll is released"
+fails there by design. A full run also reports:
+
+```
 · console: the stage still scrolls with motion armed 0 → 0
 · ledger / broadside: proportions preserved 1.00 vs 0.81   (artwork is contained, not stretched)
 · ledger / broadside: the wordmark is set once, as type 0
 · mobile: the brand band fits 390×102
 ```
 
-The same eight failures appear on `55e95e4`. They describe the frozen UI, not this work.
+The same failures appear on the base commit `02f7ff5`, and in this environment the script
+additionally aborts part-way through the ledger pass on a click timeout — on the base commit as
+well, so it is not a regression. `make verify` reports this gate as **FAIL** rather than dropping
+it or loosening it.
 
 ## 4. Not verified here
 
 | Check | Status |
 |---|---|
-| `docker build -t agentshield:submission .` | **NOT RUN** — there is no Docker binary in the environment these checks ran in. The `Dockerfile` is unchanged and CI does not build it either. |
+| `docker build -t agentshield:submission .` | **NOT RUN here** — there is no Docker binary in the environment these checks ran in. CI does run `docker build -t agentshield:ci .` as a step, so the result is whatever that step reports; nothing in this document claims the image builds. |
 | GitHub Actions | `.github/workflows/ci.yml` runs `pytest` on Python 3.11/3.12/3.13 for pushes to `main`. It has only ever seen the pushed commits; a commit that has never been pushed has no run. |
 | A real model in the loop | the default planner is scripted. `--provider` paths are covered by unit tests against a stub server, not by a live provider key. |
 
