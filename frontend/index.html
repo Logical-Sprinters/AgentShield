@@ -606,7 +606,10 @@
                   Press <kbd>Enter</kbd> — the display name is the only thing that matters.
                 </p>
 
-                <div class="acc-pane" id="acc-pane-signup" role="tabpanel" aria-labelledby="acc-tab-signup" hidden>
+              </div><!-- /acc-pane-signin — without this close, the signup pane was nested
+                       inside the signin pane, and choosing the tab only hid its parent -->
+
+              <div class="acc-pane" id="acc-pane-signup" role="tabpanel" aria-labelledby="acc-tab-signup" hidden>
                 <h3 class="acc-h3">Create a display profile</h3>
                 <p class="acc-sub">A temporary profile for this tab. Nothing is created on a server.</p>
 
