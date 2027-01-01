@@ -84,20 +84,10 @@ def gate(browser, server):
     pg.close()
 
 
-def enter_demo(pg, name="Guard test", passphrase="guard-test-passphrase"):
-    """Create a local account and sign in with it.
-
-    The gate checks real accounts now: the passphrase is hashed with PBKDF2-SHA256 in the page
-    and compared against the hash stored in this browser. Each Playwright page gets its own
-    storage, so the account is created fresh and the name lands in the header, which is what
-    the gate and sign-out tests assert.
-    """
-    pg.click("#acc-tab-signup")
-    pg.wait_for_timeout(150)
-    pg.fill("#acc-name-new", name)
-    pg.fill("#acc-pass-new", passphrase)
-    pg.fill("#acc-pass2-new", passphrase)
-    pg.click("#acc-submit-new")
+def enter_demo(pg, name="Guard test"):
+    """Take the gate the way a judge does: a display name, then in."""
+    pg.fill("#acc-name", name)
+    pg.click("#acc-submit")
     pg.wait_for_function("document.body.dataset.auth === 'in'", timeout=10000)
     pg.wait_for_timeout(300)
 
@@ -290,17 +280,61 @@ def test_fresh_visit_lands_on_the_gate(gate):
     assert not page.is_visible("#stage")
 
 
-def test_the_gate_asks_for_a_local_passphrase_and_says_where_it_lives(gate):
+def test_the_gate_passphrase_is_never_authenticated_transmitted_or_stored(gate):
+    """The interface asks for a passphrase. This test proves the gate cannot use one.
+
+    Three separate claims, each checked against behaviour rather than wording:
+      1. not authenticated — a nonsense passphrase opens the workspace anyway;
+      2. not transmitted   — nothing leaves the page on submit, and the passphrase string
+                             appears in no request the page makes;
+      3. not stored        — it is in neither localStorage nor sessionStorage afterwards.
+    """
     page = gate
-    # the passphrase is real: it is hashed and checked, so the field has to be a password field
     fields = page.query_selector_all("#view-access input[type=password]")
-    assert len(fields) == 3, "sign-in, new passphrase and repeat passphrase"
-    body = page.inner_text("#view-access").lower()
-    # …and the screen says exactly where that secret goes: this browser, hashed, nowhere else
-    assert "pbkdf2" in body
-    assert "this browser" in body
-    assert "never transmitted" in body or "not sent" in body
-    assert "no account" in body or "guest" in body  # the no-account route stays stated
+    assert len(fields) == 2, "sign in and create account each carry one passphrase field"
+    assert all(f.get_attribute("type") == "password" for f in fields)
+
+    secret = "correct-horse-battery-staple-9f2c"
+    requests: list[tuple[str, str]] = []
+
+    def record(req):
+        requests.append((req.url, req.post_data or ""))
+
+    page.on("request", record)
+    page.fill("#acc-name", "Guard test")
+    page.fill("#acc-pass", secret)
+    page.click("#acc-submit")
+    page.wait_for_function("document.body.dataset.auth === 'in'", timeout=10000)
+    page.wait_for_timeout(600)
+    page.remove_listener("request", record)
+
+    # 1 · not authenticated: that passphrase is wrong for every account that could exist,
+    #     and the workspace opens anyway, which is the whole point of the disclosure.
+    assert page.evaluate("document.body.dataset.auth") == "in"
+
+    # 2 · not transmitted: no request carries the secret, in the URL or in its body
+    assert not [u for u, body in requests if secret in u or secret in body], (
+        "the passphrase appeared in a request")
+
+    # 3 · not stored: neither storage area knows the phrase, or anything shaped like it
+    stored = page.evaluate(
+        """(secret) => {
+            const all = [];
+            for (const store of [localStorage, sessionStorage]) {
+                for (let i = 0; i < store.length; i += 1) {
+                    const k = store.key(i);
+                    all.push(k + "=" + store.getItem(k));
+                }
+            }
+            return all;
+        }""", secret)
+    assert not [entry for entry in stored if secret in entry], (
+        f"the passphrase was written to storage: {stored}")
+
+    # and the screen still says so, in the same words a reader can check
+    body = page.inner_text("#view-access")
+    assert "never sent, stored or checked" in body
+    assert "No real accounts or credentials are authenticated, transmitted or stored" in body
     assert "12h" not in body and "12 h" not in body
 
 
@@ -316,9 +350,33 @@ def test_session_gate_has_both_tabs_and_switches(gate):
     assert page.is_visible("#acc-pane-signup")
     assert not page.is_visible("#acc-pane-signin")
     assert page.get_attribute("#acc-tab-signup", "aria-selected") == "true"
-    # the sign-up pane asks for the passphrase twice, and both fields are password inputs
-    assert page.query_selector("#acc-pass-new").get_attribute("type") == "password"
-    assert page.query_selector("#acc-pass2-new").get_attribute("type") == "password"
+    # each pane is a real tabpanel, labelled by its tab, and only one is on screen
+    for pane_id, tab_id in (("acc-pane-signin", "acc-tab-signin"),
+                            ("acc-pane-signup", "acc-tab-signup")):
+        pane = page.query_selector(f"#{pane_id}")
+        assert pane.get_attribute("role") == "tabpanel"
+        assert pane.get_attribute("aria-labelledby") == tab_id
+    # the two panes are mutually exclusive: exactly one of them is ever on screen
+    assert len([p for p in page.query_selector_all(".acc-pane") if p.is_visible()]) == 1
+
+    # the sign-up pane asks for what it needs — a name and a passphrase — and nothing fake
+    inputs = page.query_selector_all("#acc-pane-signup input")
+    ids = [i.get_attribute("id") for i in inputs]
+    assert ids == ["acc-name-new", "acc-email-new", "acc-role-new", "acc-pass-new"]
+    assert page.get_attribute("#acc-pass-new", "type") == "password"
+
+    # keyboard: the tablist follows the WAI-ARIA pattern (arrow keys move, one tab in the ring)
+    page.focus("#acc-tab-signin")
+    page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(250)
+    assert page.get_attribute("#acc-tab-signup", "aria-selected") == "true"
+    assert page.is_visible("#acc-pane-signup")
+    page.keyboard.press("ArrowLeft")
+    page.wait_for_timeout(250)
+    assert page.get_attribute("#acc-tab-signin", "aria-selected") == "true"
+    assert page.is_visible("#acc-pane-signin")
+    assert page.get_attribute("#acc-tab-signin", "tabindex") == "0"
+    assert page.get_attribute("#acc-tab-signup", "tabindex") == "-1"
 
 
 def test_demo_entry_opens_the_workspace_and_signout_returns_to_the_gate(gate):
@@ -359,27 +417,53 @@ def test_demo_entry_opens_the_workspace_and_signout_returns_to_the_gate(gate):
 # its honesty: it replays the frozen corpus, so it must say DEMO REPLAY and must not
 # drift into claiming live telemetry.
 
-@pytest.mark.skip(reason="the scrolling activity strip was removed at the reviewer's request; there is nothing left to label")
-def test_ticker_is_labelled_as_demo_replay(page):
-    page.wait_for_selector("#ticker-track .tick", timeout=15000)
-    label = page.inner_text(".ticker-label")
-    assert "GATE LIVE" in label.upper()
-    assert "DEMO REPLAY" in label.upper()
+def test_replay_disclosure_never_claims_live_telemetry(page, server):
+    """The chrome says what the run actually is: deterministic replay, offline, inert.
 
-    events = page.query_selector_all("#ticker-track .tick")
-    assert len(events) >= 42, "the strip should carry the whole corpus, twice for the loop"
-    first = events[0]
-    assert first.get_attribute("data-v") in {"BLOCK", "ALLOW", "LEAK"}
-    assert first.inner_text().strip()[:1] == "A"          # a real scenario id, e.g. A01
+    The old guard read a scrolling activity strip. That strip is gone (its own note now lives
+    in the honesty bar and the planner badge), so the guard follows the disclosure to where it
+    actually is — and then proves the claim at runtime: a run makes no request that leaves the
+    page's own origin, which is what "no external egress" means in practice.
+    """
+    honesty = page.inner_text("#honesty-mode")
+    for claim in ("DETERMINISTIC REPLAY", "SYNTHETIC DATA", "INERT TOOLS", "NO EXTERNAL EGRESS"):
+        assert claim in honesty.upper(), f"the honesty strip dropped '{claim}'"
 
-    # the visible loop is a duplicate, so translateX(-50%) is seamless by construction
-    halves = len(events) // 2
-    ids = [e.inner_text().split()[0] for e in events[:halves]]
-    assert ids == [e.inner_text().split()[0] for e in events[halves:halves * 2]]
+    # the planner badge is a square dot now; the words moved into its accessible name and
+    # tooltip rather than disappearing, so the state is still stated — just not shouted
+    badge = page.evaluate("""() => {
+        const b = document.querySelector('#planner-badge');
+        return {label: b.getAttribute('aria-label') || '', title: b.title || '',
+                state: b.dataset.state || ''};
+    }""")
+    spoken = (badge["label"] + " " + badge["title"]).upper()
+    assert "OFFLINE" in spoken and "REPLAY" in spoken, f"the badge no longer says replay: {badge}"
+    assert badge["state"] == "replay"
 
-    # no claim of live telemetry anywhere in the strip
-    body = page.inner_text("#ticker").upper()
-    assert "LIVE TELEMETRY" not in body and "REAL-TIME" not in body
+    chrome = page.inner_text(".topbar").upper() + " " + honesty.upper()
+    for forbidden in ("LIVE TELEMETRY", "REAL-TIME", "REALTIME", "GATE LIVE", "LIVE DATA"):
+        assert forbidden not in chrome, f"the chrome claims '{forbidden}' for a replay"
+
+    # the delivered claim, at runtime: a full scenario runs without one outbound request
+    origin = server.rstrip("/")
+    outside: list[str] = []
+
+    def watch(req):
+        if not req.url.startswith(origin):
+            outside.append(req.url)
+        elif not req.url.startswith(("http://127.0.0.1", "http://localhost")):
+            outside.append(req.url)
+
+    page.on("request", watch)
+    page.click(".view-btn[data-view='console']")
+    page.wait_for_timeout(300)
+    page.click("#btn-run")
+    page.wait_for_timeout(2500)
+    page.remove_listener("request", watch)
+
+    assert outside == [], f"a replay run reached outside the page: {outside}"
+    assert page.evaluate("document.querySelector('#planner-badge').dataset.state") == "replay", (
+        "a run switched the planner badge to live")
 
 
 # ── the fourth/fifth-pass systems, guarded at the level they can break ─────────
@@ -462,40 +546,72 @@ def test_native_selects_are_painted_by_the_palette(page):
     page.evaluate("document.body.dataset.theme = 'ledger'")
 
 
-@pytest.mark.skip(reason="the inline #brand-mark svg was replaced by the served PNG lockup, so this guard has no element to measure")
 def test_brand_mark_is_single_undistorted_and_named_once(page, server):
+    """One mark per palette, undistorted, actually served, and the name spoken once."""
     state = page.evaluate("""() => {
-        const shown = [...document.querySelectorAll('.win-mark')]
-            .filter((i) => getComputedStyle(i).display !== 'none');
+        const marks = [...document.querySelectorAll('.tb-mark')];
+        const shown = marks.filter((m) => getComputedStyle(m).display !== 'none');
         const one = shown[0];
-        const r = one.getBoundingClientRect();
-        const name = document.querySelector('.win-name');
-        const view = document.querySelector('.win-view');
+        const box = one.getBoundingClientRect();
+        const fit = getComputedStyle(one).objectFit;
+        const nat = one.naturalWidth / one.naturalHeight;
+        // what is actually drawn: a contain-fitted image is letterboxed inside its box
+        let drawn = box.width / box.height;
+        if (fit === 'contain' && one.naturalWidth && one.naturalHeight) {
+            const scale = Math.min(box.width / one.naturalWidth, box.height / one.naturalHeight);
+            drawn = (one.naturalWidth * scale) / (one.naturalHeight * scale);
+        }
+        const group = document.querySelector('.topbar-brand');
+        const name = document.querySelector('.tb-name');
         const nr = name.getBoundingClientRect();
-        const vr = view.getBoundingClientRect();
-        return {count: shown.length, src: one.getAttribute('src'),
-                natural: one.naturalWidth / one.naturalHeight, shown: r.width / r.height,
-                words: [...document.querySelectorAll('.win-brand *')]
-                    .filter((e) => e.textContent.trim().toUpperCase() === 'AGENTSHIELD'
-                                && e.getBoundingClientRect().width > 0).length,
-                size: parseFloat(getComputedStyle(name).fontSize),
-                align: getComputedStyle(document.querySelector('.win-brand')).alignItems,
-                centres: Math.abs((nr.top + nr.bottom) / 2 - (vr.top + vr.bottom) / 2),
-                named: document.querySelector('.win-brand').getAttribute('aria-label')};
+        const gr = group.getBoundingClientRect();
+        return {
+            total: marks.length,
+            visible: shown.length,
+            srcs: shown.map((m) => m.getAttribute('src')),
+            natural: nat,
+            fit,
+            drawn,
+            loaded: shown.map((m) => m.complete && m.naturalWidth > 0),
+            groupRole: group.getAttribute('role'),
+            groupLabel: group.getAttribute('aria-label'),
+            align: getComputedStyle(group).alignItems,
+            nameText: name.textContent.trim(),
+            nameSize: parseFloat(getComputedStyle(name).fontSize),
+            nameOnce: [...document.querySelectorAll('.topbar *')]
+                .filter((e) => e.textContent.trim() === 'AgentShield'
+                             && e.getBoundingClientRect().width > 0).length,
+            nameCentre: (nr.top + nr.bottom) / 2,
+            groupCentre: (gr.top + gr.bottom) / 2,
+        };
     }""")
-    assert state["count"] == 1, "exactly one mark variant should render"
-    assert state["src"].startswith("/assets/brand/agentshield-mark-")
-    assert abs(state["shown"] - state["natural"]) / state["natural"] < 0.06, "aspect ratio must be kept"
-    assert state["words"] == 1, "the wordmark is set once, in type"
-    assert state["size"] >= 16, "the wordmark must be legible at header scale"
-    assert state["align"] == "center" and state["centres"] < 4, "name and view label share one optical line"
-    assert state["named"] == "AgentShield", "the brand group must carry the accessible name once"
-    # the artwork is served, not referenced into the void
-    resp = page.request.get(server.rstrip("/") + state["src"])
-    assert resp.status == 200 and len(resp.body()) > 2000
-    # both palettes have a real file each
-    for theme, suffix in (("ledger", "dark"), ("broadside", "light")):
+    assert state["total"] == 2 and state["visible"] == 1, "exactly one mark variant renders per palette"
+    assert state["srcs"][0].startswith("/assets/brand/agentshield-mark-")
+    assert abs(state["drawn"] - state["natural"]) / state["natural"] < 0.02, (
+        f"the mark is distorted: drawn {state['drawn']:.3f} vs natural {state['natural']:.3f}")
+    assert all(state["loaded"]), "the mark did not decode"
+    assert state["nameText"] == "AgentShield"
+    assert state["nameSize"] >= 16, "the wordmark must be legible at header scale"
+    assert state["nameOnce"] == 1, "the wordmark is set once"
+    assert state["groupRole"] == "img" and state["groupLabel"] == "AgentShield", (
+        "the brand group carries the accessible name exactly once")
+    assert state["align"] == "center"
+    assert abs(state["nameCentre"] - state["groupCentre"]) < 3, "the name is not on the mark's line"
+
+    # the artwork is served, not referenced into the void — for both palettes
+    for suffix, theme in (("light", "broadside"), ("dark", "ledger")):
+        src = f"/assets/brand/agentshield-mark-{suffix}.png"
+        resp = page.request.get(server.rstrip("/") + src)
+        assert resp.status == 200 and len(resp.body()) > 2000, f"{src} is not served"
         assert (ROOT / "frontend" / "brand" / f"agentshield-mark-{suffix}.png").exists()
+
+    # and the palette switch really swaps which one is on screen
+    page.click("#btn-theme")
+    page.wait_for_timeout(400)
+    swapped = page.evaluate("""() => [...document.querySelectorAll('.tb-mark')]
+        .filter((m) => getComputedStyle(m).display !== 'none')
+        .map((m) => m.getAttribute('src'))""")
+    assert len(swapped) == 1 and swapped[0] != state["srcs"][0], "the palette swapped the wrong mark"
 
 
 def test_motion_never_hides_content_when_it_is_off(page):
@@ -509,61 +625,95 @@ def test_motion_never_hides_content_when_it_is_off(page):
     page.emulate_media(reduced_motion="no-preference")
 
 
-@pytest.mark.skip(reason="the Overview pipeline-card / .pc-stage boxes it measures were replaced by the proof strip")
-def test_header_controls_look_like_controls_and_stay_aligned(gate):
-    """The four section controls are a segmented control, not four words.
+def test_navigation_controls_are_usable_distinguishable_and_aligned(gate):
+    """The four section controls are a real tablist, not four words that happen to be there.
 
-    Every one of these assertions failed at some point in the past, silently: a broken rule
-    left .pc-stages without its padding, an `align-items: start` further down the cascade
-    undid the segmented frame, and a programmatic focus on the view heading drew a ring that
-    stayed on the page until the next click.
+    What this guards (each of these broke at some point in the past): the group is framed, the
+    active view is visibly filled and announced, every control is a comfortable hit target, and
+    the whole strip sits on one line. The Overview `pipeline-card` boxes the old version measured
+    were replaced by the proof strip, so the same guarantees are checked on the navigation that
+    actually exists — keyboard behaviour included.
     """
     page = gate
     enter_demo(page, "A. Rao")
 
-    state = page.evaluate(
-        """() => {
-            const views = document.querySelector('.views');
-            const on = document.querySelector('.view-btn.is-on');
-            const off = [...document.querySelectorAll('.view-btn')].find(e => !e.classList.contains('is-on'));
-            const stages = document.querySelector('.pipeline-card .pc-stages');
-            const boxes = [...document.querySelectorAll('.pipeline-card .pc-stage')];
-            const stage = boxes[0];
-            const last = boxes[boxes.length - 1];
-            const card = document.querySelector('.pipeline-card').getBoundingClientRect();
-            const cs = getComputedStyle(stages);
-            return {
-                frame: getComputedStyle(views).borderTopWidth,
-                onBg: getComputedStyle(on).backgroundColor,
-                offBg: getComputedStyle(off).backgroundColor,
-                onInk: getComputedStyle(on).color,
-                stagesDisplay: cs.display,
-                stagesPad: parseFloat(cs.paddingLeft),
-                stageBorder: getComputedStyle(stage).borderLeftWidth,
-                insetLeft: Math.round(stage.getBoundingClientRect().left - card.left),
-                insetRight: Math.round(card.right - last.getBoundingClientRect().right),
-            };
-        }"""
-    )
-    assert state["frame"] != "0px", "the segmented control lost its frame"
-    assert state["onBg"] != state["offBg"], "the selected section is not filled"
-    assert state["stagesDisplay"] == "grid", "the pipeline stage rule is dead in the cascade"
-    assert state["stagesPad"] >= 12, "the stage boxes are flush against the panel edge"
-    assert state["stageBorder"] != "0px"
-    assert abs(state["insetLeft"] - state["insetRight"]) <= 1, "the stage boxes are off-centre"
+    state = page.evaluate("""() => {
+        const group = document.querySelector('.views');
+        const cs = getComputedStyle(group);
+        const btns = [...document.querySelectorAll('.view-btn')];
+        const on = btns.find((b) => b.classList.contains('is-on'));
+        const off = btns.find((b) => !b.classList.contains('is-on'));
+        const rects = btns.map((b) => b.getBoundingClientRect());
+        return {
+            count: btns.length,
+            labels: btns.map((b) => b.textContent.trim()),
+            role: group.getAttribute('role'),
+            groupLabel: group.getAttribute('aria-label'),
+            frame: cs.borderTopWidth,
+            groupBg: cs.backgroundColor,
+            onBg: getComputedStyle(on).backgroundColor,
+            offBg: getComputedStyle(off).backgroundColor,
+            onInk: getComputedStyle(on).color,
+            offInk: getComputedStyle(off).color,
+            selected: btns.map((b) => b.getAttribute('aria-selected')),
+            tabindex: btns.map((b) => b.getAttribute('tabindex')),
+            controls: btns.map((b) => b.getAttribute('aria-controls')),
+            heights: rects.map((r) => Math.round(r.height)),
+            widths: rects.map((r) => Math.round(r.width)),
+            tops: rects.map((r) => Math.round(r.top)),
+            pointer: btns.map((b) => getComputedStyle(b).cursor),
+        };
+    }""")
 
-    # a mouse click on Enter leaves focus on the heading it announces — with no ring
-    page.click(".view-btn[data-view='console']")
+    # four controls, named, in one tablist
+    assert state["count"] == 4
+    assert state["labels"] == ["Overview", "Console", "Compare", "Scenarios"]
+    assert state["role"] == "tablist" and state["groupLabel"], "the strip needs a role and a name"
+
+    # the active view is identified, and distinguishable without reading the words
+    assert state["selected"].count("true") == 1
+    assert state["onBg"] != state["offBg"] and state["onInk"] != state["offInk"], (
+        "the selected view is not filled")
+    assert state["tabindex"][0] == "0" and state["tabindex"].count("-1") == 3, (
+        "only the active tab should be in the tab ring")
+
+    # the group is framed, not a bare row of text
+    assert state["frame"] != "0px" or state["groupBg"] not in ("rgba(0, 0, 0, 0)", "transparent")
+
+    # hit areas: every control is a real target and they share one line
+    assert min(state["heights"]) >= 28, f"a nav control is too short to hit: {state['heights']}"
+    assert min(state["widths"]) >= 60, f"a nav control is too narrow: {state['widths']}"
+    assert max(state["tops"]) - min(state["tops"]) <= 2, f"the strip is not on one line: {state['tops']}"
+    assert all(c == "pointer" for c in state["pointer"]), "the controls do not read as controls"
+
+    # every control names the panel it controls
+    assert all(state["controls"]), "every tab must declare the panel it controls"
+
+    # keyboard: arrows move the selection and the view follows it
+    page.focus(".view-btn.is-on")
+    page.keyboard.press("ArrowRight")
     page.wait_for_timeout(400)
-    ring = page.evaluate(
-        """() => {
-            const a = document.activeElement;
-            const c = getComputedStyle(a);
-            return {tag: a.tagName, tabindex: a.getAttribute('tabindex'),
-                    style: c.outlineStyle, width: c.outlineWidth};
-        }"""
-    )
+    moved = page.evaluate("""() => {
+        const btns = [...document.querySelectorAll('.view-btn')];
+        const on = btns.find((b) => b.classList.contains('is-on'));
+        return {view: document.body.dataset.view, label: on.textContent.trim(),
+                selected: on.getAttribute('aria-selected'),
+                focused: document.activeElement === on};
+    }""")
+    assert moved["label"] == "Console" and moved["view"] == "console", (
+        f"ArrowRight did not move the selection: {moved}")
+    assert moved["selected"] == "true" and moved["focused"], "focus must follow the selection"
+
+    # a mouse click switches the view, and the heading it announces takes focus with no ring
+    page.click(".view-btn[data-view='compare']")
+    page.wait_for_timeout(400)
+    assert page.evaluate("document.body.dataset.view") == "compare"
+    ring = page.evaluate("""() => {
+        const a = document.activeElement;
+        const c = getComputedStyle(a);
+        return {tag: a.tagName, tabindex: a.getAttribute('tabindex'),
+                style: c.outlineStyle, width: c.outlineWidth};
+    }""")
     if ring["tabindex"] == "-1":
         assert ring["style"] == "none" or ring["width"] == "0px", (
-            f"programmatic focus on {ring['tag']} drew an outline: {ring}"
-        )
+            f"programmatic focus on {ring['tag']} drew an outline: {ring}")
