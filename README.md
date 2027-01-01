@@ -49,7 +49,7 @@ drawer — `docs/screenshots/`, 14 files, both palettes, desktop and mobile:
 | | |
 |---|---|
 | ![Overview](docs/screenshots/02-overview-dark.jpg) | ![Gallery](docs/screenshots/05-gallery-dark.jpg) |
-| ![Access gate](docs/screenshots/01-access-dark.jpg) | ![Mobile](docs/screenshots/07-mobile-light.jpg) |
+| ![Access gate](docs/screenshots/01-access-dark.jpg) | ![Overview on a 390 px phone](docs/screenshots/07-mobile-light.jpg) |
 
 ---
 

@@ -7884,7 +7884,7 @@ body[data-view="console"] .stage-head .stage-actions {
 .acc-note { padding: 8px 10px !important; }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   64 · MOBILE LAYOUT
+   79 · MOBILE LAYOUT
    ----------------------------------------------------------------------
    Everything above this section composes the desktop page and is untouched.
    Below 761px the same components stack in source order, on one left edge,
@@ -7894,7 +7894,7 @@ body[data-view="console"] .stage-head .stage-actions {
 
 @media (max-width: 760px) {
 
-  /* 64.1 · the honesty strip: the mode text gets its own line, then link · build */
+  /* 79.1 · the honesty strip: the mode text gets its own line, then link · build */
   .honesty-bar {
     display: grid !important;
     grid-template-columns: 8px minmax(0, 1fr) auto;
@@ -7906,14 +7906,14 @@ body[data-view="console"] .stage-head .stage-actions {
   .honesty-bar #btn-limits { grid-area: 2 / 2; justify-self: start; }
   .honesty-bar .build-stamp { grid-area: 2 / 3; justify-self: end; white-space: nowrap !important; }
 
-  /* 64.2 · hero: the mark sits above the copy, and both ways in are the same width */
+  /* 79.2 · hero: the mark sits above the copy, and both ways in are the same width */
   .hero-mark { flex-direction: column !important; align-items: flex-start !important; gap: 12px !important; }
   .hero-shield { width: 46px !important; }
   .lh-sub, .lh-actions, .lh-next { margin-left: 0 !important; }
   .lh-actions { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important; }
   .lh-actions .cta, .lh-actions .cta-2 { width: 100% !important; justify-content: center !important; }
 
-  /* 64.3 · the pipeline strip reads downwards, and its arrows point the same way */
+  /* 79.3 · the pipeline strip reads downwards, and its arrows point the same way */
   .pipeline-strip { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
   .pipeline-strip .ps-k {
     border-right: 0 !important; margin: 0 !important; padding: 0 0 7px !important;
@@ -7923,24 +7923,24 @@ body[data-view="console"] .stage-head .stage-actions {
   .pipeline-strip .ps-join { justify-self: start !important; margin: 1px 0 1px 4px !important; transform: rotate(90deg); }
   .pipeline-strip .ps-note { margin: 6px 0 0 !important; }
 
-  /* 64.4 · the replay gate line: four columns cannot fit, so they stack */
+  /* 79.4 · the replay gate line: four columns cannot fit, so they stack */
   .rp-gate { grid-template-columns: minmax(0, 1fr) !important; gap: 4px !important; }
   .rp-gate .rg-meta { flex-wrap: wrap; row-gap: 4px; }
 
-  /* 64.5 · spec rows and receipt rows: label above value */
+  /* 79.5 · spec rows and receipt rows: label above value */
   .band-spec > div { grid-template-columns: minmax(0, 1fr) !important; gap: 1px !important; padding: 9px 0 !important; }
   .rs-row { grid-template-columns: minmax(0, 1fr) !important; gap: 1px !important; }
   .rs-k { padding-bottom: 2px; }
   .rs-v { white-space: normal; overflow-wrap: anywhere; }
 
-  /* 64.6 · the four headline numbers: one card width, one left edge */
+  /* 79.6 · the four headline numbers: one card width, one left edge */
   .proof { grid-template-columns: minmax(0, 1fr) !important; }
   .proof-item, .proof-item:first-child, .proof-item:nth-child(3) {
     padding: 14px 16px !important; border-left: 0 !important; border-top: 1px solid var(--rule);
   }
   .proof-item:first-child { border-top: 0 !important; }
 
-  /* 64.7 · console: the three steps stack, and the stage actions take the full row */
+  /* 79.7 · console: the three steps stack, and the stage actions take the full row */
   .flow-bar { gap: 10px !important; }
   .fb-steps { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
   .fb-step { flex: 0 0 auto !important; min-width: 0 !important; width: 100%; white-space: normal !important; }
@@ -7953,24 +7953,24 @@ body[data-view="console"] .stage-head .stage-actions {
     flex: 1 1 100% !important; min-width: 0 !important; justify-content: center !important;
   }
 
-  /* 64.8 · the compare summary stacks its label over its sentence */
+  /* 79.8 · the compare summary stacks its label over its sentence */
   .cmp-after li { grid-template-columns: minmax(0, 1fr) !important; gap: 2px !important; }
 
-  /* 64.9 · gallery rows: id and title only, and the title finally has a width */
+  /* 79.9 · gallery rows: id and title only, and the title finally has a width */
   .gal-col-head, .gal-card { grid-template-columns: 44px minmax(0, 1fr) !important; }
   .gal-col-head span:nth-child(n + 3),
   .gal-card .gc-tech, .gal-card .gc-lang, .gal-card .gc-rule, .gal-card .gc-out { display: none !important; }
   .gal-card .gc-title { min-width: 0 !important; }
   .gal-filters .gf-set { flex-wrap: wrap !important; width: 100% !important; }
 
-  /* 64.10 · a rail verdict stays on one line instead of breaking after "NOT" */
+  /* 79.10 · a rail verdict stays on one line instead of breaking after "NOT" */
   .rail-list .scn { grid-template-columns: minmax(0, 1fr) auto !important; }
   .rail-list .scn .scn-out { white-space: nowrap !important; }
 }
 
 @media (max-width: 760px) {
 
-  /* 64.11 · the replay rows: the number sits at the left of the title, not floating
+  /* 79.11 · the replay rows: the number sits at the left of the title, not floating
      between the title and the body, and the verdict hangs under the body it belongs to */
   .flow-step {
     grid-template-columns: 26px minmax(0, 1fr) !important;
@@ -7983,30 +7983,30 @@ body[data-view="console"] .stage-head .stage-actions {
   .flow-step.is-danger { background: var(--danger-soft); padding-left: 12px !important; }
   .flow-step.is-danger .fs-n { left: auto !important; }
 
-  /* 64.12 · the three steps read as three sentences, with the arrow turned to match */
+  /* 79.12 · the three steps read as three sentences, with the arrow turned to match */
   .fb-step { display: block !important; }
   .fb-step .fb-n { display: inline-block !important; margin-right: 8px !important; }
   .fb-arrow { justify-self: start !important; margin-left: 10px !important; transform: rotate(90deg); }
   .fb-only-wide { display: none !important; }
 
-  /* 64.13 · the policy chip is one control on one line, full width like its neighbours */
+  /* 79.13 · the policy chip is one control on one line, full width like its neighbours */
   body[data-view="console"] .stage-head .stage-actions .policy-chip {
     flex-wrap: nowrap !important; white-space: nowrap !important; justify-content: center !important;
   }
 
-  /* 64.14 · baseline → defended: two stacked readings, arrow pointing down */
+  /* 79.14 · baseline → defended: two stacked readings, arrow pointing down */
   body[data-view="console"] .stage-head .compare-strip {
     flex-direction: column !important; align-items: stretch !important; gap: 6px !important;
   }
   body[data-view="console"] .stage-head .compare-strip .cmp { justify-content: space-between !important; }
   body[data-view="console"] .stage-head .compare-strip .cmp-arrow { align-self: flex-start !important; margin-left: 10px; transform: rotate(90deg); }
 
-  /* 64.15 · compare: one button per row, and the column heads stop fighting the stamp */
+  /* 79.15 · compare: one button per row, and the column heads stop fighting the stamp */
   .cmp-actions { flex-direction: column !important; align-items: stretch !important; gap: 10px !important; }
   .cmp-actions > * { width: 100% !important; justify-content: center !important; }
   .cmp-head { flex-wrap: wrap !important; row-gap: 4px !important; }
 
-  /* 64.16 · gallery filters: a stack of full-width controls, labels above their menus */
+  /* 79.16 · gallery filters: a stack of full-width controls, labels above their menus */
   .gal-filters { flex-direction: column !important; align-items: stretch !important; gap: 12px !important; }
   .gf-set { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; width: 100% !important; }
   .gf-btn { width: 100% !important; border-left: 1px solid var(--rule) !important; border-right: 1px solid var(--rule) !important; }
@@ -8014,73 +8014,86 @@ body[data-view="console"] .stage-head .stage-actions {
   .gf-sel > span { display: block !important; width: auto !important; }
   .gf-sel select { width: 100% !important; }
 
-  /* 64.17 · the scenario rail scrolls itself so the stage is not a screen away */
+  /* 79.17 · the scenario rail scrolls itself so the stage is not a screen away */
   body[data-view="console"] .rail-list { max-height: 46vh !important; overflow-y: auto !important; }
 }
 
 @media (max-width: 760px) {
 
-  /* 64.18 · the empty-trace start state: label, title, sentence — one column each */
+  /* 79.18 · the empty-trace start state: label, title, sentence — one column each */
   .trace .empty .pipe { grid-template-columns: minmax(0, 1fr) !important; gap: 2px !important; padding: 13px 14px !important; }
   /* the base rule pins label and title to one row two columns apart; here each takes its own row */
   .trace .empty .pipe-n { grid-column: 1 !important; grid-row: 1 !important; }
   .trace .empty .pipe-t { grid-column: 1 !important; grid-row: 2 !important; }
   .trace .empty .pipe-s { grid-column: 1 !important; grid-row: 3 !important; }
 
-  /* 64.19 · the run hint is a sentence, so it flows like one (the flex row was
+  /* 79.19 · the run hint is a sentence, so it flows like one (the flex row was
      spacing the full stops away from the words they belong to) */
   .empty-hint { display: block !important; }
   .empty-hint kbd { white-space: nowrap; }
 
-  /* 64.20 · baseline → defended: label and value stay together at the left */
+  /* 79.20 · baseline → defended: label and value stay together at the left */
   body[data-view="console"] .stage-head .compare-strip .cmp { justify-content: flex-start !important; gap: 7px !important; }
 
-  /* 64.21 · a wrapped step keeps every line on the same left edge, with the number in
+  /* 79.21 · a wrapped step keeps every line on the same left edge, with the number in
      the gutter — the emphasis and the sentence have to stay one paragraph to wrap as one */
   .fb-step { display: block !important; position: relative; padding-left: 34px; }
   .fb-step .fb-n { position: absolute; left: 0; top: 1px; margin: 0 !important; }
 }
 
 @media (max-width: 760px) {
-  /* 64.22 · the filter menus carry their own value ("All techniques"), so the visible
+  /* 79.22 · the filter menus carry their own value ("All techniques"), so the visible
      label stays off and the row closes up, instead of leaving a dead 6px gap above it */
   .gal-filters .gf-sel { gap: 0 !important; height: auto !important; }
   .trace .empty { padding-left: 14px !important; padding-right: 14px !important; }
 }
 
 @media (max-width: 760px) {
-  /* 64.23 · the column kicker owns its line, so the stamp cannot push "OFF" onto a new one */
+  /* 79.23 · the column kicker owns its line, so the stamp cannot push "OFF" onto a new one */
   .cmp-head .cmp-k { flex: 1 1 100%; }
 }
 
 @media (max-width: 760px) {
-  /* 64.24 · a long tool call is one token to the browser; let it break rather than clip */
+  /* 79.24 · a long tool call is one token to the browser; let it break rather than clip */
   .gd-sub.mono, .gd-node .mono, .fs-body i { overflow-wrap: anywhere; }
 }
 
 @media (max-width: 430px) {
-  /* 64.25 · four tabs in one wrapping row left a dead panel behind the last one; a 2×2
+  /* 79.25 · four tabs in one wrapping row left a dead panel behind the last one; a 2×2
      grid at the narrowest widths keeps the strip a rectangle */
   .views { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 3px !important; }
   .views .view-btn { justify-content: center; }
 }
 
-/* 64.26 · the entry screen reads as a page, not a door: the mark, headline and evidence
-   come first and the access card follows. (The earlier rule put the form on top so nobody
-   had to scroll past a poster to reach the door; the poster is two lines, not a poster.) */
-@media (max-width: 1024px) {
-  .acc-card { order: 2 !important; }
-  .acc-left { order: 1 !important; }
-}
+/* 79.26 · the entry screen reads as a page, not a door: the mark, the headline and the
+   evidence come first and the access card follows, with the account note last. (An earlier
+   rule put the form on top so nobody had to scroll past a poster to reach the door; the
+   poster is two lines, not a poster.) The ordering itself lives in 79.29, which owns every
+   item on the page — two rule sets fighting over `order` is how the note ended up in the
+   middle of the form. */
 
 @media (max-width: 760px) {
-  /* 64.27 · the compare run control was laid out for a row; stacked, its 140px flex-basis
+  /* 79.27 · the compare run control was laid out for a row; stacked, its 140px flex-basis
      became a 140px-tall button. One control, one row, one height. */
   .cmp-actions { width: 100% !important; }
   .cmp-actions > * {
     flex: 0 0 auto !important; width: 100% !important;
     height: 44px !important; min-height: 44px !important; max-height: 44px !important;
   }
-  /* 64.28 · the two hero controls, sized as buttons rather than as slabs */
+  /* 79.28 · the two hero controls, sized as buttons rather than as slabs */
   .lh-actions .cta, .lh-actions .cta-2 { height: 46px !important; font-size: 13.5px !important; }
+}
+
+/* 79.29 · the entry page: the mark, the argument, the numbers, the card, and only then
+   the note about where the account lives. `display: contents` lets the left column's
+   children take their place in the page order without moving any markup. */
+@media (max-width: 1024px) {
+  .access { display: flex !important; flex-direction: column; gap: 24px; }
+  .acc-left { display: contents !important; }
+  .access .acc-mark { order: 1; }
+  .access .acc-lede { order: 2; }
+  .access .acc-stages { order: 3; }
+  .access .acc-stats { order: 4; }
+  .access .acc-card { order: 5; }
+  .access .acc-disclose { order: 6; }
 }
