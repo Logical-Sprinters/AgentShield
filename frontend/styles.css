@@ -8014,8 +8014,26 @@ body[data-view="console"] .stage-head .stage-actions {
   .gf-sel > span { display: block !important; width: auto !important; }
   .gf-sel select { width: 100% !important; }
 
+  /* 79.31 · gallery menus: the control never grows wider than the phone, whatever the
+     value reads, and a long value is clipped inside it rather than spilling out */
+  .gal-filters, .gal-filters .gf-set, .gal-filters .gf-sel {
+    max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+  }
+  .gal-filters .gf-sel select {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important;
+  }
+
   /* 79.17 · the scenario rail scrolls itself so the stage is not a screen away */
   body[data-view="console"] .rail-list { max-height: 46vh !important; overflow-y: auto !important; }
+}
+
+/* 79.30 · the compare verdicts close the run at the top, exactly as they do on desktop:
+   the two columns stack under them instead of the strip falling to the bottom */
+@media (max-width: 1100px) {
+  .compare > #cmp-diff, .compare > .cmp-diff { order: 0 !important; }
+  .compare > .cmp-cols { order: 0 !important; }
 }
 
 @media (max-width: 760px) {
