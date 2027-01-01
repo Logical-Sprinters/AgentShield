@@ -2239,6 +2239,8 @@ function signOut() {
   if (run) run.addEventListener("click", () => {
     stage.classList.remove("is-reading");
     wrap.scrollTop = 0;
+    // the panels are the only scrollers in this view; if anything moved the page, put it back
+    if (window.scrollY) window.scrollTo(0, 0);
     queue();
   }, { passive: true });
 })();

@@ -7048,3 +7048,50 @@ body[data-theme="ledger"] .cmp-k { color: var(--title) !important; }
   font-family: var(--mono); letter-spacing: .18em;
 }
 .acc-field input[type="password"]::placeholder { letter-spacing: .18em; color: var(--faint); }
+
+/* ── 57 · the console is a fixed window: 2px of air at the bottom, and nothing ever slides ── */
+/* 57.1 · the three panels ended flush against the bottom edge of the window, which reads as a
+   crop rather than a frame. 2px (≈0.5 mm at 96 dpi) of air under them closes the window. */
+@media (min-width: 1101px) {
+  body[data-view="console"] .app {
+    box-sizing: border-box;
+    padding-bottom: 2px;
+  }
+  /* 57.2 · and the page itself cannot scroll in this view: the panels own the space, so a click
+     on Run (or a wheel over the chrome) can never move the stage head out of frame. This is what
+     "the content moves up after a run" was: a page that was still scrollable. */
+  body[data-view="console"] { overflow: hidden !important; }
+  body[data-view="console"] .shell { min-height: 0; }
+  /* 57.3 · scroll anchoring can also nudge the view when the trace is re-rendered after a run */
+  body[data-view="console"] #stage,
+  body[data-view="console"] .trace-wrap,
+  body[data-view="console"] .rail-list,
+  body[data-view="console"] .insp-body { overflow-anchor: none; }
+}
+
+/* ── 58 · phone pass: the chrome stops eating the screen, and a step reads as a stack ── */
+@media (max-width: 760px) {
+  /* 58.1 · the header stacked brand + actions + tabs + a three-line honesty strip, which on a
+     390x844 phone left ~460px of chrome and ~380px of console. Tighter type, one-line tabs and
+     a two-line strip give the content back about 120px. */
+  .topbar { padding: 6px 10px !important; gap: 8px !important; }
+  .tb-name { font-size: 17px !important; }
+  .top-actions { gap: 6px !important; }
+  .top-actions .icon-act, .top-actions .ghost-btn { min-height: 32px !important; height: 32px !important; }
+  .views .view-btn { padding: 7px 9px !important; font-size: 12px !important; }
+  .honesty-bar {
+    font-size: 9.5px !important; line-height: 1.4 !important;
+    padding: 5px 10px !important; gap: 6px !important;
+  }
+  .honesty-bar .build-stamp, .honesty-bar .link-btn { font-size: 9.5px !important; }
+
+  /* 58.2 · a blocked step was a two-column row: the rule id (nowrap) squeezed the explanation
+     into a 90px column that broke words mid-token. The explanation goes under the rule id. */
+  .rule-line { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .rule-line b { white-space: normal; }
+  .step-head { flex-wrap: wrap; row-gap: 3px; }
+  .step-result, .arg, .arg-echo, .step .res { overflow-wrap: anywhere; }
+  .outcome { padding: 12px 14px !important; }
+  .outcome-title { font-size: 19px !important; }
+  .flow-bar { font-size: 10.5px; }
+}
