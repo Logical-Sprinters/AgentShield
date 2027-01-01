@@ -10,6 +10,24 @@ This document covers **both passes** as one story:
 - **Part II — the UI/UX transformation** (palette frozen, access-first flow, new type and shape).
 - **Part III — the additional design direction** (gate ticker, Instrument Serif, navigation).
 
+## Part IV — scroll-up stickiness and the animation pass
+
+A follow-up pass addressed two things the owners flagged on the live site:
+
+1. **Scroll-up stickiness.** `html { scroll-behavior: smooth }` queued an animated
+   scroll per wheel tick; after a fast scroll-down, rapid scroll-up fought the queued
+   animations and the page felt stuck. Smooth scrolling was removed from `<html>` so
+   wheel and trackpad scrolling stay instant in both directions. Nested console
+   scrollers (`.insp-body`, `.rail-list`) had `overscroll-behavior: contain`, which
+   swallowed wheel events at their edges and trapped the page scroll — changed to
+   `auto` so the wheel chains back to the document.
+2. **Animations.** A tasteful, reduced-motion-guarded set: a thin scroll-progress
+   hairline under the window chrome, a breathing pulse on the live status dot, the
+   active view tab's underline growing from the left, cards lifting a hair on hover,
+   the headline proof cards cascading in, and the receipt verdict stamping in. The
+   console's empty inspector state now fills and centres its column instead of leaving
+   a void, and the trace-wrap bottom padding was trimmed so the trace sits flush.
+
 ---
 
 ## 0 · The three constraints that governed everything

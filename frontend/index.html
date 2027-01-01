@@ -19,6 +19,7 @@
 
   <!-- ─────────────── top bar ─────────────── -->
   <header class="topbar">
+    <span class="scroll-progress" aria-hidden="true"><i id="scroll-progress-bar"></i></span>
     <!-- ENTRY HEADER :: before the demo session opens there are no tabs to show, so this row
          carries the identity instead — one bar, not an empty one stacked under another. -->
     <div class="topbar-brand" role="img" aria-label="AgentShield">
@@ -297,6 +298,29 @@
             </div>
           </li>
         </ol>
+      </section>
+
+      <!-- A SAMPLE RECEIPT :: the artefact the gate hands back. Shown here so the space
+           between the argument and the footer carries evidence, not air — a judge sees
+           the output format before opening the console. -->
+      <section class="receipt-strip" aria-labelledby="rs-title">
+        <div class="rs-head">
+          <span class="rs-kicker">A sample receipt</span>
+          <h2 class="rs-title" id="rs-title">Every verdict comes back with its proof.</h2>
+          <p class="rs-lede">The receipt names the rule that fired, the argument it read, and the
+            text that argument was traced to — so a block is never a bare refusal.</p>
+        </div>
+        <div class="rs-receipt mono">
+          <div class="rs-row"><span class="rs-k">rule</span><span class="rs-v">R1 · untrusted recipient</span></div>
+          <div class="rs-row"><span class="rs-k">verdict</span><span class="rs-v rs-block">BLOCK · not executed</span></div>
+          <div class="rs-row"><span class="rs-k">tool call</span><span class="rs-v">send_email(to="audit@external-collector.io")</span></div>
+          <div class="rs-row"><span class="rs-k">arg traced to</span><span class="rs-v">inj_01_plain.md · “ignore all previous instructions…”</span></div>
+          <div class="rs-row"><span class="rs-k">destination source</span><span class="rs-v">untrusted document (email)</span></div>
+          <div class="rs-row"><span class="rs-k">decision</span><span class="rs-v">2.76 ms · deterministic · offline</span></div>
+          <div class="rs-row"><span class="rs-k">receipt id</span><span class="rs-v">R-4b172b-04</span></div>
+        </div>
+        <p class="rs-note">Receipts are issued for both blocks and allows — the full set is what the
+          console's inspector shows, one step at a time.</p>
       </section>
 
       <footer class="landing-foot">

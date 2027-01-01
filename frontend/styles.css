@@ -471,7 +471,7 @@ body[data-view="gallery"] .gallery { display: flex; }
 }
 
 /* trace */
-.trace-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 0 40px; }
+.trace-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 0 20px; scrollbar-gutter: stable; }
 .trace { display: flex; flex-direction: column; }
 
 .empty { padding: 46px var(--gut); }
@@ -612,11 +612,13 @@ mark.t[data-trust="USER"]      { background: var(--accent-soft); border-color: v
 .insp-title {
   font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); font-size: 14px; font-weight: 600; }
 .insp-id { font-size: 11px; color: var(--faint); letter-spacing: .04em; }
-.insp-body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px var(--gut) 40px; }
-.insp-empty { color: var(--muted); font-size: 12.5px; line-height: 1.7; font-family: var(--serif); }
+.insp-body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px var(--gut) 40px; display: flex; flex-direction: column; }
+.insp-empty { color: var(--muted); font-size: 12.5px; line-height: 1.7; font-family: var(--serif); flex: 1 1 auto; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; }
 .insp-empty strong { color: var(--ink); font-weight: 600; }
+.insp-empty p { margin: 0; max-width: 38ch; }
 
-.verdict-hero { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+.verdict-hero { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; animation: verdictLand 400ms var(--ease-out) both; }
+@keyframes verdictLand { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 .verdict-pill {
   font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
   padding: 0; border: 0; background: none; border-bottom: 2px solid currentColor;
@@ -1169,6 +1171,39 @@ body[data-view="overview"] .landing { display: flex; }
 
 /* landing footer band */
 .landing { min-height: 100%; }
+/* ── a sample receipt strip :: fills the gap between the band argument and the footer,
+     so the bottom of the overview carries evidence rather than empty air ────── */
+.receipt-strip {
+  padding: 32px var(--gut) 40px;
+  border-top: 1px solid var(--rule);
+  background: var(--surface);
+}
+.receipt-strip .rs-head { max-width: 60ch; margin-bottom: 20px; }
+.receipt-strip .rs-kicker {
+  font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint);
+  font-family: var(--mono); display: block; margin-bottom: 8px;
+}
+.receipt-strip .rs-title {
+  font-size: 20px; line-height: 1.3; font-weight: 600; color: var(--ink); margin: 0 0 6px;
+  font-family: var(--display);
+}
+.receipt-strip .rs-lede { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); margin: 0; }
+.receipt-strip .rs-receipt {
+  border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
+  background: var(--surface-2); font-size: 12.5px; line-height: 1.7;
+}
+.receipt-strip .rs-row {
+  display: grid; grid-template-columns: 130px 1fr; gap: 16px;
+  padding: 8px 14px; border-bottom: 1px solid var(--rule);
+}
+.receipt-strip .rs-row:last-child { border-bottom: 0; }
+.receipt-strip .rs-k { color: var(--faint); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.receipt-strip .rs-v { color: var(--ink); word-break: break-word; }
+.receipt-strip .rs-block { color: var(--danger); font-weight: 600; }
+.receipt-strip .rs-note {
+  font-size: 12px; color: var(--muted); margin: 12px 0 0; line-height: 1.6;
+}
+
 .landing-foot {
   margin-top: auto; display: flex; align-items: center; justify-content: space-between;
   gap: 24px; padding: 22px var(--gut) 26px; border-top: 1px solid var(--rule);
@@ -2791,7 +2826,7 @@ body[data-view="access"] .access { display: grid; }
   min-height: 240px; display: flex; flex-direction: column;
 }
 .trace-wrap > .trace { flex: 1 1 auto; min-height: 0; }
-.trace > .empty { flex: 1 1 auto; }
+.trace > .empty { flex: 1 1 auto; animation: rowIn 300ms var(--ease-out) both; }
 .trace { display: flex; flex-direction: column; }
 .trace .step {
   display: block; padding: 12px 14px; border-bottom: 1px solid var(--rule);
@@ -4173,7 +4208,7 @@ html, body {
   min-height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior-y: none;
+  overscroll-behavior-y: auto;
 }
 body { -webkit-overflow-scrolling: touch; }
 
@@ -4376,7 +4411,13 @@ body[data-theme="ledger"] .why { background: var(--surface-2) !important; border
   --ease-in-out: cubic-bezier(.4,0,.2,1);
 }
 
-html { scroll-behavior: smooth; }
+/* No `scroll-behavior: smooth` on <html>. Smooth scrolling queues a new animated
+   scroll for every wheel tick; after a fast scroll-down, rapid scroll-up fights the
+   queued animations and the page feels stuck. Wheel and trackpad scrolling must stay
+   instant in both directions. The one deliberate smooth scroll in app.js
+   (scrollIntoView on a trace node) passes `behavior: "smooth"` explicitly and is
+   unaffected by this. */
+html { scroll-behavior: auto; }
 
 @keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes rowIn  { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -4384,6 +4425,46 @@ html { scroll-behavior: smooth; }
 @keyframes barEdge { from { box-shadow: 0 0 0 rgba(0,0,0,0); } to { box-shadow: 0 3px 0 rgba(0,0,0,.28); } }
 
 .view-in { animation: viewIn var(--t-3) var(--ease-out) both; animation-delay: var(--vi-delay, 0ms); }
+
+/* ── the live dot breathes, so the strip reads as running without a label ── */
+@keyframes dotPulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); }
+  50%      { box-shadow: 0 0 0 6px var(--accent-soft); }
+}
+.live.is-live i { animation: dotPulse 2.4s var(--ease-in-out) infinite; }
+
+/* ── the active view tab underlines itself, growing from the left ──────── */
+.view-btn.is-on::after {
+  transform-origin: left center;
+  animation: barGrow 220ms var(--ease-out) both;
+}
+@keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ── cards lift a hair on hover: a pixel of motion, never a layout shift ─ */
+.gal-card, .acc-card, .proof-item, .cmp-col, .handshake {
+  will-change: transform;
+}
+.gal-card:hover, .acc-card:hover, .proof-item:hover, .cmp-col:hover, .handshake:hover {
+  transform: translateY(-2px);
+}
+/* the lift is a hover affordance; a selected or active row stays put so the
+   selection bar and the pressed state do not drift on hover */
+.scn.is-on:hover, .step.is-sel:hover, .cs.is-on:hover, .run-btn:active, .view-btn.is-on:hover {
+  transform: none;
+}
+
+/* ── a thin scroll-progress hairline under the window chrome ──────────── */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 2px; z-index: 73; pointer-events: none;
+  background: transparent;
+}
+.scroll-progress i {
+  display: block; height: 100%; width: 0;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent-soft);
+  transition: width 90ms linear;
+}
 
 /* lists arrive in order, but never later than 220 ms */
 .rail-list > *, .trace > *, #gal-grid > *, .cmp-body > *, #inspector .chain > * {
@@ -4400,6 +4481,16 @@ html { scroll-behavior: smooth; }
 .p-val, .m-val, .acc-stat strong, #gal-count, .outcome-title, .cmp-verdict {
   animation: figurePop 240ms var(--ease-out) both;
 }
+
+/* the proof row cascades in, one card after the other */
+#lh-stats .proof-item {
+  opacity: 0;
+  animation: rowIn 320ms var(--ease-out) both;
+}
+#lh-stats .proof-item:nth-child(1) { animation-delay: 0ms; }
+#lh-stats .proof-item:nth-child(2) { animation-delay: 70ms; }
+#lh-stats .proof-item:nth-child(3) { animation-delay: 140ms; }
+#lh-stats .proof-item:nth-child(4) { animation-delay: 210ms; }
 
 /* ── hover: a pixel up and a pixel right of the shadow ──────────────────── */
 .cta, .cta-2, .cta-ghost, .run-btn, .ghost-btn, .gf-btn, .view-btn, .seg-btn,
@@ -4432,6 +4523,7 @@ html { scroll-behavior: smooth; }
 
 /* ── the bars grow an edge once the page moves ──────────────────────────── */
 .win-bar, .topbar { transition: box-shadow var(--t-2) var(--ease-out); }
+.win-bar, .topbar { transition: box-shadow var(--t-2) var(--ease-out); }
 .win-bar.is-stuck { box-shadow: 0 3px 0 rgba(0,0,0,.28); }
 .topbar.is-stuck { box-shadow: 0 3px 0 var(--shadow, var(--rule)); }
 
@@ -4445,6 +4537,7 @@ html { scroll-behavior: smooth; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .scroll-progress i { transition: none !important; }
   *, *::before, *::after {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
@@ -4660,10 +4753,9 @@ html, body {
   #inspector, .inspector {
     position: sticky; top: 112px;
     max-height: calc(100dvh - 128px);
-    display: flex; flex-direction: column;
     overflow: hidden;
   }
-  .inspector .insp-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .inspector .insp-body { min-height: 0; overflow-y: auto; overscroll-behavior: auto; }
 }
 @media (min-width: 1101px) { .inspector { position: sticky !important; } }
 @media (max-width: 1100px) { .inspector { position: static !important; } }
@@ -4948,7 +5040,7 @@ body[data-view="gallery"] .audit {
     height: 100%; min-height: 0; max-height: none !important;
     overflow: hidden;
   }
-  body[data-view="console"] .insp-body { overflow-y: auto; overscroll-behavior: auto; }
+  body[data-view="console"] .insp-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: auto; }
 
   /* a hairline so a column reads as scrollable before you touch it */
   body[data-view="console"] .rail-list,
@@ -5283,7 +5375,7 @@ body[data-auth="in"] .topbar { height: 60px; }
    the trace — the thing you came for — is not 22 rows down the page */
 @media (max-width: 1100px) {
   .rail { height: auto; }
-  .rail-list { max-height: 264px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+  .rail-list { max-height: 264px; overflow-y: auto; overscroll-behavior: auto; scrollbar-gutter: stable; }
   .rail-head { position: sticky; top: 0; z-index: 2; }
   #stage, .inspector { min-width: 0; }
 }
@@ -5713,8 +5805,8 @@ body[data-auth="out"] .topbar { border-bottom: 0 !important; height: 48px !impor
 /* the console is one screen; the ticker sits outside it */
 @media (min-width: 1101px) {
   body[data-view="console"] .shell {
-    height: calc(100dvh - var(--chrome) - var(--tick-h)) !important;
-    max-height: calc(100dvh - var(--chrome) - var(--tick-h)) !important;
+    height: calc(100dvh - var(--chrome)) !important;
+    max-height: calc(100dvh - var(--chrome)) !important;
   }
   body[data-view="console"] .stage-head { position: sticky; top: 0; z-index: 6; background: var(--surface) !important; }
 }
